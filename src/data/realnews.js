@@ -2,8 +2,12 @@
 // kamuya açık, kaynağı belli gelişmeler; kaynaklar ve doğrulama notu docs/guncellemeler.md'de.
 // d: gelişmenin tarihi (YYYY-AA-GG), i: simge, t: metin
 export const REAL_NEWS=[
+  // Oyunun parası dolar: sterlin tutarlar haberin tarihindeki resmî kurla çevrildi, asıl tutar parantezde. Kur: FRED DEXUSUK
+  // (Federal Reserve H.10, New York öğle alış kuru), 14.01.2026: 1 £ = 1,3445 $ → £91,20 ≈ 122,6 $, £216,49 ≈ 291,1 $.
+  // Sağlama: ECB referans kurlarının çaprazı aynı gün 1,3441 (122,6 ve 291,0 $). Oyundaki fark sözleşmesi fiyatı (support.js
+  // CFD) 23.10.2026 kuruyla (1,3375) 122,0 $/MWh.
   {id:"2026-01-14-cfd-ar7",d:"2026-01-14",i:"🌊",
-    t:"Britanya'nın 7. fark sözleşmesi turunda (AR7) sabit tabanlı deniz üstü rüzgâr 8,2 GW ile rekor kırdı: sözleşme fiyatı £91,20/MWh (2024 fiyatlarıyla, 20 yıl). Yüzer rüzgârda iki proje (192,5 MW) £216,49/MWh aldı."},
+    t:"Britanya'nın 7. fark sözleşmesi turunda (AR7) sabit tabanlı deniz üstü rüzgâr 8,2 GW ile rekor kırdı: sözleşme fiyatı ≈ 122,6 $/MWh (£91,20; 2024 fiyatlarıyla, 20 yıl). Yüzer rüzgârda iki proje (192,5 MW) ≈ 291,1 $/MWh (£216,49) aldı."},
   {id:"2026-03-02-lisanssiz",d:"2026-03-02",i:"🔌",
     t:"TEİAŞ 2026 lisanssız üretim kapasitesini duyurdu: yeni RES ve GES için 3.500 MW (iletim 1.500, dağıtım 2.000 MW; EPDK'nın 26 Şubat 2026 tarihli 14353 sayılı kararı). Bir şirket iletimden en çok 75, dağıtımdan 10 MW alabilecek."},
   {id:"2026-06-01-hidro",d:"2026-06-01",i:"🌊",
