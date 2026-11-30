@@ -11,6 +11,7 @@ import { CAL, fmtDate, seasonOf } from "../calendar.js";
 import { hasRenew } from "../market.js";
 import { renderFin } from "./finview.js";
 import { proOn, inTutorial } from "../tutorial.js";
+import { deskName, gopOnly, mktOn } from "../country.js";
 
 function skyColor(h){const st=[[0,"#1B2A4A"],[5,"#2A3A63"],[7,"#E59A6B"],[9,"#7FB3D9"],[13,"#9CCAE9"],[17,"#6E9CC9"],[19,"#D9845F"],[21,"#2D3B66"],[24,"#1B2A4A"]];
   let a=st[0],b=st[st.length-1];for(let i=0;i<st.length-1;i++)if(h>=st[i][0]&&h<=st[i+1][0]){a=st[i];b=st[i+1];break;}
@@ -39,7 +40,8 @@ export function render(){const t=performance.now();renderImpl();wp("render (üst
 function renderImpl(){
   const h=Math.min(S.hour,23),k=selMarket(),M=D[k],st=D.st;
   document.getElementById("cash").textContent=fmt$(S.money);
-  const sn=seasonOf(CAL.date);const dl=document.getElementById("dayLbl");const dty=dayType(CAL.date);dl.textContent=`${sn.i} ${fmtDate(CAL.date)} ${dty.g3}${dty.n?" · "+dty.n:""}`;document.getElementById("dayNo").textContent=`Gün ${S.dayNo}`;
+  const sn=seasonOf(CAL.date);const dl=document.getElementById("dayLbl");const dty=dayType(CAL.date);dl.textContent=`${sn.i} ${fmtDate(CAL.date)} ${dty.g3}${dty.n&&mktOn("T")?" · "+dty.n:""}`; // Türkiye tatili yalnızca Türkiye'de sahası olana (country.js)
+  document.getElementById("dayNo").textContent=`Gün ${S.dayNo}`;
   document.getElementById("clockTop").textContent=String(S.hour%24).padStart(2,"0")+":00";
   document.getElementById("clock").textContent=REG[k].n+" piyasası • "+String(S.hour%24).padStart(2,"0")+":00";
   document.getElementById("sky").style.background=skyColor(S.hour);
@@ -52,7 +54,7 @@ function renderImpl(){
   if(nw>=GOAL&&!S.won){S.won=true;S.win1=1;save();setTimeout(()=>showWin(nw),50);}
   else if(nw>=WIN1&&!S.win1&&!S.won){S.win1=1;save();setTimeout(()=>showWin(nw,true),50);}
   const cb=document.getElementById("captureBox");if(cb&&cb.hidden===proOn())cb.hidden=!proOn(); // capture oranı ilk satıştan sonra
-  document.getElementById("deskBtn").disabled=!(hasRenew()||S.plants.some(p=>p.k==="batt"));
+  const db=document.getElementById("deskBtn");db.disabled=!(hasRenew()||S.plants.some(p=>p.k==="batt"));db.textContent=deskName(); // Türkiye'de GÖP masası (country.js)
   updateButtons();drawChart();setGameClock(S.hour);
 }
 // Kazanma ekranı: hedefe ulaşınca özet; oyuncu devam edebilir ya da yeni oyuna başlayabilir
@@ -94,13 +96,13 @@ export function renderReport(){
   else if(L.curt>0)note=`Bir piyasada öğle fiyatı sıfıra düştü ve ${L.curt.toFixed(0)} MWh güneş üretimi satılamadı. Bu saatlerde batarya neredeyse bedavaya şarj olur; elektrolizör bu elektriği hidrojene çevirebilir.`;
   else if(L.E.csp>0)note=`CSP güneşi ısı olarak erimiş tuzda depolar ve günün en pahalı saatlerinde üretir: bu yüzden ortalama fiyatı GES'ten yüksektir. Bedeli yüksek yatırımdır.`;
   else if(L.pNet>0)note=`Pompaj HES ucuz saatlerde suyu üst hazneye bastı, pahalı saatlerde türbinden geçirdi: ${fmt$(L.pNet)} net arbitraj. Çevrimde enerjinin ~%20'si kaybolur; fiyat farkı bunu karşılamalı.`;
-  else if(L.imb>0.06*(L.R.ges+L.R.res+L.R.off+(L.R.flo||0)))note=`Tahmin hatası %${Math.round(L.err*100)} oldu: ${L.short.toFixed(0)} MWh eksik üretimi PTF'nin %35 fazlasıyla aldın, ${L.surp.toFixed(0)} MWh fazlayı %30 ucuza sattın. Premium tahmin servisi, dengelemedeki batarya veya daha temkinli bir teklif oranı bu maliyeti düşürür.`;
+  else if(L.imb>0.06*(L.R.ges+L.R.res+L.R.off+(L.R.flo||0)))note=`Tahmin hatası %${Math.round(L.err*100)} oldu: ${L.short.toFixed(0)} MWh eksik üretimi ${gopOnly()?"PTF'nin":"gün öncesi fiyatının"} %35 fazlasıyla aldın, ${L.surp.toFixed(0)} MWh fazlayı %30 ucuza sattın. Premium tahmin servisi, dengelemedeki batarya veya daha temkinli bir teklif oranı bu maliyeti düşürür.`;
   else if(L.E.bes>0&&L.fuel>0)note=`Biyokütle santrali yalnızca fiyat yakıt maliyetini aştığında çalıştı: ${L.E.bes.toFixed(0)} MWh için ${fmt$(L.fuel)} yakıt yaktın. Ucuz saatlerde durması marjinal maliyet mantığıdır; fiyat düşükse çalışmamak kâr ettirir.`;
   else if(L.E.jes>0)note=`JES hava ve saatten bağımsız, gece gündüz aynı güçle üretir; bu yüzden tahmin hatası ve dengesizlik maliyeti yoktur. Bedeli yüksek yatırım ve sondaj riskidir.`;
   else if(L.E.mar>0)note=`Deniz enerjisinin gelgit kısmı günler öncesinden hesaplanabilir; yüksek maliyetini yenilik desteği (MWh başına +60 $) dengeler. Dalga kısmı ise havaya bağlıdır.`;
   else if(L.E.hes>0)note=`HES suyunu en pahalı saatlere sakladığı için birim başına en yüksek fiyatı yakalar. Ama su miktarı her gün değişir; kurak günlerde üretim düşer.`;
   else if(L.E.ges>0&&L.sRate<0.75)note=`Güneşin kazandığı ortalama fiyat, kurulu olduğu piyasaların ortalamasının %${Math.round(L.sRate*100)}'i. Güneşi farklı piyasalara yaymak veya batarya eklemek bu kaybı azaltır.`;
-  else if(L.imb>0)note=`Tahmin sapmaları ${fmt$(L.imb)} dengesizlik maliyeti yarattı. GÖP masasında teklifini belirsizliğe göre ayarlayabilirsin.`;
+  else if(L.imb>0)note=`Tahmin sapmaları ${fmt$(L.imb)} dengesizlik maliyeti yarattı. ${deskName()}nda teklifini belirsizliğe göre ayarlayabilirsin.`;
   else note=`Farklı piyasalarda kurulum yapmak, tek bir piyasanın fiyat düşüşüne karşı portföyünü korur.`;
   // eğitimdeki ilk rapor: tablonun nasıl okunacağı
   if(inTutorial()&&rows)note=`Üretim × o saatin fiyatı = piyasa değeri. Ondan işletme gideri ve tahmin sapmasının maliyeti düşülünce gün sonu net gelir çıkar. ${note}`;
@@ -124,7 +126,7 @@ export function renderReport(){
   <tr><td>İşletme gideri</td><td></td><td class="neg">−${fmt$(L.opex)}</td><td></td></tr>
   ${L.loan&&L.loan.paid>0?`<tr><td>Kredi taksiti <small class="mut">faiz ${fmt$(L.loan.int)}</small></td><td></td><td class="neg">−${fmt$(L.loan.paid)}</td><td></td></tr>`:""}</table></div><div class="note">${note}</div>
   <details class="expert" id="repX"${repOpen?" open":""}><summary>Uzman ayrıntıları: dengesizlik ve tahmin</summary>
-  <p class="mut">GÖP'te bir gün önceden satış teklifi verilir; gerçekleşen üretim tekliften saparsa eksik ya da fazla miktar dengesizlik fiyatından kapanır. Tahmin hatası ne kadar küçükse maliyet o kadar düşer.</p>
+  <p class="mut">Gün öncesi piyasasında${gopOnly()?" (GÖP)":""} bir gün önceden satış teklifi verilir; gerçekleşen üretim tekliften saparsa eksik ya da fazla miktar dengesizlik fiyatından kapanır. Tahmin hatası ne kadar küçükse maliyet o kadar düşer.</p>
   <div style="overflow-x:auto"><table><tr><th>Kalem</th><th>Miktar</th><th>Tutar</th><th></th></tr>${xrows}</table></div></details>`;
   const rx=document.getElementById("repX");if(rx)rx.ontoggle=()=>{repOpen=rx.open;};
   const tr=document.getElementById("trend");tr.innerHTML="";S.hist.forEach(v=>{const d=document.createElement("div");d.style.height=clamp(v,0,1.2)/1.2*100+"%";d.title=Math.round(v*100)+"%";tr.appendChild(d);});

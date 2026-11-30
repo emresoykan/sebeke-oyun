@@ -13,8 +13,8 @@ export const CATS=[["piyasa","Piyasa"],["proje","Proje ve izin"],["finans","Fina
 export const TERMS=[
   // piyasa
   {k:"gop",t:"GÖP",e:"Gün Öncesi Piyasası (day-ahead market)",c:"piyasa",
-    d:"Ertesi günün her saati için alış ve satış tekliflerinin bir gün önceden verildiği organize elektrik piyasası. Teklifler eşleşince her saat için tek bir fiyat oluşur.",
-    g:"GÖP masasında gün başında her saat ne kadar satacağını teklif edersin; teklif o saatin fiyatından satılır."},
+    d:"Ertesi günün her saati için alış ve satış tekliflerinin bir gün önceden verildiği organize elektrik piyasası. Teklifler eşleşince her saat için tek bir fiyat oluşur. Türkiye'de GÖP'ü EPİAŞ işletir. Avrupa'da gün öncesi piyasaları ortak eşleştirmeyle (SDAC) birleşir; başlıca borsalar Almanya ve Fransa'da EPEX SPOT, İspanya ve Portekiz'de OMIE, İtalya'da GME, İskandinavya ve Danimarka'da Nord Pool.",
+    g:"Gün öncesi masasında (santrallerin hepsi Türkiye'deyse GÖP masası) gün başında her saat ne kadar satacağını teklif edersin; teklif o saatin fiyatından satılır. Masanın etiketinde santrallerinin bulunduğu ülkelerin borsaları yazar."},
   {k:"ptf",t:"PTF",e:"Piyasa Takas Fiyatı (market clearing price)",c:"piyasa",
     d:"GÖP'te bir saat için arz ve talebin kesiştiği fiyat. Türkiye'de EPİAŞ yayımlar.",
     g:"Fiyat modeli 2025 piyasa verisiyle (EPİAŞ, ENTSO-E) yaklaşık kalibre edildi; oyundaki fiyatlar gerçek fiyat değildir."},
@@ -22,7 +22,7 @@ export const TERMS=[
     d:"Gerçek zamanda arz-talep dengesini sağlamak için verilen talimatlardan oluşan saatlik fiyat. Dengesizlik fiyatlarının dayanağıdır."},
   {k:"imb",t:"Dengesizlik",e:"imbalance",c:"piyasa",
     d:"Gerçekleşen üretimin piyasaya taahhüt edilen miktardan sapması. Eksik ya da fazla miktar dengesizlik fiyatından kapanır; bu fark üreticiye maliyet olarak döner.",
-    g:`Eksik üretimi PTF'nin %${Math.round(K_SHORT*100)} fazlasıyla alırsın, fazlayı %${Math.round(K_SURP*100)} ucuza satarsın. Rapor'da "Tahmin ve dengesizlik" satırında görünür.`},
+    g:`Eksik üretimi gün öncesi fiyatının (Türkiye'de PTF) %${Math.round(K_SHORT*100)} fazlasıyla alırsın, fazlayı %${Math.round(K_SURP*100)} ucuza satarsın. Rapor'da "Tahmin ve dengesizlik" satırında görünür.`},
   {k:"negfiyat",t:"Negatif fiyat",e:"negative price",c:"piyasa",
     d:"Gün öncesi piyasasında fiyatın sıfırın altına inmesi: üreten para öder, tüketen para alır. Güneş ve rüzgârın bol, talebin düşük olduğu saatlerde, destekli ya da esnek olmayan üreticiler üretimi durdurmak yerine sıfırın altında teklif verince görülür. 2025'te Almanya'da ~575 saat (%6,6), İspanya'da ~552 saat (%6,3) negatifti; en düşük fiyat Almanya'da −250, İspanya'da −15 €/MWh (ENTSO-E). Türkiye'de PTF sıfırın altına inemez.",
     g:"Avrupa ve İberya'da fiyat eksiye inebilir (Avrupa'da daha derin). Bu saatlerde GES, RES ve JES üretmez, HES suyunu saklar; batarya, pompaj ve elektrolizör şebekeden elektrik alırken para kazanır. Fark sözleşmeli offshore santral de negatif saatte üretmez ve ödeme almaz."},

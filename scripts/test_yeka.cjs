@@ -1,4 +1,5 @@
-// YEKA yarışmaları (Türkiye, src/yeka.js). Sınanan: kartın 2 Kasım'dan önce çıkmaması, sonra yılda bir kez çıkması, kart
+// YEKA yarışmaları (Türkiye, src/yeka.js). Sınanan: kartın 2 Kasım'dan önce ve Türkiye'de sahası olmayana çıkmaması, sonra
+// yılda bir kez çıkması, kart
 // içeriği (dört seçenek, katkı payı tutarı, kazanma ihtimali), kazanınca izni hazır saha ve sözleşme, kaybedince ödeme
 // olmaması, serbest piyasa döneminde fark olmaması, sabit fiyat döneminde bir günlük farkın üretim kaydından bağımsız
 // yeniden hesabı, YEKDEM'e kapalı olması, saha paneli, rapor satırı, yakın saha varken kartın çıkmaması, gerçek dünya
@@ -24,9 +25,11 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   const close=()=>document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   // bir Avrupa santrali: kartın çıkması için santral gerekir, Türkiye'deki YEKA sahalarına uzak
   S.sites.EU1={...w.describe(39.5,-3.5),permit:"ok"};ac.build("EU1","ges","std");
-  // 1) 2 Kasım'dan önce çıkmaz; sonra bir kez çıkar
+  // 1) 2 Kasım'dan önce çıkmaz; Türkiye'de sahası yokken çıkmaz; Türkiye'de saha açınca bir kez çıkar
   S.dayNo=dayFor(2026,9,30);S.hour=0;sim.newDay();await wait(300);out.before=!!(dlg()&&dlg().open)||S.yekaY===2026;close();
-  S.dayNo=dayFor(2026,10,2);S.hour=0;sim.newDay();await wait(300);const d1=dlg();
+  S.dayNo=dayFor(2026,10,2);S.hour=0;sim.newDay();await wait(300);out.noTR=!(dlg()&&dlg().open)&&S.yekaY!==2026;close();
+  S.sites.TR0={...w.describe(41.75,26.9),permit:"none"};out.tr0=S.sites.TR0.mreg; // Edirne yakını: YEKA illerinden uzak
+  S.dayNo++;S.hour=0;sim.newDay();await wait(300);const d1=dlg();
   out.shown=!!(d1&&d1.open)&&/^YEKA (RES|GES)-2026: /.test(d1.querySelector("h3").textContent)&&S.yekaY===2026;
   out.btns=d1?[...d1.querySelectorAll("button[data-i]")].map(x=>x.innerText.replace(/\s+/g," ")):[];
   // kartı "Katılma" ile kapat; aynı yıl tekrar çıkmaz
@@ -74,6 +77,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   st.save();out.saved=Object.keys(localStorage).some(k=>{const v=localStorage.getItem(k)||"";return v.includes('"yeka":{"k":"res"')&&v.includes('"yekaY":2026');});
   return out;},u);
 ok(!r.before,"2 Kasım'dan önce YEKA kartı çıkmıyor");
+ok(r.noTR&&r.tr0==="T",`Türkiye'de sahası yokken (yalnızca İspanya) kart çıkmıyor; sonra Türkiye'de saha (${r.tr0})`);
 ok(r.shown&&r.btns.length===4&&/Katılma/.test(r.btns[3]),`2 Kasım'dan sonra kart çıkıyor (${r.btns.length} seçenek)`);
 ok(!r.again,"aynı yıl ikinci kez çıkmıyor");
 ok(r.price[0]===58.2&&r.price[1]===54,`sabit fiyat: RES ${r.price[0]}, GES ${r.price[1]} $/MWh`);
