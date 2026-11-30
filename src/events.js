@@ -19,7 +19,8 @@ import { applyDesk } from "./market.js";
 const RENEW=["ges","res","off","flo","hes","jes","bes","mar","fpv","spv","csp"];
 const mwOf=(k,m)=>S.plants.filter(p=>(!k||p.k===k)&&(!m||S.sites[p.t].mreg===m)).reduce((a,p)=>a+p.mw,0);
 const has=k=>S.plants.some(p=>p.k===k);
-// oyuncunun en çok kurulu gücü olan piyasa
+// oyuncunun en çok kurulu gücü olan piyasa: piyasaya özgü kartlar (m) yalnızca oyuncunun santrali olan piyasada çıkar.
+// Türkiye'ye özgü kart burada yok; YEKA kartı (yeka.js) Türkiye'de sahası olana çıkar
 const mainMkt=()=>MARKETS.reduce((b,k)=>mwOf(null,k)>mwOf(null,b)?k:b,MARKETS[0]);
 const mName=m=>REG[m].n;
 const pay=c=>{S.money-=c;};
@@ -46,7 +47,8 @@ export const EVENTS=[
         return "Şans yanındaydı: fırtına bol üretim getirdi, hasar yok.";}},
       {l:`Sigorta yaptır ve devam et (${fmt$(ins)})`,c:ins,e:"Bugün üretim %30 fazla, hasar sigortalı.",run:()=>{pay(ins);mod({t:"out",k:["res","off","flo"],v:1.3,label:"Fırtına: yüksek rüzgâr"});return "Sigortalı üretim: fırtınadan kazançlı çıktın.";}}];}},
 
-  {id:"holiday",tag:"Piyasa",title:"Bayram tatili: öğle fiyatı çöküyor",ok:()=>has("ges")||has("fpv")||has("spv"),
+  {id:"holiday",tag:"Piyasa",title:m=>`${m==="T"?"Bayram tatili":"Uzun tatil"}: öğle fiyatı çöküyor`, // bayram yalnızca Türkiye piyasasında
+   ok:()=>has("ges")||has("fpv")||has("spv"),
     text:m=>`Uzun tatil nedeniyle sanayi talebi düştü, ${mName(m)} piyasasında öğle saatlerinde güneş üretimi talebi aşıyor. Önümüzdeki 2 gün 10:00–15:00 arası fiyatlar sıfıra yakın olacak.`,
     learn:"Güneş kurulumu arttıkça öğle fiyatları düşer (kanibalizasyon). GES'in yakaladığı ortalama fiyat (capture price) piyasa ortalamasının altında kalır. İkili anlaşma bu riski sabitler.",
     opts:m=>{const fix=Math.round(32*REG[m].mult);return [
@@ -91,7 +93,7 @@ export const EVENTS=[
       {l:"Yağmuru bekle",e:"GES ve CSP aynaları 3 gün %75 kapasiteyle çalışır.",run:()=>{mod({t:"out",k:["ges","csp"],v:0.75,d:3,label:"Toz: GES ve CSP %75"});return "Yağmur gelene kadar paneller tozlu kalacak.";}}];}},
 
   {id:"locals",tag:"Mevzuat",title:"Yerel halk tepkisi",ok:()=>Object.values(S.sites).some(o=>o.permit==="pending"),
-    text:()=>{const o=Object.values(S.sites).find(o=>o.permit==="pending");return `${placeName(o)} yakınındaki bir köy derneği, projenin gürültü ve görüntü kirliliği yaratacağını söyleyerek itiraz dilekçesi verdi.`;},
+    text:()=>{const o=Object.values(S.sites).find(o=>o.permit==="pending");return `${placeName(o)}: bir köy derneği, projenin gürültü ve görüntü kirliliği yaratacağını söyleyerek itiraz dilekçesi verdi.`;},
     learn:"Sosyal lisans: yerel paydaşların desteği izin sürecini hızlandırır; tepki ise projeyi geciktirebilir, hatta durdurabilir.",
     opts:()=>{const ps=Object.values(S.sites).filter(o=>o.permit==="pending");return [
       {l:"Köye yatırım yap (6 b$)",c:6000,e:"Bekleyen izinler 2 gün kısalır, onay ihtimali artar.",run:()=>{pay(6000);ps.forEach(o=>{o.days=Math.max(1,o.days-2);o.boost=(o.boost||0)+0.1;});return "Köy derneğiyle anlaşıldı; itiraz geri çekildi.";}},
@@ -131,11 +133,11 @@ export function maybeEvent(){
   // mevsime göre olasılık: yazın kuraklık, sıcak hava ve toz; kışın fırtına
   const sk=seasonOf(CAL.date).k,W={sum:{drought:2.5,heat:2.5,dust:2,storm:0.6},win:{storm:2,drought:0.2,heat:0.1,dust:0.4},spr:{drought:0.5,heat:0.5},aut:{storm:1.4,heat:0.5}}[sk];
   const wt=e=>W[e.id]??1,tot=pool.reduce((a,e)=>a+wt(e),0);let r=rnd()*tot,ev=pool[pool.length-1];for(const e of pool){r-=wt(e);if(r<=0){ev=e;break;}}
-  const opts=optsOf(ev);
+  const opts=optsOf(ev),title=typeof ev.title==="function"?ev.title(m):ev.title;
   S.evHist=[ev.id,...recent].slice(0,4);
-  showEvent({tag:ev.tag,title:ev.title,text:ev.text(m),learn:ev.learn,opts},i=>{
+  showEvent({tag:ev.tag,title,text:ev.text(m),learn:ev.learn,opts},i=>{
     const r=opts[i].run();S.evDone=(S.evDone||0)+1;S.evCool=2;applyDesk(S.hour); // olayın etkisi tahmine ve teklife yansısın
-    addLog(`${ev.title}: ${opts[i].l}. ${r}`);news("📰",`${ev.title}: ${opts[i].l}.`,"event");checkMissions();save();renderPanel();render();
+    addLog(`${title}: ${opts[i].l}. ${r}`);news("📰",`${title}: ${opts[i].l}.`,"event");checkMissions();save();renderPanel();render();
     return r;
   });
 }

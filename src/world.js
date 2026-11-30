@@ -148,5 +148,6 @@ export function countryList(){
   return C.map(c=>{let bb=null,ba=-1;c.polys.forEach(p=>{const b=bboxOf([p]),a=(b[2]-b[0])*(b[3]-b[1]);if(a>ba){ba=a;bb=b;}});
     return {n:c.n,a3:c.a3,lat:(bb[1]+bb[3])/2,lon:(bb[0]+bb[2])/2,span:Math.max(bb[2]-bb[0],bb[3]-bb[1])};});
 }
-// Bildirim ve panel metinleri için kısa yer adı
-export function placeName(t){return t.sea?`${t.city} açıkları${t.country?" ("+t.country+")":""}`:`${t.city} yakını, ${t.country}`;}
+// Bildirim ve panel metinleri için kısa yer adı ("Hamburg yakını, Almanya"). Şehir ülkeyle aynı adı taşıyorsa (Lüksemburg,
+// Kuveyt, Singapur …) ülke yinelenmez. Cümle içinde arkasına "yakınındaki" eklenmez: "yakını … yakınındaki" olur
+export function placeName(t){const c=t.country&&t.country!==t.city?t.country:"";return t.sea?`${t.city} açıkları${c?" ("+c+")":""}`:`${t.city} yakını${c?", "+c:""}`;}

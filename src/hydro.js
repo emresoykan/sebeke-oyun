@@ -15,6 +15,7 @@ import { CAL } from "./calendar.js";
 import { HYDRO } from "./config.js";
 import { rnd } from "./utils.js";
 import { news } from "./news.js";
+import { mktOn } from "./country.js";
 
 const yearNow=()=>CAL.date.getUTCFullYear();
 const HIST=Object.entries(HYDRO.hist).map(([y,w])=>({y:+y,w}));
@@ -53,9 +54,11 @@ export function hydText(y=yearNow()){
   return {c,t:`${c.n} bir yıl (${src}). HES'lere ${vol} su gelir; ${eff}.`};
 }
 
-// Gün başı (sim.js newDay): oyunun başında ve her yeni takvim yılında yılın hidrolojisi haber olur
+// Gün başı (sim.js newDay): oyunun başında ve her yeni takvim yılında yılın hidrolojisi haber olur. Haber yalnızca Türkiye'de
+// sahası olana (ya da henüz hiç sahası olmayana) çıkar; olmayana, yıl içinde Türkiye'de saha açınca. Yılın su endeksi her
+// durumda ilk gün başında seçilir (rastgelelik sırası değişmez)
 export function hydDay(){
-  const y=yearNow();if(S.hydY===y)return;S.hydY=y;
-  const x=hydText(y);if(!x)return;
+  const y=yearNow();if(S.hydY===y)return;
+  const x=hydText(y);if(!mktOn("T"))return;S.hydY=y;if(!x)return;
   news(x.c.i,`Hidroloji ${y}: ${x.t}`);addLog(`Hidroloji ${y}: ${x.t}`);
 }

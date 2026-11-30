@@ -8,6 +8,7 @@ import { fmt$ } from "./utils.js";
 import { renderMission } from "./ui/mission.js";
 import { celebrate } from "./ui/fx.js";
 import { ob, TUT_N } from "./tutorial.js";
+import { deskName } from "./country.js";
 
 const mw=k=>S.plants.filter(p=>!k||p.k===k).reduce((a,p)=>a+p.mw,0);
 const markets=()=>new Set(S.plants.map(p=>S.sites[p.t].mreg)).size;
@@ -60,8 +61,8 @@ export function checkMissions(){
   while(S.mi<MISSIONS.length&&MISSIONS[S.mi].ok()){
     const m=MISSIONS[S.mi],r=rewardOf(m);S.money+=r;S.mi++;done=true;
     // ilk üretim ve satışın ödülü ayrı balon yerine ilk satış kartında gösterilir (ui/firstsale.js)
-    addLog(`Görev tamamlandı: ${m.n}. Ödül: ${fmt$(r)}.`);if(S.mi===TUT_N){addLog("İlk adımlar tamam. Bundan sonra GÖP masası gün başında açılır ve olay kartları çıkabilir.");
-      celebrate("İlk adımlar tamam",`+${fmt$(r)} • GÖP masası ve olay kartları açıldı`);}
+    addLog(`Görev tamamlandı: ${m.n}. Ödül: ${fmt$(r)}.`);if(S.mi===TUT_N){addLog(`İlk adımlar tamam. Bundan sonra ${deskName()} gün başında açılır ve olay kartları çıkabilir.`);
+      celebrate("İlk adımlar tamam",`+${fmt$(r)} • ${deskName()} ve olay kartları açıldı`);}
     else if(!m.quiet)celebrate(`Görev tamamlandı: ${m.n}`,`+${fmt$(r)}`);
     window.dispatchEvent(new CustomEvent("sebeke:mission",{detail:{i:S.mi-1}}));
   }
