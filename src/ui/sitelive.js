@@ -32,6 +32,12 @@ export function unitsOf(id){
   let tot=0;for(const p of S.plants)if(p.t===id)tot+=Math.max(1,Math.round(p.mw/BLOCK));
   return {run:Math.min(tot,(LIVE[id]&&LIVE[id].u)||0),tot};
 }
+// sahadaki teknolojiler, kurulu güce göre büyükten küçüğe (aynı teknolojinin ekipman kademeleri toplanır): işaretin ana
+// simgesi en büyüğü, hibrit sahada köşedeki rozet ikincisi
+export function techMix(id){
+  const m={};for(const p of S.plants)if(p.t===id)m[p.k]=(m[p.k]||0)+p.mw;
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,mw])=>({k,mw}));
+}
 // işaretin altındaki kısa ad: en yakın şehir (denizde "… açıkları")
 export const shortName=o=>o.sea?`${o.city} açıkları`:o.city||"";
 // Batarya şarj çubuğu (plantStatus().batt: soc 0–1, chg şarj, dis deşarj): canlı kutuda metnin altında; yoksa boş

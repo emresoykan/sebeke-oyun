@@ -63,10 +63,15 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   out.migr=S.eeg.E&&S.eeg.E.s[0]>=7&&S.eeg.R&&S.eeg.R.s[1]>0&&S.eegLast.E&&S.eegLast.E.mv.res===2;
   // proje ekonomisi: Fransa iki yönlü (prim = tarif − ortalama piyasa değeri, eksi olabilir); İtalya sözleşme fiyatı
   for(let d=0;d<12;d++){S.hour=0;sim.newDay();close();all.forEach(q=>q.down=false);for(let h=0;h<24;h++){sim.tick();close();}}
-  fg.ac.mq=fg.ac.mq||1;fg.ac.mv=fg.ac.mv||40;fw.ac.mq=fw.ac.mq||1;fw.ac.mv=fw.ac.mv||100;
+  // GES: simülasyonun biriktirdiği piyasa değeriyle. RES: piyasa değeri elle tarifin üstünde (100 > 86,3) verilir, iki yönlü
+  // sözleşmede prim eksi olmalı. Önceden 12 günlük rastgele havanın birikimi kullanılıyordu; sakin geçen turlarda rüzgârın piyasa
+  // değeri tarifin altında kalıp prim artıya dönüyor, test kodla ilgisiz yere kırmızıya düşüyordu. Ödenmiş prim sıfır (mp): yukarıdaki
+  // zorla ay sonu geri ödemesi eksi bırakıyor; tek yönlü formülün max(ödenmiş prim, tarif − piyasa değeri) tabanı da eksi kalıp
+  // iki yönlülük sınanmamış olurdu
+  fg.ac.mq=fg.ac.mq||1;fg.ac.mv=fg.ac.mv||40;fw.ac.mq=10;fw.ac.mv=1000;fw.ac.mp=0;
   const f1=fin.plantFinance(fg),a=fg.ac,mvA=a.mv/a.mq,fi=fin.plantFinance(ig),fw1=fin.plantFinance(fw);
   out.fin={prem:f1.prem,exp:88.8-mvA,strike:fi.strike,fw:fw1.prem};
-  out.finOk=near(f1.prem,out.fin.exp,1e-9)&&fi.strike===63.6&&fw1.prem<0;
+  out.finOk=near(f1.prem,out.fin.exp,1e-9)&&fi.strike===63.6&&near(fw1.prem,86.3-100,1e-9);
   out.gloss=gl.TERMS.some(t=>t.k==="tamamlayici")&&gl.TERMS.some(t=>t.k==="cfd"&&/FER X/.test(t.g));
   st.save();out.saved=Object.keys(localStorage).some(k=>{const v=localStorage.getItem(k)||"";return v.includes('"supJ":{"ges":1}')&&v.includes('"two":1');});
   return out;},u);
@@ -80,7 +85,7 @@ ok(r.accum.R&&r.accum.L&&r.accum.fgE&&r.accum.fnE,"Fransa ve İtalya piyasa değ
 ok(r.payOk,`Fransa ay sonu: GES 1000 × (88,8 − 40) = ${f1(r.pay.xg)}, RES 500 × (86,3 − 100) = ${f1(r.pay.xw)} $ (geri ödeme); toplam ${f1(r.pay.mp)}`+(r.payOk?"":" "+JSON.stringify(r.pay)));
 ok(r.logOk,"günlükte: "+r.pay.log.slice(0,200));
 ok(r.migr,"eski kayıttaki tek birikim Avrupa'ya taşındı");
-ok(r.finOk,`proje ekonomisi: Fransa GES prim ${f1(r.fin.prem)} (tarif − ort. piyasa değeri ${f1(r.fin.exp)}), RES ${f1(r.fin.fw)}; İtalya sözleşme ${r.fin.strike}`);
+ok(r.finOk,`proje ekonomisi: Fransa GES prim ${f1(r.fin.prem)} (tarif − ort. piyasa değeri ${f1(r.fin.exp)}), RES ${f1(r.fin.fw)} (86,3 − 100 = −13,7: iki yönlü, eksi); İtalya sözleşme ${r.fin.strike}`);
 ok(r.gloss,"sözlükte tamamlayıcı ödeme ve FER X");
 ok(r.saved,"katılım ve hak kayda yazılıyor");
 ok(!errs.length,"sayfa hatası yok"+(errs.length?": "+errs.join(" | "):""));

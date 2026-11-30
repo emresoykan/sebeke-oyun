@@ -117,7 +117,7 @@ export const TERMS=[
     g:`Saha satışında alıcı, santralin oyunda gerçekleşen günlük nakit akışını bir yıla çevirip ömrü boyunca %${Math.round(SALE.wacc*100)} ile bugüne indirger; en az ${SALE.track} günlük işletme geçmişi ister.`},
   {k:"networth",t:"Portföy değeri",e:"net worth",c:"finans",
     d:"Sahip olunan varlıkların değerinden borçların düşülmesiyle kalan net değer.",
-    g:"Nakit + arazi ve santrallerin kurulum bedeli − kredi borcu. Oyunun hedefi 5 M$ portföy değeri; 1 M$'da \"Bölgesel oyuncu\" ara zaferi açılır."},
+    g:"Nakit + arazi ve santrallerin kurulum bedeli − kredi borcu. Oyunun hedefi 5 M$ portföy değeri; yolda kademeli hedefler var: 500 b$ \"Yerel üretici\", 1 M$ \"Bölgesel oyuncu\", 1,5 M$ \"Ulusal oyuncu\", 2,5 M$ \"Uluslararası oyuncu\". Her basamakta ünvan ekranı açılır; Saha sekmesindeki Hedef kutusu sıradaki basamağa ilerlemeyi gösterir."},
   // teknoloji
   {k:"ges",t:"GES",e:"güneş enerjisi santrali (solar PV)",c:"tekno",
     d:"Güneş ışığını fotovoltaik panellerle elektriğe çeviren santral. Yalnızca gündüz üretir; üretim öğlen tepe yapar, bulut ve mevsimle değişir."},

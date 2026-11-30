@@ -1,6 +1,6 @@
 // --- Grafik ve göstergeler ---
 import { wp } from "../perfmark.js";
-import { GOAL, WIN1, REG, MARKETS, BANKRUPT_DAYS, H2, priceCap } from "../config.js";
+import { GOAL, MILESTONES, REG, MARKETS, BANKRUPT_DAYS, H2, priceCap } from "../config.js";
 import { dayType } from "../daytype.js";
 import { S, D, save, selSite } from "../state.js";
 import { clamp, shape, fmt$, fmtP, cssv } from "../utils.js";
@@ -50,22 +50,37 @@ function renderImpl(){
   document.getElementById("roGen").textContent=g.toLocaleString("tr-TR",{minimumFractionDigits:1,maximumFractionDigits:1})+" MW";
   const net=dayNet(st),r=document.getElementById("roRev");r.textContent=fmt$(net);r.className=net<0?"neg":"pos";
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
-  const nw=netWorth();document.getElementById("nw").textContent=fmt$(nw);document.getElementById("goalBar").style.width=clamp(nw/GOAL*100,0,100)+"%";
-  if(nw>=GOAL&&!S.won){S.won=true;S.win1=1;save();setTimeout(()=>showWin(nw),50);}
-  else if(nw>=WIN1&&!S.win1&&!S.won){S.win1=1;save();setTimeout(()=>showWin(nw,true),50);}
+  const nw=netWorth();renderGoal(nw);
+  // sıradaki basamağa ulaşıldıysa ünvan ekranı (her render'da en çok bir basamak; sonuncusu oyunun hedefi)
+  const mi=msDone();if(mi<MILESTONES.length&&nw>=MILESTONES[mi].v){S.ms=mi+1;if(MILESTONES[mi].v>=1e6)S.win1=1;if(S.ms===MILESTONES.length)S.won=true;save();
+    const m=MILESTONES[mi];setTimeout(()=>showWin(nw,S.ms<MILESTONES.length?m:null),50);}
   const cb=document.getElementById("captureBox");if(cb&&cb.hidden===proOn())cb.hidden=!proOn(); // capture oranı ilk satıştan sonra
   const db=document.getElementById("deskBtn");db.disabled=!(hasRenew()||S.plants.some(p=>p.k==="batt"));db.textContent=deskName(); // Türkiye'de GÖP masası (country.js)
   updateButtons();drawChart();setGameClock(S.hour);
 }
-// Kazanma ekranı: hedefe ulaşınca özet; oyuncu devam edebilir ya da yeni oyuna başlayabilir
-// mid: ara zafer (WIN1, "Bölgesel oyuncu"): yalnızca devam düğmesi, büyük hedef hatırlatılır
-function showWin(nw,mid=false){
+// Kademeli hedefler (config.js MILESTONES): geçilen basamak sayısı. Testler ve eski kayıtlar: S.won hepsini, S.win1 (eski 1 M$
+// ara zaferi) 1 M$'a kadarkileri geçilmiş sayar
+export function msDone(){if(S.won)return MILESTONES.length;const w=S.win1?MILESTONES.filter(m=>m.v<=1e6).length:0;return Math.max(S.ms||0,w);}
+// Hedef kutusu: sıradaki basamak, önceki basamaktan ona ilerleme çubuğu ve basamak listesi (geçilenler işaretli)
+function renderGoal(nw){
+  const k=msDone(),all=k>=MILESTONES.length,m=MILESTONES[Math.min(k,MILESTONES.length-1)],prev=k>0&&!all?MILESTONES[k-1].v:0;
+  document.getElementById("nw").textContent=fmt$(nw);
+  const t=document.getElementById("goalText"),tx=all?`Hedefe ulaştın: <b>${m.n}</b> (${fmt$(GOAL)} portföy).`:`Sıradaki hedef: <b>${m.n}</b>, ${fmt$(m.v)} portföy${k===MILESTONES.length-1?" (oyunun hedefi)":""}.`;
+  if(t&&t.innerHTML!==tx)t.innerHTML=tx;
+  document.getElementById("goalBar").style.width=(all?100:clamp((nw-prev)/(m.v-prev)*100,0,100))+"%";
+  const l=document.getElementById("goalSteps"),lx=MILESTONES.map((x,i)=>`<li${i<k?' class="ok"':i===k?' class="cur"':""}>${i<k?"✓ ":""}${fmt$(x.v)}<small>${x.n}</small></li>`).join("");
+  if(l&&l.innerHTML!==lx)l.innerHTML=lx;
+}
+// Kazanma ekranı: oyunun hedefine (son basamak) ulaşınca özet; oyuncu devam edebilir ya da yeni oyuna başlayabilir
+// mid: ara basamak (MILESTONES): ünvan, yalnızca devam düğmesi, sıradaki basamak hatırlatılır
+function showWin(nw,mid=null){
   const d=document.getElementById("winDlg");if(!d||d.open)return;
   const mw=S.plants.reduce((a,p)=>a+p.mw,0),cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
-  d.innerHTML=(mid?`<h3>Bölgesel oyuncu oldun</h3><p>Portföy değerin ${fmt$(nw)} oldu: ilk milyon doları geçtin. Büyük hedef ${fmt$(GOAL)} portföy; yeni piyasalar ve kredili büyüme seni oraya taşır.</p>`
-    :`<h3>Tebrikler, hedefe ulaştın</h3><p>Portföy değerin ${fmt$(nw)} oldu. Oynamaya devam edebilir ya da yeni bir oyuna başlayabilirsin.</p>`)+`
+  const nx=mid&&MILESTONES[MILESTONES.indexOf(mid)+1];
+  d.innerHTML=(mid?`<h3>${mid.n} oldun</h3><p>Portföy değerin ${fmt$(nw)} oldu: ${fmt$(mid.v)} basamağını geçtin. Sıradaki hedef ${nx.n}, ${fmt$(nx.v)} portföy${nx.v>=GOAL?" (oyunun hedefi)":""}; yeni piyasalar ve kredili büyüme seni oraya taşır.</p>`
+    :`<h3>Tebrikler, ${MILESTONES[MILESTONES.length-1].n} oldun</h3><p>Portföy değerin ${fmt$(nw)} oldu: oyunun hedefine (${fmt$(GOAL)}) ulaştın. Oynamaya devam edebilir ya da yeni bir oyuna başlayabilirsin.</p>`)+`
     <div class="winstats">${cell("Süre",`${S.dayNo} gün`)}${cell("Kurulu güç",`${mw} MW`)}${cell("Toplam üretim",`${Math.round(S.stats.mwh).toLocaleString("tr-TR")} MWh`)}${cell("Toplam net kazanç",fmt$(S.stats.net))}${cell("Saha",Object.keys(S.sites).length)}${cell("Rozet",S.ach.length)}</div>
-    <div class="dlgbtns">${mid?"":`<button data-v="new">Yeni oyun</button>`}<button data-v="go" class="pri">${mid?"Devam et: 5 M$ hedefi":"Devam et"}</button></div>`;
+    <div class="dlgbtns">${mid?"":`<button data-v="new">Yeni oyun</button>`}<button data-v="go" class="pri">${mid?`Devam et: ${fmt$(nx.v)} hedefi`:"Devam et"}</button></div>`;
   d.querySelector('[data-v="go"]').onclick=()=>d.close();
   d.querySelector('[data-v="new"]')?.addEventListener("click",()=>{d.close();window.dispatchEvent(new CustomEvent("sebeke:reset"));});
   window.dispatchEvent(new CustomEvent("sebeke:hold"));d.addEventListener("close",()=>window.dispatchEvent(new CustomEvent("sebeke:release")),{once:true});
