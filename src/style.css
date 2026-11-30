@@ -239,12 +239,20 @@ dialog#deskDlg::backdrop{background:rgba(5,10,15,.6)}
 .tk-tag{flex:none;font-size:.68rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#C2364A;color:#fff;border-radius:6px;padding:2px 7px}
 .tk-item{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.86rem}
 .tk-item.in{animation:tkIn .45s ease-out}
+.tk-btn::after{content:"▾";flex:none;color:var(--muted);font-size:.8rem} /* açılır: tam metin ve son haberler */
+.tk-btn[aria-expanded="true"]::after{content:"▴"}
 .tk-i{margin-right:4px}.tk-d{color:var(--muted);font-size:.74rem;margin-right:4px}
 @keyframes tkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.tk-item.in{animation:none}}
-.tk-list{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px 10px;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-height:320px;overflow:auto}
-.tk-list li{padding:6px 0;border-bottom:1px solid var(--line);font-size:.85rem;line-height:1.35}
+.tk-pop{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);display:flex;flex-direction:column;max-height:min(420px,calc(100dvh - 180px));background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.tk-pop[hidden]{display:none}
+.tk-head{display:flex;align-items:center;justify-content:space-between;padding:0 0 0 10px;border-bottom:1px solid var(--line);font-size:.85rem}
+.tk-x{min-width:44px;min-height:40px;padding:0;border:0;background:transparent;font-size:1rem;color:var(--muted)}
+.tk-list{min-height:0;margin:0;padding:4px 10px 6px;list-style:none;overflow:auto;border-radius:0 0 10px 10px}
+.tk-list:focus-visible{outline:3px solid var(--wind);outline-offset:-3px}
+.tk-list li{padding:6px 0 6px 8px;border-left:3px solid transparent;border-bottom:1px solid var(--line);font-size:.85rem;line-height:1.35}
 .tk-list li:last-child{border-bottom:0}
+.tk-list li.cur{border-left-color:var(--neg);background:var(--bg)} /* bantta görünen haber */
 /* Rakip saha bilgisi ve sıralama */
 .rival{margin:8px 0;padding:8px 10px;border-left:4px solid var(--rc);background:var(--bg);border-radius:0 8px 8px 0;font-size:.9rem}
 .rival small{color:var(--muted)}

@@ -28,7 +28,7 @@
       <div class="cash"><b id="cash">–</b><span>Nakit</span></div></div>
   </header>
 
-  <div class="ticker" id="ticker" hidden><button class="tk-btn" aria-expanded="false" aria-controls="tkList" aria-label="Haberler: son haberleri göster"><span class="tk-tag">Haberler</span><span class="tk-item"></span></button><ul class="tk-list" id="tkList" hidden></ul></div>
+  <div class="ticker" id="ticker" hidden><button class="tk-btn" aria-expanded="false" aria-controls="tkPop" aria-label="Haberler: tamamını ve son haberleri göster" aria-describedby="tkItem"><span class="tk-tag">Haberler</span><span class="tk-item" id="tkItem"></span></button><div class="tk-pop" id="tkPop" hidden><div class="tk-head"><b id="tkTitle">Son haberler</b><button type="button" class="tk-x" aria-label="Haberleri kapat">✕</button></div><ul class="tk-list" id="tkList" tabindex="0" aria-labelledby="tkTitle"></ul></div></div>
   <div class="mission" id="mission" aria-live="polite"></div>
   <div class="stage">
     <div class="mapwrap" id="mapwrap"><div id="map" role="application" tabindex="0" aria-label="Dünya haritası. Klavye: oklarla kaydır, artı ve eksiyle yakınlaştır, Enter ile ortadaki noktayı seç. Fare ya da dokunmatik: sürükle, yakınlaştır, seçmek için dokun." aria-describedby="mapStatus"></div>
