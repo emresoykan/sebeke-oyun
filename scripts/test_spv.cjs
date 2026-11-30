@@ -32,7 +32,10 @@ ok(r.old.sun>0.3&&r.old.km>0,`eski kayıtta güneş (${r.old.sun.toFixed(2)}) ve
 ok(Math.abs(r.cost-r.exp)<1,`kurulum maliyeti ${r.cost} (${r.exp})`);
 ok(r.mw===40&&r.cap===40,`saha sınırına sayılır: ${r.mw} MW kuruldu, sınır ${r.cap} MW`);
 const d=await p.evaluate(async()=>{const st=await import("/src/state.js"),sim=await import("/src/sim.js"),ps=await import("/src/plantstatus.js"),fin=await import("/src/finance.js"),sale=await import("/src/sale.js"),S=st.S,out={};
-  const days=[];for(let i=0;i<4;i++){for(let h=0;h<24;h++)sim.tick();document.querySelectorAll("dialog[open]").forEach(x=>x.close());days.push(JSON.parse(JSON.stringify(S.last)));}
+  // her gün başında arızalar sıfırlanır: gün sonunda santral başına ~%0,75 olasılıkla (mühendis, standart panel) 1-2 günlük arıza
+  // çıkıyor; tek santrallik kara GES'i arızalanınca oran ~1,8'e, deniz GES'i arızalanınca ~0,5'e kayıp test kodla ilgisiz yere
+  // kırmızıya düşüyordu (test_frit de aynı yolu kullanır). Burada ölçülen üretim oranı, arıza değil
+  const days=[];for(let i=0;i<4;i++){S.plants.forEach(q=>q.down=0);for(let h=0;h<24;h++)sim.tick();document.querySelectorAll("dialog[open]").forEach(x=>x.close());days.push(JSON.parse(JSON.stringify(S.last)));}
   out.E={spv:Math.round(days.reduce((a,L)=>a+L.E.spv,0)),ges:Math.round(days.reduce((a,L)=>a+L.E.ges,0))};
   out.txt=ps.statusText(ps.plantStatus("s"));
   (await import("/src/ui/hud.js")).renderReport();out.rep=document.getElementById("report").textContent.includes("GES denizde");

@@ -14,6 +14,7 @@ import { S } from "./state.js";
 import { CAL } from "./calendar.js";
 import { GRID, BLOCK } from "./config.js";
 import { news } from "./news.js";
+import { mktOn } from "./country.js";
 
 const yearNow=()=>CAL.date.getUTCFullYear();
 // yılın kaydı: yeni takvim yılında kullanılan kontenjan sıfırlanır
@@ -42,9 +43,10 @@ export function gridUse(id,k,mw=BLOCK){
   const w=gridWay(id,k,mw);if(w==="quota")gy().used+=mw;else if(w==="store"){const o=S.sites[id];o.depMW=(o.depMW||0)+mw;}
   return w;
 }
-// Gün başı (sim.js newDay): yeni yılda kontenjan haberi; 30 Eylül'den sonra kapanış haberi (her biri yılda bir kez)
+// Gün başı (sim.js newDay): yeni yılda kontenjan haberi; 30 Eylül'den sonra kapanış haberi (her biri yılda bir kez). Haberler
+// yalnızca Türkiye'de sahası olana (ya da henüz hiç sahası olmayana) çıkar
 export function gridDay(){
-  const y=yearNow(),g=gy();
+  const y=yearNow(),g=gy();if(!mktOn("T"))return;
   if(S.gridNewsY!==y){S.gridNewsY=y;if(gridOpen())news("🔌",`Bağlantı kapasitesi ${y}: Türkiye'de yeni RES ve GES için ${GRID.quota} MW serbest kontenjanın var (${GRID.close[1]} Eylül'e kadar). Fazlası için sahaya aynı güçte batarya kur ya da YEKA'ya gir.`);}
   if(!gridOpen()&&S.gridCloseY!==y){S.gridCloseY=y;news("🔌",`Bağlantı kapasitesi ${y}: serbest kontenjan kapandı (${g.used} MW kullandın). Yıl sonuna kadar Türkiye'de yeni RES ve GES ancak depolamalı ya da YEKA ile kurulur.`);}
 }

@@ -28,7 +28,7 @@
       <div class="cash"><b id="cash">–</b><span>Nakit</span></div></div>
   </header>
 
-  <div class="ticker" id="ticker" hidden><button class="tk-btn" aria-expanded="false" aria-controls="tkList" aria-label="Haberler: son haberleri göster"><span class="tk-tag">Haberler</span><span class="tk-item"></span></button><ul class="tk-list" id="tkList" hidden></ul></div>
+  <div class="ticker" id="ticker" hidden><button class="tk-btn" aria-expanded="false" aria-controls="tkPop" aria-label="Haberler: tamamını ve son haberleri göster" aria-describedby="tkItem"><span class="tk-tag">Haberler</span><span class="tk-item" id="tkItem"></span></button><div class="tk-pop" id="tkPop" hidden><div class="tk-head"><b id="tkTitle">Son haberler</b><button type="button" class="tk-x" aria-label="Haberleri kapat">✕</button></div><ul class="tk-list" id="tkList" tabindex="0" aria-labelledby="tkTitle"></ul></div></div>
   <div class="mission" id="mission" aria-live="polite"></div>
   <div class="stage">
     <div class="mapwrap" id="mapwrap"><div id="map" role="application" tabindex="0" aria-label="Dünya haritası. Klavye: oklarla kaydır, artı ve eksiyle yakınlaştır, Enter ile ortadaki noktayı seç. Fare ya da dokunmatik: sürükle, yakınlaştır, seçmek için dokun." aria-describedby="mapStatus"></div>
@@ -48,7 +48,7 @@
       <div class="potlegend" id="potLegend" hidden></div>
       <div class="maplegend" id="mapLegend" hidden>
     <span><i class="lg" data-g="flag" style="background:rgba(255,255,255,.25)"></i>Senin sahan (boş)</span><span><i style="background:#F2C94C;border-radius:50%"></i>İzin bekliyor</span><span><i style="background:#F06A7D;border-radius:50%"></i>İzin reddedildi</span>
-    <span><i class="lg" data-g="sun" data-c="--solar"></i>GES</span><span><i class="lg" data-g="wind" data-c="--wind"></i>RES</span><span><i class="lg" data-g="windsea" data-c="--wind"></i>Offshore</span><span><i class="lg" data-g="drop" data-c="--hydro"></i>HES</span><span><i class="lg" data-g="steam" data-c="--geo"></i>JES</span><span><i class="lg" data-g="leaf" data-c="--bio"></i>Biyokütle</span><span><i class="lg" data-g="wave" data-c="--marine"></i>Deniz</span><span><i class="lg" data-g="batt" data-c="--batt"></i>Batarya (BESS)</span><span><i style="background:#FF7A45;transform:rotate(45deg) scale(.8)"></i>Rakip saha</span><span><i style="background:rgba(194,54,74,.35);outline:1px dashed #F06A7D;outline-offset:-1px"></i>Korunan alan</span>
+    <span><i class="lg" data-g="sun" data-c="--solar"></i>GES</span><span><i class="lg" data-g="wind" data-c="--wind"></i>RES</span><span><i class="lg" data-g="windsea" data-c="--wind"></i>Offshore</span><span><i class="lg" data-g="drop" data-c="--hydro"></i>HES</span><span><i class="lg" data-g="steam" data-c="--geo"></i>JES</span><span><i class="lg" data-g="leaf" data-c="--bio"></i>Biyokütle</span><span><i class="lg" data-g="wave" data-c="--marine"></i>Deniz</span><span><i class="lg" data-g="batt" data-c="--batt"></i>Batarya (BESS)</span><span><i class="lg" data-g="sun" data-c="--solar"><b class="lgb" data-g="batt" data-c="--batt"></b></i>&nbsp;Hibrit saha (köşede ikinci teknoloji)</span><span><i style="background:#FF7A45;transform:rotate(45deg) scale(.8)"></i>Rakip saha</span><span><i style="background:rgba(194,54,74,.35);outline:1px dashed #F06A7D;outline-offset:-1px"></i>Korunan alan</span>
     <span class="lgnote"><b class="lgpill">12 MW</b> sahanın şu anki gücü • <b>6/8</b> çalışan/toplam ünite (5 MW'lık blok)</span>
   </div>
       <div id="map3d" class="map3d" hidden role="region" aria-label="3D yakın görünüm"><div class="map3d-view"></div><button class="close3d">← Haritaya dön</button><div class="map3d-load">3D görünüm yükleniyor…</div></div>
@@ -76,11 +76,12 @@
     <div class="ro"><small>Bugünkü net gelir</small><b id="roRev">–</b></div>
     <div class="ro"><small>Kurulu güç</small><b id="roCap">–</b></div>
   </div>
-        <div class="ctl-row"><button id="deskBtn" disabled>GÖP masası</button><button id="leagueBtn" hidden>🏆 Lig</button></div>
+        <div class="ctl-row"><button id="deskBtn" disabled>Gün öncesi masası</button><button id="leagueBtn" hidden>🏆 Lig</button></div>
         <h2>Hedef</h2>
         <div class="report">
-          <div>Portföy değerini <b>5 M$</b>'a ulaştır. Şu an: <b id="nw">–</b></div>
+          <div><span id="goalText">Sıradaki hedef: –</span> Şu an: <b id="nw">–</b></div>
           <div class="goal"><div id="goalBar"></div></div>
+          <ol class="goalsteps" id="goalSteps" aria-label="Kademeli hedefler"></ol>
         </div>
         <div id="captureBox" hidden><h2>Güneş capture oranı trendi</h2>
         <div class="report">
@@ -118,7 +119,7 @@
 
 <dialog id="profileDlg" aria-label="Oyuncu profili"></dialog>
 <dialog id="eventDlg" aria-label="Olay kartı"></dialog>
-<dialog id="deskDlg" aria-label="GÖP masası"></dialog>
+<dialog id="deskDlg" aria-label="Gün öncesi masası"></dialog>
 <dialog id="leagueDlg" aria-label="Arkadaş ligi"></dialog>
 <dialog id="confirmDlg" class="confirm" aria-label="Onay"></dialog>
 <dialog id="winDlg" class="windlg" aria-label="Hedefe ulaştın"></dialog>
