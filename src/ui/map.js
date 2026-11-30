@@ -216,7 +216,10 @@ function rescaleFacilities(){
 
 // Nabız: ~25 kare/sn; sekme gizliyken, hareket azaltma açıkken veya üreten saha yokken durur (pil)
 let anyLive=false;
+// Ekran kartı yoksa (NO_GPU) nabız canlandırılmaz, sabit halka çizilir: her adım haritayı yeniden çizdiriyor (~25 kare/sn) ve
+// yazılımla çizimde ana iş parçacığını tek başına dolduruyordu
 function pulseLoop(){
+  if(NO_GPU){map.setPaintProperty("site-pulse","circle-radius",15);map.setPaintProperty("site-pulse","circle-stroke-opacity",0.55);return;}
   let last=0;const step=t=>{requestAnimationFrame(step);if(document.hidden||reducedMotion.matches||!map||mk||!anyLive||t-last<40)return;last=t;
     const ph=(t%2200)/2200;map.setPaintProperty("site-pulse","circle-radius",10+22*ph);map.setPaintProperty("site-pulse","circle-stroke-opacity",0.95*(1-ph)**1.5);};
   requestAnimationFrame(step);
@@ -251,13 +254,20 @@ function addNight(){
   map.addSource("night",{type:"canvas",canvas:nightCv,animate:false,coordinates:[[-180,MAXLAT],[180,MAXLAT],[180,-MAXLAT],[-180,-MAXLAT]]});
   map.addLayer({id:"night",type:"raster",source:"night",paint:{"raster-fade-duration":0,"raster-resampling":"linear"}},"labels-start");
 }
+// Saat başı harita güncellemesi (gece gölgesi, saha verisi, canlı nabız) en çok CLOCK_MS'de bir. 8x'te oyun saati 62 ms'de bir
+// ilerliyor ve her güncelleme haritayı yeniden çizdiriyordu; ekran kartı olmayan tarayıcıda (SwiftShader) bir kare ~60 ms
+// sürdüğü için ana iş parçacığı sürekli doluydu, tıklamalar sıraya giriyordu (oyuncu raporu: 8x'te 1-2 sn gecikme). 1x'te saat
+// 500 ms'de bir ilerlediği için değişiklik yok. Oyuncu eylemleri (seçim, kurulum) drawMap'i doğrudan çağırır, beklemez.
+const CLOCK_MS=NO_GPU?400:200;let clockT=0,clockAt=0,clockH=0;
 export function setGameClock(hour){
   if(globeOpen&&globe)globe.setGlobeClock(hour);
   if(!ready)return;const h=Math.min(hour,23);
-  if(h===lastHour)return;lastHour=h;
-  if(mk)mk.setClock(h);else drawNight(h);
-  drawMap(); // saatlik üretim durumu (canlı nabız)
+  if(h===lastHour)return;lastHour=h;clockH=h;
+  const wait=CLOCK_MS-(performance.now()-clockAt);
+  if(wait>0){if(!clockT)clockT=setTimeout(clockFlush,wait);return;}
+  clockFlush();
 }
+function clockFlush(){clockT=0;clockAt=performance.now();if(mk)mk.setClock(clockH);else drawNight(clockH);drawMap();} // saatlik üretim durumu (canlı nabız)
 
 // Seçim (iki harita da kullanır): rakip işareti, kendi sahan veya haritada bir nokta (yakında sahan varsa o seçilir)
 // Kendi sahan seçiliyken boş bir yere ilk dokunuş seçimi değiştirmez (yanlışlıkla seçim kaybını önler):
@@ -352,7 +362,9 @@ function paintLegend(lg){
     if(c){i.style.background=c;i.style.color=INK[inkOn(c)];}else i.style.color="#FFFFFF";});
 }
 
-const flatRatio=L=>Math.min(devicePixelRatio||1,L===LEVELS.low?1.5:L===LEVELS.med?2:3);
+// Düşük kalitede (yazılımla çizim varsayılanı) piksel oranı 1: çizim süresi piksel sayısıyla büyüyor, 2x ekranda 1,5 oranı
+// 1'in 2,25 katı piksel demekti. Daha keskin görüntü isteyen Ayarlar ▸ Grafik'ten Dengeli/Yüksek seçebilir
+const flatRatio=L=>Math.min(devicePixelRatio||1,L===LEVELS.low?1:L===LEVELS.med?2:3);
 function applyGfx(L){if(!map)return;map.setPixelRatio(flatRatio(L));if(map.getLayer("hillshade"))map.setLayoutProperty("hillshade","visibility",L.shadows?"visible":"none");}
 
 // --- Klavyeyle gezinme: harita odaktayken ortada nişangâh; oklar kaydırır, +/− yakınlaştırır, Enter/boşluk ortadaki
@@ -415,7 +427,7 @@ export async function initMap(){
 }
 async function initFlat(){
   const mobile=innerWidth<600,end={center:[S.sel.lon,S.sel.lat-1],zoom:mobile?3.6:4.6};
-  map=new maplibregl.Map({container:"map",style:buildStyle(),center:reducedMotion.matches?end.center:[S.sel.lon-70,S.sel.lat-10],zoom:reducedMotion.matches?end.zoom:0.9,
+  map=new maplibregl.Map({container:"map",style:buildStyle(),fadeDuration:NO_GPU?0:300,center:reducedMotion.matches?end.center:[S.sel.lon-70,S.sel.lat-10],zoom:reducedMotion.matches?end.zoom:0.9,
     minZoom:0.6,maxZoom:16,renderWorldCopies:true,attributionControl:{compact:true},pixelRatio:flatRatio(gfx()),dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,clickTolerance:8,
     canvasContextAttributes:{antialias:gfx().msaa>1}});
   map.touchZoomRotate.disableRotation();
@@ -457,6 +469,10 @@ function fpsMeter(){
   setInterval(()=>{const now=performance.now();el.textContent=`${Math.round(n*1000/(now-t0))} kare/sn`;n=0;t0=now;},1000);
 }
 
+// Kaynağı yalnızca içeriği değiştiyse yaz: her yazma etiket yerleşimini ve soluklaşma animasyonunu yeniden başlatıp haritayı
+// çizdiriyor (rakipler, seçim ve saha sınırı çoğu saat aynı)
+const srcJSON={};
+function setSrc(id,data){const j=JSON.stringify(data);if(srcJSON[id]===j)return;srcJSON[id]=j;map.getSource(id).setData(data);}
 // Sahaları, rakipleri ve seçimi haritaya yansıt
 export function drawMap(){
   if(globeOpen&&globe)globe.drawGlobe();
@@ -465,7 +481,7 @@ export function drawMap(){
   if(!ready)return;
   if(mk){mk.draw();return;}
   let live=false;
-  map.getSource("sites").setData(fc(Object.entries(S.sites).map(([id,o])=>{
+  setSrc("sites",fc(Object.entries(S.sites).map(([id,o])=>{
     const mix=techMix(id),top=mix[0],sec=secondOf(mix),mw=siteMW(id),st=plantStatus(id);
     const on=mw&&isLive(st)?1:0;if(on)live=true;
     const col=top?cssv(TECH[top.k].c):"#FFFFFF",c2=sec?cssv(TECH[sec.k].c):"",u=unitsOf(id);
@@ -473,12 +489,12 @@ export function drawMap(){
       c2,g2:sec?`g-${glyphOf(sec.k)}-${inkOn(c2)}`:"",
       pw:powerText(id),ut:u.tot?`${u.run}/${u.tot}`:"",nm:shortName(o),on,lv:liveText(id)+battText(st.batt)});})));
   anyLive=live;
-  map.getSource("rivals").setData(fc(rivalSites().map(({r,s})=>pt(s.lon,s.lat,{r:r.id,c:r.c,build:s.build>0,t:`${r.sh} ${s.mw} MW${s.build>0?" (inşaat)":""}`}))));
-  map.getSource("sel").setData(fc([pt(S.sel.lon,S.sel.lat,{})]));
+  setSrc("rivals",fc(rivalSites().map(({r,s})=>pt(s.lon,s.lat,{r:r.id,c:r.c,build:s.build>0,t:`${r.sh} ${s.mw} MW${s.build>0?" (inşaat)":""}`}))));
+  setSrc("sel",fc([pt(S.sel.lon,S.sel.lat,{})]));
   const bf=[];
   Object.entries(S.sites).forEach(([id,o])=>{const f=facs.get(id);bndFeatures(bf,o,bndOf(f&&f.img),"rgba(255,255,255,.85)",occText(capMW(id),siteCap(o)));});
   rivalSites().forEach(({r,s})=>bndFeatures(bf,s,bndOf(null),r.c,`${r.sh} • ${occText(s.mw)}${s.build>0?" • inşaat":""}`));
-  map.getSource("bnd").setData(fc(bf));
+  setSrc("bnd",fc(bf));
   syncFacilities();
   for(const [id,f] of facs)if(f.spin)spinRotors(f.spin,plantStatus(id)); // pervane hızı saatlik üretime göre
   // karla kaplı saha: tesis görüntüsü soluk ve açık (yalnızca değişince boyama özelliği yazılır; wxfx.js)
