@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wattlas gizlilik politikası</title>
+<meta name="description" content="Wattlas oyununun hangi verileri nerede tuttuğu, hangi dış hizmetlere bağlandığı ve verilerini nasıl silebileceğin.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="alternate" hreflang="en" href="privacy.html">
+<!-- Bağımsız sayfa: dış yazı tipi ya da betik yüklemez (oyunun koduyla aynı veri akışını anlatır; README "Gizlilik politikası") -->
+<style>
+:root{--bg:#EEF2F3;--surface:#FFFFFF;--ink:#1D2B36;--muted:#5B6B77;--line:#D3DCE0;--accent:#1F6FB0;--pos:#1F9D74;--mark:#FFF1C2;--mark-ink:#5A4300;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111A21;--surface:#18242D;--ink:#E5ECF0;--muted:#9AABB7;--line:#2A3A45;--accent:#6CB0EA;--pos:#3CC495;--mark:#4A3B0A;--mark-ink:#FFE08A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111A21;--surface:#18242D;--ink:#E5ECF0;--muted:#9AABB7;--line:#2A3A45;--accent:#6CB0EA;--pos:#3CC495;--mark:#4A3B0A;--mark-ink:#FFE08A;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:20px;font-size:.92rem}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);text-decoration:none}.brand img{border-radius:22%}
+.top nav{display:flex;gap:14px}
+h1{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.date{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+h2{font-size:1.25rem;margin:34px 0 8px;line-height:1.3}
+h3{font-size:1.02rem;margin:0 0 4px}
+p,li{margin:8px 0}ul{padding-left:1.25em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.sum{border-left:4px solid var(--pos)}.sum ul{margin:4px 0}
+.tag{display:inline-block;font-size:.74rem;font-weight:600;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);vertical-align:2px;margin-left:4px;white-space:nowrap}
+mark.ph{background:var(--mark);color:var(--mark-ink);padding:0 4px;border-radius:4px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./"><img src="icons/logo-64.png" alt="" width="28" height="28">Wattlas</a>
+    <nav><a href="./">Oyuna dön</a><a href="privacy.html" hreflang="en" lang="en">English</a></nav></div>
+
+  <h1>Gizlilik politikası</h1>
+  <p class="date">Son güncelleme: 2026-11-30</p>
+
+  <section class="card sum" aria-labelledby="kisaca">
+    <h2 id="kisaca" style="margin-top:0">Kısaca</h2>
+    <ul>
+      <li>Wattlas hesap, e-posta, telefon numarası ya da konum izni istemez. Reklam, analiz veya izleme aracı içermez.</li>
+      <li>Oyun ilerlemen, profilin ve ayarların <b>yalnızca kendi cihazında</b> (tarayıcı depolaması) tutulur.</li>
+      <li>Bulut kayıt, arkadaş ligi ve geri bildirim gönderme <b>isteğe bağlıdır</b>. Yalnızca bunları kullanırsan veri Google Firebase'e gönderilir.</li>
+      <li>Oyunu yüklemek ve haritayı çizmek için tarayıcın bazı dış sunuculara bağlanır. Bu sunucular IP adresini ve istek bilgisini görür (<a href="#ucuncu">4. bölüm</a>).</li>
+      <li>Verilerini cihazından ya da oyunun içinden silebilir, kalanlar için bize yazabilirsin (<a href="#silme">6. bölüm</a>).</li>
+    </ul>
+  </section>
+
+  <h2 id="sorumlu">1. Veri sorumlusu ve kapsam</h2>
+  <p>Veri sorumlusu: <mark class="ph">[VERİ SORUMLUSU / DATA CONTROLLER NAME]</mark><br>İletişim: <mark class="ph">[İLETİŞİM E-POSTASI / CONTACT EMAIL]</mark></p>
+  <p>Bu politika Wattlas oyununu ve web sürümünü (<a href="https://emresoykan.github.io/sebeke-oyun/">emresoykan.github.io/sebeke-oyun</a>, ana ekrana eklenmiş hâli dahil) kapsar. Aşağıdakiler oyunun kodunun gerçekte yaptıklarına göre yazılmıştır.</p>
+
+  <h2 id="cihaz">2. Cihazında tutulan veriler</h2>
+  <p>Oyun aşağıdakileri tarayıcının yerel depolamasına (localStorage) kaydeder. Bu veriler cihazından çıkmaz; biz göremeyiz.</p>
+  <ul>
+    <li><b>Oyun durumu:</b> sahaların, santrallerin, nakit, krediler, istatistikler, görevler ve rozetler. Sahaların konumu oyunda haritadan seçtiğin yerlerdir; oyun cihazının gerçek konumunu kullanmaz.</li>
+    <li><b>Profil:</b> oyuncu adı (takma ad kullanabilirsin), şirket adı, şirket rengi, uzmanlık ve profilin oluşturulma zamanı.</li>
+    <li><b>Ayarlar:</b> ses, grafik kalitesi, hava katmanı, harita türü ve katman tercihleri, proje finansmanı varsayımları, görülen son sürüm notu, ipuçlarının gösterilip gösterilmediği, açılışın tamamlanıp tamamlanmadığını izleyen teknik bir sayaç.</li>
+    <li><b>İsteğe bağlı özellikler kullanıldıysa:</b> lig davet kodu ve katılma zamanı, bulut kayıt kurtarma kodu ve son eşitleme zamanı, geri bildirimin gönderildiği zaman. Firebase'in anonim giriş bilgisi de Firebase kütüphanesi tarafından tarayıcıda tutulur.</li>
+    <li><b>Çevrimdışı önbellek:</b> oyun hızlı ve internetsiz de açılsın diye oyun dosyaları, yazı tipi ve haritada gördüğün karolar tarayıcının önbelleğinde (service worker) saklanır.</li>
+  </ul>
+  <p>Ayarlar'daki <b>Kaydı indir</b> oyununu ve profilini cihazına bir JSON dosyası olarak kaydeder; bu dosya senin kontrolündedir. Oyunun kendisi çerez (cookie) kullanmaz.</p>
+
+  <h2 id="firebase">3. İsteğe bağlı çevrimiçi özellikler (Google Firebase)</h2>
+  <p>Aşağıdaki özellikler yalnızca oynadığın sürümde açıksa ve sen kullanırsan çalışır. Hizmet: Google Firebase (Firebase Authentication ve Cloud Firestore). Bunlardan birini ilk kullandığında Firebase tarayıcın için rastgele, anonim bir kullanıcı kimliği (UID) oluşturur. E-posta, şifre, telefon ya da gerçek ad istenmez. Bağlantı sırasında Google IP adresini ve teknik istek bilgisini (tarayıcı, zaman) alır. Lige katıldıysan ya da bulut kaydı açtıysan oyun sonraki açılışlarda da bağlanır.</p>
+  <p>Projenin kurulum yönergesine göre veritabanı Google'ın Avrupa'daki çok bölgeli konumunda (eur3) bulunur. Google, hizmeti işletmek için verileri başka ülkelerde de işleyebilir.</p>
+
+  <div class="card"><h3>Bulut kayıt <span class="tag">Ayarlar ▸ Bulut kaydı aç</span></h3>
+    <p><b>Saklanan:</b> oyun durumunun tamamı (2. bölümdeki gibi), profilin (oyuncu adı, şirket adı, renk, uzmanlık, oluşturulma zamanı), kayıt sürümü, oyun günü ve son kayıt zamanı.</p>
+    <p>Kayıt, 16 karakterlik rastgele bir <b>kurtarma kodunun</b> altında durur. Kodu bilen herkes kaydı okuyabilir, değiştirebilir ve silebilir; kayıtların listesi okunamaz. Kodu bir şifre gibi sakla. Açıkken oyun ilerledikçe kendiliğinden eşitlenir (en fazla yaklaşık 90 saniyede bir ve sekme gizlenirken).</p>
+    <p><b>Silme:</b> Ayarlar ▸ <b>Buluttan sil</b> buluttaki kopyayı siler. <b>Kapat</b> yalnızca bu cihazda eşitlemeyi durdurur; buluttaki kopya kodla erişilebilir kalır.</p></div>
+
+  <div class="card"><h3>Arkadaş ligi <span class="tag">🏆 Lig</span></h3>
+    <p><b>Davet kodunu bilen lig üyeleri görür:</b> şirket adın, şirket rengin, portföy değerin, kurulu gücün (MW), oyun günün ve ünvanın. Bu bilgiler oyun ilerledikçe güncellenir. 50 MW ya da 1 M$ gibi bir eşiği geçince lige şirket adın, rengin ve eşiğin değeriyle bir duyuru yazılır. Oyuncu adın paylaşılmaz. Kayıtlar teknik olarak anonim kimliğini (UID) de içerir.</p>
+    <p><b>Silme:</b> <b>Ligden ayrıl</b> sıralamadaki kaydını siler. Yazılmış duyurular oyundan silinemez; silinmesini istersen lig kodunu belirterek bize yaz.</p></div>
+
+  <div class="card"><h3>Geri bildirim formu <span class="tag">Ayarlar ▸ Geri bildirim ver ▸ Gönder</span></h3>
+    <p><b>Saklanan:</b> çalıştığın alan (kategori), deneyim aralığın, 1–5 puanların, 0–10 tavsiye puanın, en fazla üç kısa metin yanıtın (her biri en çok 600 karakter) ve kutu işaretliyse oyun özeti (oyun günü, santral sayısı, MW, santral türleri, piyasalar, masaüstü ya da mobil). Ad, e-posta ve şirket adı istenmez; metinde e-posta adresi ya da telefon numarası gibi görünen bir ifade varsa form göndermez. Lütfen metne kişisel bilgi yazma.</p>
+    <p>Yanıt anonim kimliğinin altında saklanır ve yalnızca veri sorumlusu tarafından Firebase konsolundan okunur. Aynı tarayıcıdan yeniden gönderirsen öncekinin yerine geçer. İstersen göndermek yerine yanıtı kopyalayıp ya da dosya olarak indirip kendin iletebilirsin.</p>
+    <p><b>Silme:</b> bize yaz. Yanıtlar anonim olduğu için bulabilmemiz adına yaklaşık gönderim tarihini ve içeriği belirt.</p></div>
+
+  <h2 id="ucuncu">4. Bağlanılan dış hizmetler</h2>
+  <p>Tarayıcın bir sunucudan içerik indirirken o sunucu zorunlu olarak <b>IP adresini</b> ve standart istek bilgisini alır: tarayıcı ve işletim sistemi türü, istenen adres, zaman ve bazen isteği yapan sayfa. Harita karosu istekleri haritada hangi bölgeye baktığını da gösterir (gerçek konumunu değil). Bu hizmetler veriyi kendi gizlilik politikalarına göre ve Türkiye ile AB dışında da işleyebilir.</p>
+  <div class="card"><h3>GitHub Pages (GitHub) <span class="tag">her zaman</span></h3>
+    <p>Oyunun dosyalarını barındırır. GitHub, sayfayı ziyaret edenlerin IP adresini güvenlik amacıyla kaydeder. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" lang="en">GitHub Privacy Statement</a></p></div>
+  <div class="card"><h3>Google Fonts (Google) <span class="tag">her açılışta</span></h3>
+    <p>Oyunun yazı tipi (Bricolage Grotesque). İlk yüklemeden sonra önbellekten gelir, arka planda tazelenir. <a href="https://developers.google.com/fonts/faq/privacy" lang="en">Google Fonts Privacy FAQ</a></p></div>
+  <div class="card"><h3>OpenFreeMap <span class="tag">düz harita, çevrimiçiyken</span></h3>
+    <p>Düz haritanın kıyı, nehir, yol ve yer adı katmanları. Karo adresleri baktığın bölgeyi içerir. <a href="https://openfreemap.org/privacy/" lang="en">OpenFreeMap Privacy Policy</a></p></div>
+  <div class="card"><h3>Amazon Web Services (AWS Terrain Tiles) <span class="tag">düz harita, nokta seçince</span></h3>
+    <p>Arazi gölgesi ve seçtiğin noktanın eğimi için yükseklik verisi (AWS Open Data). Karo adresleri baktığın ya da seçtiğin bölgeyi içerir. <a href="https://aws.amazon.com/privacy/" lang="en">AWS Privacy Notice</a></p></div>
+  <div class="card"><h3>Google Maps Platform (Photorealistic 3D Tiles) <span class="tag">isteğe bağlı</span></h3>
+    <p>Yalnızca 3D yakın görünümü açarsan ve sürüm bu hizmetle yapılandırılmışsa: gerçek 3D arazi ve binalar. Google 3D'de baktığın bölgeyi görür. <a href="https://policies.google.com/privacy">Google Gizlilik Politikası</a></p></div>
+  <div class="card"><h3>Apple Haritalar (MapKit JS) <span class="tag">isteğe bağlı</span></h3>
+    <p>Yalnızca Ayarlar'da Apple haritasını seçersen (sunulduğu sürümde): harita betiği ve harita görüntüleri Apple'ın sunucularından gelir; Apple baktığın bölgeleri görür. <a href="https://www.apple.com/legal/privacy/">Apple Gizlilik Politikası</a></p></div>
+  <div class="card"><h3>Google Firebase <span class="tag">isteğe bağlı</span></h3>
+    <p>Bulut kayıt, arkadaş ligi ve geri bildirim gönderme (<a href="#firebase">3. bölüm</a>). <a href="https://firebase.google.com/support/privacy" lang="en">Privacy and Security in Firebase</a></p></div>
+  <p><b>Kullanılmayanlar:</b> reklam, analiz ve izleme araçları, sosyal medya eklentileri, konum (GPS), kamera, mikrofon, rehber ve fotoğraflar. Kişisel verileri satmayız, kiralamayız ve reklam için kullanmayız. Haritanın kabartma zemini, uydu görüntüleri, ülke ve şehir verileri oyunla birlikte gelir; bunlar için dış sunucuya istek yapılmaz.</p>
+
+  <h2 id="amac">5. Neden işliyoruz</h2>
+  <ul>
+    <li>Oyunu ve senin seçtiğin özellikleri sunmak: ilerlemeni kaydetmek, haritayı çizmek, bulut kayıt ve ligi çalıştırmak.</li>
+    <li>Oyunu geliştirmek: yalnızca göndermeyi seçtiğin geri bildirimler.</li>
+    <li>Kötüye kullanımı önlemek: anonim giriş ve veritabanı kuralları (yazma sıklığı, alan ve boyut sınırları).</li>
+  </ul>
+  <p>Verilerle profil çıkarmayız ve hakkında otomatik karar vermeyiz. AB ve Türkiye'deki kullanıcılar için bu işlemler, talep ettiğin hizmetin sunulmasına ve isteğe bağlı özellikleri kendi seçiminle kullanmana dayanır.</p>
+
+  <h2 id="silme">6. Saklama süresi ve silme</h2>
+  <ul>
+    <li><b>Cihazındaki veriler:</b> sen silene kadar. Ayarlar ▸ <b>Yeniden başla</b> oyun ilerlemesini ve (varsayılan olarak) profili siler. Tarayıcıda bu sitenin verilerini temizlemek ya da ana ekrandaki uygulamayı kaldırmak hepsini siler.</li>
+    <li><b>Bulut kayıt:</b> Ayarlar ▸ <b>Buluttan sil</b> ile silene ya da silinmesini isteyene kadar. Oyun otomatik bir silme süresi koymaz.</li>
+    <li><b>Lig kaydı:</b> <b>Ligden ayrıl</b> diyene kadar. Lig duyuruları oyundan silinemez; istek üzerine sileriz.</li>
+    <li><b>Geri bildirim:</b> istek üzerine sileriz.</li>
+    <li><b>Anonim Firebase hesabı (UID):</b> oyundan silinemez. Tarayıcı verisini temizlemek cihazındaki bağlantıyı koparır ama sunucudaki kaydı silmez; istek üzerine sileriz.</li>
+    <li><b>Dış hizmetlerin kayıtları:</b> ilgili hizmetin politikasına göre.</li>
+  </ul>
+  <p>Silme isteği için <mark class="ph">[İLETİŞİM E-POSTASI / CONTACT EMAIL]</mark> adresine yaz. Hesap olmadığı için verini bulabilmemiz adına lig kodunu ya da yaklaşık tarihi belirtmen gerekebilir. Bulut kaydını kurtarma kodunu kimseyle paylaşmadan kendin silebilirsin.</p>
+
+  <h2 id="haklar">7. Hakların</h2>
+  <p>Yaşadığın yere göre (örneğin AB'de GDPR, Türkiye'de KVKK) kişisel verilerinin işlenip işlenmediğini öğrenme, verilerine erişme, düzeltilmesini ya da silinmesini isteme, işlemeye itiraz etme ve verilerini taşınabilir biçimde alma gibi hakların olabilir. Bu haklar için bize yazabilirsin; yetkili veri koruma kurumuna (Türkiye'de Kişisel Verileri Koruma Kurumu, AB'de bulunduğun ülkenin kurumu) şikâyette de bulunabilirsin. Oyun verilerinin tamamını Ayarlar ▸ <b>Kaydı indir</b> ile kendin alabilirsin.</p>
+
+  <h2 id="cocuk">8. Çocuklar</h2>
+  <p>Wattlas özellikle çocuklara yönelik değildir ve çocuklardan bilerek kişisel veri toplamayız. Oyun hesap, e-posta ya da telefon numarası istemez; çevrimiçi özellikler isteğe bağlıdır. Bir çocuğun kişisel bilgi girdiğini düşünüyorsan (örneğin bulut kayıttaki gerçek adı ya da ligde görünen şirket adı) bize yaz; sileriz.</p>
+
+  <h2 id="guvenlik">9. Güvenlik</h2>
+  <p>Oyunun tüm bağlantıları HTTPS ile şifrelenir. Veritabanı kuralları lig ve kayıt listelerinin okunmasını engeller, herkesin yalnızca kendi lig kaydını yazmasına izin verir ve alanları sınırlar. Kurtarma kodu ve lig davet kodu erişim anahtarıdır; yalnızca güvendiğin kişilerle paylaş. Hiçbir sistem tamamen güvenli değildir.</p>
+
+  <h2 id="degisiklik">10. Değişiklikler</h2>
+  <p>Oyun değiştikçe bu politikayı güncelleyebiliriz. Geçerli sürüm bu sayfadadır; tarih en üstte yazar. Önemli değişiklikleri oyundaki Sürüm notları'nda da duyururuz.</p>
+
+  <h2 id="iletisim">11. İletişim</h2>
+  <p><mark class="ph">[VERİ SORUMLUSU / DATA CONTROLLER NAME]</mark><br><mark class="ph">[İLETİŞİM E-POSTASI / CONTACT EMAIL]</mark></p>
+
+  <footer>Bu politikanın İngilizcesi: <a href="privacy.html" hreflang="en" lang="en">Privacy policy</a>.</footer>
+</main>
+</body>
+</html>

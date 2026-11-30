@@ -86,6 +86,7 @@ Anahtar istemci tarafında çalıştığı için derlenmiş JavaScript'te görü
 | `src/finance.js`, `src/ui/finview.js` | Proje ekonomisi ve proje finansmanı: santral bazında gerçek dünya karşılığı LCOE, NPV, IRR, geri ödeme; borç, DSCR, vergi, PPA, özsermaye IRR'ı ve fiyat stresi (Rapor sekmesi) |
 | `src/ui/feedback.js` | Pilot geri bildirim formu: anonim sorular, oyun özeti, kopyala/indir, Firebase varsa gönder |
 | `public/vaka/`, `public/case-study/` | Vaka çalışması sayfaları (Türkçe, İngilizce) |
+| `public/gizlilik.html`, `public/privacy.html` | Gizlilik politikası (Türkçe, İngilizce): cihazdaki kayıt, isteğe bağlı Firebase özellikleri, bağlanılan dış hizmetler, saklama ve silme; Ayarlar'daki "Gizlilik politikası" bağlantısı açar |
 | `scripts/sim_year.cjs` | Oyunu ekransız N gün simüle edip fiyat, capture oranı, kapasite faktörü ve proje ekonomisini yazdırır |
 | `scripts/bench_mapload.cjs` | Düz haritanın karo yükleme beklemesi ve indirdiği veri, benzetimli ağla (önce/sonra karşılaştırması) |
 | `scripts/calib_wind.py`, `scripts/wind_fleet.cjs` | Rüzgâr kalibrasyonu: TEİAŞ, EPDK ve ENTSO-E 2025'ten filo kapasite faktörü hedefleri; oyunun filo kapasite faktörünü ölçen simülasyon |
@@ -516,6 +517,14 @@ Ayarlar → "Bulut kaydı aç". Lig ile aynı Firebase projesini kullanır (anon
 - **Kurallar** (`firebase/firestore.rules`, `saves` bölümü): kod biçimi, alan listesi, tip ve boyut sınırları, sunucu zamanı ve 20 sn güncelleme aralığı denetlenir. Emülatörde 19 senaryoyla test edildi (lig kurallarının 29 senaryosu da geçiyor).
 
 **Kurulum:** Lig için yapılan kurulum yeterli; yalnızca güncel `firebase/firestore.rules` içeriği Firebase konsolunda Firestore → Rules sekmesine yapıştırılıp **Publish** edilmeli (yoksa sunucu bulut kaydı reddeder ve oyunda "Sunucu isteği reddetti" yazar).
+
+## Gizlilik politikası
+
+App Store'un istediği gizlilik politikası iki bağımsız sayfadır: `public/gizlilik.html` (Türkçe) ve `public/privacy.html` (İngilizce). Vite bunları derlemenin köküne kopyalar; yayında `https://emresoykan.github.io/sebeke-oyun/privacy.html` (App Store'a verilecek adres) ve `…/sebeke-oyun/gizlilik.html`. Ayarlar'daki "Gizlilik politikası" bağlantısı Türkçe sayfayı yeni sekmede açar (göreli adres; `/sebeke-oyun/` ve `--base=./` altında çalışır). Sayfalar dış yazı tipi ya da betik yüklemez.
+
+- **Dayanak:** 30.11.2026'da koddan çıkarılan veri akışı: cihazdaki kayıtlar (`localStorage` anahtarları, Firebase'in anonim giriş bilgisi, service worker önbelleği), isteğe bağlı Firebase özellikleri (bulut kayıt, lig, geri bildirim; alanlar `firebase/firestore.rules`'tan), dış istekler (her zaman: GitHub Pages, Google Fonts; düz haritada: OpenFreeMap, AWS Terrain Tiles; isteğe bağlı: Google Photorealistic 3D Tiles, Apple MapKit JS). Oyunda analiz, reklam ya da izleme kodu yok.
+- **Doldurulacak:** `[VERİ SORUMLUSU / DATA CONTROLLER NAME]` ve `[İLETİŞİM E-POSTASI / CONTACT EMAIL]` yer tutucuları (iki sayfada da sarı vurgulu). Firestore konumu (eur3) Firebase kurulum yönergesinden alındı; konsoldaki gerçek konumla aynı olmalı.
+- **Güncel tutma:** yeni bir dış hizmet, yeni bir `localStorage` anahtarı ya da Firebase'e giden yeni bir alan eklenince iki sayfa ve "Son güncelleme" tarihi de güncellenmeli.
 
 ## Gerçek santraller katmanı (dünya, OpenStreetMap)
 

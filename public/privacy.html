@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wattlas privacy policy</title>
+<meta name="description" content="What data the Wattlas game keeps and where, which outside services it contacts, and how you can delete your data.">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="alternate" hreflang="tr" href="gizlilik.html">
+<!-- Standalone page: loads no external fonts or scripts (Turkish version: gizlilik.html; README "Gizlilik politikası") -->
+<style>
+:root{--bg:#EEF2F3;--surface:#FFFFFF;--ink:#1D2B36;--muted:#5B6B77;--line:#D3DCE0;--accent:#1F6FB0;--pos:#1F9D74;--mark:#FFF1C2;--mark-ink:#5A4300;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111A21;--surface:#18242D;--ink:#E5ECF0;--muted:#9AABB7;--line:#2A3A45;--accent:#6CB0EA;--pos:#3CC495;--mark:#4A3B0A;--mark-ink:#FFE08A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111A21;--surface:#18242D;--ink:#E5ECF0;--muted:#9AABB7;--line:#2A3A45;--accent:#6CB0EA;--pos:#3CC495;--mark:#4A3B0A;--mark-ink:#FFE08A;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+a{color:var(--accent)}a:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:20px;font-size:.92rem}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink);text-decoration:none}.brand img{border-radius:22%}
+.top nav{display:flex;gap:14px}
+h1{font-size:clamp(1.6rem,6vw,2.2rem);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+.date{color:var(--muted);font-size:.9rem;margin:0 0 18px}
+h2{font-size:1.25rem;margin:34px 0 8px;line-height:1.3}
+h3{font-size:1.02rem;margin:0 0 4px}
+p,li{margin:8px 0}ul{padding-left:1.25em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.sum{border-left:4px solid var(--pos)}.sum ul{margin:4px 0}
+.tag{display:inline-block;font-size:.74rem;font-weight:600;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);vertical-align:2px;margin-left:4px;white-space:nowrap}
+mark.ph{background:var(--mark);color:var(--mark-ink);padding:0 4px;border-radius:4px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./"><img src="icons/logo-64.png" alt="" width="28" height="28">Wattlas</a>
+    <nav><a href="./">Back to the game</a><a href="gizlilik.html" hreflang="tr" lang="tr">Türkçe</a></nav></div>
+
+  <h1>Privacy policy</h1>
+  <p class="date">Last updated: 2026-11-30</p>
+
+  <section class="card sum" aria-labelledby="summary">
+    <h2 id="summary" style="margin-top:0">In short</h2>
+    <ul>
+      <li>Wattlas does not ask for an account, email address, phone number or location permission. It contains no advertising, analytics or tracking tools.</li>
+      <li>Your game progress, profile and settings are kept <b>only on your own device</b> (browser storage).</li>
+      <li>Cloud save, the friends league and sending feedback are <b>optional</b>. Data goes to Google Firebase only if you use them.</li>
+      <li>To load the game and draw the map, your browser connects to some outside servers. These servers see your IP address and request data (<a href="#third">section 4</a>).</li>
+      <li>You can delete your data on your device or inside the game, and write to us for the rest (<a href="#delete">section 6</a>).</li>
+    </ul>
+  </section>
+
+  <h2 id="controller">1. Data controller and scope</h2>
+  <p>Data controller: <mark class="ph">[VERİ SORUMLUSU / DATA CONTROLLER NAME]</mark><br>Contact: <mark class="ph">[İLETİŞİM E-POSTASI / CONTACT EMAIL]</mark></p>
+  <p>This policy covers the Wattlas game and its web version (<a href="https://emresoykan.github.io/sebeke-oyun/">emresoykan.github.io/sebeke-oyun</a>, including when added to the home screen). It is written from what the game's code actually does.</p>
+
+  <h2 id="device">2. Data kept on your device</h2>
+  <p>The game saves the following in your browser's local storage (localStorage). This data does not leave your device and we cannot see it.</p>
+  <ul>
+    <li><b>Game state:</b> your sites, plants, cash, loans, statistics, missions and badges. Site locations are places you pick on the in-game map; the game does not use your device's real location.</li>
+    <li><b>Profile:</b> player name (you may use a nickname), company name, company colour, specialty and when the profile was created.</li>
+    <li><b>Settings:</b> sound, graphics quality, weather layer, map type and layer choices, project finance assumptions, the last release note you saw, whether hints were shown, and a technical counter that checks whether the game finished starting.</li>
+    <li><b>If you used optional features:</b> league invite code and join time, cloud save recovery code and last sync time, and when you sent feedback. Firebase's anonymous sign-in state is also kept in the browser by the Firebase library.</li>
+    <li><b>Offline cache:</b> so the game opens quickly and also without internet, game files, the font and map tiles you viewed are stored in the browser cache (service worker).</li>
+  </ul>
+  <p><b>Download save</b> in Settings saves your game and profile to your device as a JSON file; that file is under your control. The game itself does not use cookies.</p>
+
+  <h2 id="firebase">3. Optional online features (Google Firebase)</h2>
+  <p>The features below work only if they are enabled in the version you play and you use them. Service: Google Firebase (Firebase Authentication and Cloud Firestore). When you first use one of them, Firebase creates a random, anonymous user ID (UID) for your browser. No email, password, phone number or real name is requested. While connecting, Google receives your IP address and technical request data (browser, time). If you joined a league or turned on cloud save, the game also connects on later visits.</p>
+  <p>According to the project's setup instructions, the database is located in Google's European multi-region (eur3). Google may also process data in other countries to operate the service.</p>
+
+  <div class="card"><h3>Cloud save <span class="tag">Settings ▸ Turn on cloud save</span></h3>
+    <p><b>Stored:</b> your full game state (as in section 2), your profile (player name, company name, colour, specialty, creation time), save version, game day and time of the last save.</p>
+    <p>The save is stored under a random 16-character <b>recovery code</b>. Anyone who knows the code can read, change and delete the save; the list of saves cannot be read. Keep the code like a password. While it is on, the game syncs automatically as you play (at most about every 90 seconds, and when the tab is hidden).</p>
+    <p><b>Deleting:</b> Settings ▸ <b>Delete from cloud</b> deletes the cloud copy. <b>Turn off</b> only stops syncing on this device; the cloud copy stays reachable with the code.</p></div>
+
+  <div class="card"><h3>Friends league <span class="tag">🏆 League</span></h3>
+    <p><b>Visible to league members who know the invite code:</b> your company name, company colour, portfolio value, installed capacity (MW), game day and title. These are updated as you play. When you pass a milestone such as 50 MW or $1M, an announcement with your company name, colour and the milestone value is posted to the league. Your player name is not shared. Technically, the records also contain your anonymous ID (UID).</p>
+    <p><b>Deleting:</b> <b>Leave league</b> deletes your leaderboard entry. Announcements already posted cannot be deleted from the game; if you want them deleted, write to us with the league code.</p></div>
+
+  <div class="card"><h3>Feedback form <span class="tag">Settings ▸ Give feedback ▸ Send</span></h3>
+    <p><b>Stored:</b> your field of work (category), experience range, 1–5 ratings, 0–10 recommendation score, up to three short text answers (at most 600 characters each) and, if the box is ticked, a game summary (game day, number of plants, MW, plant types, markets, desktop or mobile). Name, email and company name are not asked for; the form will not send if the text contains something that looks like an email address or phone number. Please do not write personal information in the text.</p>
+    <p>The response is stored under your anonymous ID and can be read only by the data controller in the Firebase console. Sending again from the same browser replaces the earlier response. Instead of sending, you can copy the response or download it as a file and pass it on yourself.</p>
+    <p><b>Deleting:</b> write to us. Because responses are anonymous, include the approximate date you sent it and what it said so we can find it.</p></div>
+
+  <h2 id="third">4. Outside services the game contacts</h2>
+  <p>When your browser downloads content from a server, that server necessarily receives your <b>IP address</b> and standard request data: browser and operating system type, the requested address, the time and sometimes the page that made the request. Map tile requests also show which area of the map you are looking at (not your real location). These services process data under their own privacy policies and may do so outside Türkiye and the EU.</p>
+  <div class="card"><h3>GitHub Pages (GitHub) <span class="tag">always</span></h3>
+    <p>Hosts the game's files. GitHub logs the IP address of visitors for security purposes. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a></p></div>
+  <div class="card"><h3>Google Fonts (Google) <span class="tag">every visit</span></h3>
+    <p>The game's typeface (Bricolage Grotesque). After the first load it comes from the cache and is refreshed in the background. <a href="https://developers.google.com/fonts/faq/privacy">Google Fonts Privacy FAQ</a></p></div>
+  <div class="card"><h3>OpenFreeMap <span class="tag">flat map, when online</span></h3>
+    <p>Coastline, river, road and place-name layers of the flat map. Tile addresses contain the area you are viewing. <a href="https://openfreemap.org/privacy/">OpenFreeMap Privacy Policy</a></p></div>
+  <div class="card"><h3>Amazon Web Services (AWS Terrain Tiles) <span class="tag">flat map, when you pick a point</span></h3>
+    <p>Elevation data for terrain shading and for the slope of the point you pick (AWS Open Data). Tile addresses contain the area you view or pick. <a href="https://aws.amazon.com/privacy/">AWS Privacy Notice</a></p></div>
+  <div class="card"><h3>Google Maps Platform (Photorealistic 3D Tiles) <span class="tag">optional</span></h3>
+    <p>Only if you open the 3D close-up view and the version is configured with this service: real 3D terrain and buildings. Google sees the area you look at in 3D. <a href="https://policies.google.com/privacy">Google Privacy Policy</a></p></div>
+  <div class="card"><h3>Apple Maps (MapKit JS) <span class="tag">optional</span></h3>
+    <p>Only if you choose the Apple map in Settings (in versions that offer it): the map script and map imagery come from Apple's servers, and Apple sees the areas you look at. <a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a></p></div>
+  <div class="card"><h3>Google Firebase <span class="tag">optional</span></h3>
+    <p>Cloud save, friends league and sending feedback (<a href="#firebase">section 3</a>). <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a></p></div>
+  <p><b>Not used:</b> advertising, analytics and tracking tools, social media plugins, location (GPS), camera, microphone, contacts and photos. We do not sell or rent personal data and do not use it for advertising. The map's relief base, satellite imagery and country and city data ship with the game; no outside server is contacted for them.</p>
+
+  <h2 id="purpose">5. Why we process data</h2>
+  <ul>
+    <li>To provide the game and the features you choose: saving your progress, drawing the map, running cloud save and the league.</li>
+    <li>To improve the game: only feedback you choose to send.</li>
+    <li>To prevent abuse: anonymous sign-in and database rules (write frequency, field and size limits).</li>
+  </ul>
+  <p>We do not build profiles from the data or make automated decisions about you. For users in the EU and Türkiye, this processing is based on providing the service you request and on your own choice to use optional features.</p>
+
+  <h2 id="delete">6. Retention and deletion</h2>
+  <ul>
+    <li><b>Data on your device:</b> until you delete it. Settings ▸ <b>Start over</b> deletes game progress and (by default) the profile. Clearing this site's data in your browser or removing the home-screen app deletes all of it.</li>
+    <li><b>Cloud save:</b> until you delete it with Settings ▸ <b>Delete from cloud</b> or ask us to. The game sets no automatic deletion period.</li>
+    <li><b>League entry:</b> until you choose <b>Leave league</b>. League announcements cannot be deleted from the game; we delete them on request.</li>
+    <li><b>Feedback:</b> we delete it on request.</li>
+    <li><b>Anonymous Firebase account (UID):</b> cannot be deleted from the game. Clearing browser data breaks the link on your device but does not delete the server record; we delete it on request.</li>
+    <li><b>Outside services' logs:</b> according to each service's policy.</li>
+  </ul>
+  <p>To request deletion, write to <mark class="ph">[İLETİŞİM E-POSTASI / CONTACT EMAIL]</mark>. Because there are no accounts, we may need the league code or an approximate date to find your data. You can delete your cloud save yourself without sharing the recovery code with anyone.</p>
+
+  <h2 id="rights">7. Your rights</h2>
+  <p>Depending on where you live (for example under the GDPR in the EU or KVKK in Türkiye), you may have the right to learn whether your personal data is processed, to access it, to ask for it to be corrected or deleted, to object to processing and to receive your data in a portable form. You can write to us to use these rights, and you can also complain to the competent data protection authority (in Türkiye the Personal Data Protection Authority, KVKK; in the EU the authority of your country). You can get all of your game data yourself with Settings ▸ <b>Download save</b>.</p>
+
+  <h2 id="children">8. Children</h2>
+  <p>Wattlas is not specifically directed at children, and we do not knowingly collect personal data from children. The game does not ask for an account, email address or phone number, and the online features are optional. If you believe a child has entered personal information (for example a real name in a cloud save, or a company name shown in a league), write to us and we will delete it.</p>
+
+  <h2 id="security">9. Security</h2>
+  <p>All of the game's connections are encrypted with HTTPS. The database rules prevent reading the lists of leagues and saves, let each player write only their own league entry and limit the fields. The recovery code and the league invite code are access keys; share them only with people you trust. No system is completely secure.</p>
+
+  <h2 id="changes">10. Changes</h2>
+  <p>We may update this policy as the game changes. The current version is on this page, with the date at the top. We will also announce important changes in the game's release notes.</p>
+
+  <h2 id="contact">11. Contact</h2>
+  <p><mark class="ph">[VERİ SORUMLUSU / DATA CONTROLLER NAME]</mark><br><mark class="ph">[İLETİŞİM E-POSTASI / CONTACT EMAIL]</mark></p>
+
+  <footer>Turkish version of this policy: <a href="gizlilik.html" hreflang="tr" lang="tr">Gizlilik politikası</a>. The game's interface is in Turkish; button names above are translated.</footer>
+</main>
+</body>
+</html>

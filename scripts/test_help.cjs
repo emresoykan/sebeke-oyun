@@ -1,4 +1,5 @@
 // Sözlük ve sürüm notları: Ayarlar'daki düğmeler, arama, terim bağlantıları (data-gloss), "yeni" işareti, ekrana sığma.
+// Gizlilik politikası bağlantısı: Ayarlar'da görünür, göreli adres (taban yolundan bağımsız), yeni sekmede açılır.
 // Kullanım: npx vite --port 5182 &  sonra  node scripts/test_help.cjs http://localhost:5182/sebeke-oyun/ [ekran görüntüsü klasörü]
 const { chromium } = require("playwright");
 const URL0=process.argv[2]||"http://localhost:5182/sebeke-oyun/",SHOT=process.argv[3];let fails=0;
@@ -22,6 +23,17 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   const tab=async t=>{await p.evaluate(async t=>{document.querySelectorAll("dialog[open]").forEach(d=>d.close());const s=await import("/src/ui/sheet.js");s.openSheet(t);},t);await p.waitForTimeout(500);};
   const fit=sel=>p.evaluate(sel=>{const d=document.querySelector(sel),r=d.getBoundingClientRect();
     return {open:d.open,inView:r.left>=0&&r.top>=0&&r.right<=innerWidth+0.5&&r.bottom<=innerHeight+0.5,hx:d.scrollWidth-d.clientWidth,page:document.documentElement.scrollWidth-innerWidth};},sel);
+
+  // Gizlilik politikası: göreli adres (/sebeke-oyun/ ve --base=./ altında aynı klasördeki gizlilik.html), yeni sekme.
+  // Geliştirme sunucusu public/ altındaki HTML'i bu yolda sunmadığı için açılan sekme bir taslak sayfayla yanıtlanır.
+  await tab("ayar");
+  const pl=await p.evaluate(()=>{const a=document.getElementById("privacyLink"),r=a&&a.getBoundingClientRect();
+    return a&&{href:a.href,want:new URL("gizlilik.html",location.href).href,attr:a.getAttribute("href"),t:a.target,rel:a.rel,vis:r.width>0&&r.height>0,txt:a.textContent.trim()};});
+  ok(pl&&pl.vis&&pl.txt==="Gizlilik politikası"&&pl.attr==="gizlilik.html"&&pl.href===pl.want,`Ayarlar › "Gizlilik politikası" görünür, göreli adres (${pl&&pl.href})`);
+  ok(pl&&pl.t==="_blank"&&/noopener/.test(pl.rel),"gizlilik bağlantısı yeni sekmede açılır (noopener)");
+  if(pl){await p.context().route(/\/gizlilik\.html$/,r=>r.fulfill({contentType:"text/html",body:"<title>gizlilik</title>"}));
+    const [pop]=await Promise.all([p.waitForEvent("popup"),p.click("#privacyLink")]);await pop.waitForLoadState("domcontentloaded");
+    ok(pop.url()===pl.want,`tıklayınca yeni sekmede gizlilik.html açıldı (${pop.url()})`);await pop.close();}
 
   // Sözlük
   await tab("ayar");await p.click("#glossBtn");await p.waitForTimeout(300);
