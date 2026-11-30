@@ -4,12 +4,33 @@ Kaynak: Natural Earth (kamu malı), https://www.naturalearthdata.com
 Kullanım:  python3 scripts/build_geo.py            # indirir ve üretir
            python3 scripts/build_geo.py --src DIR  # önceden indirilmiş GeoJSON klasörü
 """
-import argparse, json, math, os, urllib.request
+import argparse, json, math, os, re, unicodedata, urllib.request
 
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
-FILES = ["ne_50m_admin_0_countries", "ne_50m_admin_0_boundary_lines_land", "ne_50m_populated_places", "ne_10m_populated_places", "ne_50m_geography_regions_polys", "ne_50m_coastline"]
+FILES = ["ne_50m_admin_0_countries", "ne_50m_admin_0_boundary_lines_land", "ne_50m_populated_places", "ne_10m_populated_places", "ne_50m_geography_regions_polys", "ne_50m_coastline", "ne_50m_admin_1_states_provinces"]
 DETAIL_COUNTRIES = {"TUR"}  # bu ülkelerde il merkezleri için 10m şehir katmanı eklenir
 OUT = os.path.join(os.path.dirname(__file__), "..", "src", "data")
+
+# --- Yer arama için başka adlar (İngilizce ve yerel): Natural Earth NAME_EN ve NAME alanlarından, Türkçe addan farklıysa ---
+# Eşleştirme src/ui/search.js'teki gibi Türkçe karakter ve büyük/küçük harf duyarsız; "|" ile ayrılmış tek metin olarak yazılır.
+fold = lambda s: re.sub("[̀-ͯ]", "", unicodedata.normalize("NFD", s.replace("I", "ı").replace("İ", "i").lower())).replace("ı", "i")
+# Alınmayanlar: kısaltmalar ("St.  Paul", "Dem. Rep. Congo"), Türkçe adın başı olanlar (baştan eşleşme zaten bulur) ve BAD.
+def alias(n, *names, a3=None):
+    out, seen = [], {fold(n)}
+    for v in names:
+        v = " ".join((v or "").replace("’", "'").split())
+        if not v or "." in v or (a3, v) in BAD or fold(v) in seen or fold(n).startswith(fold(v)): continue
+        seen.add(fold(v)); out.append(v)
+    return "|".join(out) or None
+# Natural Earth'te başka bir yerin adı (Wikidata eşleştirme hatası: Oujda için "Taza", Maradi için "Niamey" …) ya da yazım hatası olan
+# şehir adları: alınmaz
+BAD = {("MAR", "Taza"), ("IND", "Pochinki"), ("SDN", "Karma"), ("MEX", "Juarez"), ("MEX", "Ciudad Madero Tamaulipas"), ("NER", "Niamey"),
+       ("CHN", "Shenyeng")}
+# 1. düzey bölgelerde Natural Earth'teki hatalı ya da eksik adların düzeltmesi: (ülke, NAME) -> (Türkçe ad, İngilizce ad)
+A1_FIX = {("RUS", "Altay"): ("Altay Krayı", "Altai Krai"),            # NE Altay Krayı'nı da "Altai Republic" diye adlandırıyor
+          ("RUS", "Yevrey"): (None, "Jewish Autonomous Oblast"),       # NE: "Jewish"
+          ("RUS", "Leningrad"): ("Leningrad Oblastı", None),            # NE: "Leningrad eyaleti" (diğerleri "… Oblastı")
+          ("BRA", "Distrito Federal"): (None, "Federal District")}     # NE: "Federal"
 
 # --- Ülke -> oyun piyasası (REG kodları, src/config.js) ---
 def market(p):
@@ -85,24 +106,53 @@ def main():
         name = p.get("NAME_TR") or p["NAME"]
         ps = polys(f["geometry"], 0.02, 2)
         if not ps: continue
-        countries.append({"type": "Feature", "properties": {"a3": p["ADM0_A3"], "n": name, "m": m},
-                          "geometry": {"type": "MultiPolygon", "coordinates": ps}})
+        props = {"a3": p["ADM0_A3"], "n": name, "m": m}; al = alias(name, p["NAME_EN"], p["NAME"], p["NAME_LONG"], p["ADMIN"])
+        if al: props["en"] = al
+        countries.append({"type": "Feature", "properties": props, "geometry": {"type": "MultiPolygon", "coordinates": ps}})
         labels.append({"type": "Feature", "properties": {"n": name, "mz": round(max(0, p["MIN_LABEL"] - 1.5), 1), "r": p["LABELRANK"]},
                        "geometry": {"type": "Point", "coordinates": [round(p["LABEL_X"], 2), round(p["LABEL_Y"], 2)]}})
 
+    # şehir: [ad, ülke, enlem, boylam, nüfus, en küçük yakınlık, başkent, (başka adlar)]
     pfc = load("ne_50m_populated_places")
     cities = []
     for f in pfc["features"]:
-        p = f["properties"]; lon, lat = f["geometry"]["coordinates"]
-        cities.append([p.get("NAME_TR") or p["NAME"], p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0),
-                       round(max(0, p["MIN_ZOOM"] - 2), 1), 1 if p["FEATURECLA"].startswith("Admin-0 capital") else 0])
+        p = f["properties"]; lon, lat = f["geometry"]["coordinates"]; n = p.get("NAME_TR") or p["NAME"]
+        c = [n, p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0),
+             round(max(0, p["MIN_ZOOM"] - 2), 1), 1 if p["FEATURECLA"].startswith("Admin-0 capital") else 0]
+        al = alias(n, p.get("NAME_EN"), p["NAME"], a3=p["ADM0_A3"])
+        cities.append(c + [al] if al else c)
     have = {(c[1], c[0]) for c in cities}
     for f in load("ne_10m_populated_places")["features"]:
         p = f["properties"]; lon, lat = f["geometry"]["coordinates"]; n = p.get("NAME_TR") or p["NAME"]
         if p["ADM0_A3"] not in DETAIL_COUNTRIES or (p["ADM0_A3"], n) in have: continue
         have.add((p["ADM0_A3"], n))
-        cities.append([n, p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0), round(max(0, p["MIN_ZOOM"] - 2), 1), 0])
+        c = [n, p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0), round(max(0, p["MIN_ZOOM"] - 2), 1), 0]
+        al = alias(n, p.get("NAME_EN"), p["NAME"], a3=p["ADM0_A3"])
+        cities.append(c + [al] if al else c)
     cities.sort(key=lambda c: -c[4])
+
+    # 1. düzey yönetim bölgeleri (eyalet, il, oblast): Natural Earth 50m'de yalnızca büyük ülkeler var (ABD, Kanada, Avustralya,
+    # Brezilya, Rusya, Çin, Hindistan, Endonezya, Güney Afrika). [Türkçe ad, ülke, enlem, boylam, yakınlık, (başka adlar)]
+    # Yakınlık en büyük kara parçasının kutusundan (ülkelerdeki gibi). Şehirle aynı adlı şehir-bölgeler (Moskova, Pekin, Delhi,
+    # Washington DC …) şehir olarak zaten var, alınmaz. Rusya ve Çin'de NAME kısaltılmış/bozuk olduğundan ("Nizhegorod",
+    # "Inner Mongol") yalnızca İngilizce ad eklenir.
+    ccity = {(c[1], fold(c[0])) for c in cities}
+    admin1 = []
+    for f in load("ne_50m_admin_1_states_provinces")["features"]:
+        p = f["properties"]; a3 = p["adm0_a3"]; tr, en = A1_FIX.get((a3, p["name"]), (None, None))
+        en = en or p["name_en"] or p["name"]; tr = tr or p.get("name_tr") or en
+        if a3 == "RUS" and p["type_en"] == "Region" and not en.endswith(("Oblast", "Krai")): en += " Oblast"   # NE: "Tomsk"
+        if (a3, fold(tr)) in ccity and p["type_en"] not in ("State", "Province"): continue
+        g = f["geometry"]; ps = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        bbs = [(min(x for x, y in q[0]), min(y for x, y in q[0]), max(x for x, y in q[0]), max(y for x, y in q[0])) for q in ps]
+        b = max(bbs, key=lambda b: (b[2] - b[0]) * (b[3] - b[1])); span = max(b[2] - b[0], b[3] - b[1])
+        zoom = round(max(3.5, min(8, math.log2(360 / max(span, 0.5)) + 0.4)), 1)
+        lon, lat = p["longitude"], p["latitude"]
+        if not (b[0] - 1 <= lon <= b[2] + 1 and b[1] - 1 <= lat <= b[3] + 1): zoom = 6   # geometrisi bozuk (NE 50m Karelya)
+        al = alias(tr, en, None if a3 in ("RUS", "CHN") else p["name"])
+        r = [tr, a3, round(lat, 2), round(lon, 2), zoom]
+        admin1.append(r + [al] if al else r)
+    admin1.sort(key=lambda r: (r[1], r[0]))
 
     gfc = load("ne_50m_geography_regions_polys")
     terrain = []
@@ -133,10 +183,11 @@ def main():
     w("countries.json", {"type": "FeatureCollection", "features": countries})
     w("country-labels.json", {"type": "FeatureCollection", "features": labels})
     w("cities.json", cities)
+    w("admin1.json", admin1)
     w("terrain.json", terrain)
     w("coast.json", coast)
     w("borders.json", borders)
-    for n in ("countries", "country-labels", "cities", "terrain", "coast", "borders"):
+    for n in ("countries", "country-labels", "cities", "admin1", "terrain", "coast", "borders"):
         print(n, os.path.getsize(os.path.join(OUT, n + ".json")) // 1024, "KB")
 
 if __name__ == "__main__": main()
