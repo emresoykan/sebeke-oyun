@@ -23,8 +23,8 @@ import { buildStyle, ONLINE, HD, FALLBACK, VECTOR, FONT, MAXLAT } from "./mapsty
 import { initWeatherLayer } from "./wxflat.js";
 import { initPotButton, onPotChange, potMode, tilePNG } from "./potential.js";
 import { initSearch } from "./search.js";
-import { bndOf, occText, liveText, battText, powerText, unitsOf, shortName } from "./sitelive.js";
-import { GLYPHS, glyphOf, glyphCanvas, glyphSVG, inkOn, INK, DARK, IDLE } from "./siteicons.js";
+import { bndOf, occText, liveText, battText, powerText, unitsOf, shortName, techMix } from "./sitelive.js";
+import { GLYPHS, glyphOf, secondOf, glyphCanvas, glyphSVG, inkOn, INK, DARK, IDLE } from "./siteicons.js";
 import { siteCap, capMW } from "../rules.js";
 import { addRotors, spinRotors } from "./rotors.js";
 
@@ -93,6 +93,10 @@ function diamondImg(c){const n=28,cv=document.createElement("canvas");cv.width=c
 // kutu ve ad yakınlaştıkça açılır, üst üste binen kutulardan büyük saha öne çıkar.
 const GLYPH_PX=40; // görüntü 20 CSS pikseli (pixelRatio 2); icon-size daireye göre küçültür
 const DISC_R=["interpolate",["linear"],["zoom"],1,7,4,9,7,11,10,12];
+// hibrit rozeti: ana dairenin sağ altında (45°, kenarın üstünde) küçük daire; ülke ölçeğinden sonra (uzakta nokta gibi kalır)
+const BADGE_Z=5,BADGE_T=["interpolate",["linear"],["zoom"],5,["literal",[7,7]],7,["literal",[8,8]],10,["literal",[8.6,8.6]]];
+// ad etiketi dairenin altında; rozetli sahada rozetin altına iner
+const lblOff=(z,a,b)=>[z,["case",["==",["get","g2"],""],["literal",[0,a]],["literal",[0,b]]]];
 function pillImg(){const w=80,h=48,r=20,cv=document.createElement("canvas");cv.width=w;cv.height=h;const x=cv.getContext("2d");
   x.beginPath();x.roundRect(1.5,1.5,w-3,h-3,r);x.fillStyle="rgba(255,255,255,.97)";x.fill();x.lineWidth=2;x.strokeStyle="rgba(11,22,38,.32)";x.stroke();
   return x.getImageData(0,0,w,h);}
@@ -127,6 +131,11 @@ function addGameLayers(){
     "circle-stroke-color":["get","st"],"circle-stroke-width":["interpolate",["linear"],["zoom"],1,2,6,2.5]}});
   map.addLayer({id:"site-glyph",type:"symbol",source:"sites",layout:{"icon-image":["get","gi"],"icon-allow-overlap":true,"icon-ignore-placement":true,
     "icon-size":["interpolate",["linear"],["zoom"],1,0.5,4,0.65,7,0.8,10,0.87]},paint:{"icon-opacity":["case",["==",["get","op"],1],1,0.9]}});
+  const hyb=["!=",["get","g2"],""];
+  map.addLayer({id:"site-badge",type:"circle",source:"sites",minzoom:BADGE_Z,filter:hyb,paint:{"circle-radius":["interpolate",["linear"],["zoom"],5,5.5,7,6.5,10,7],
+    "circle-color":["get","c2"],"circle-stroke-color":"#FFFFFF","circle-stroke-width":1.5,"circle-translate":BADGE_T}});
+  map.addLayer({id:"site-badge-glyph",type:"symbol",source:"sites",minzoom:BADGE_Z,filter:hyb,layout:{"icon-image":["get","g2"],"icon-allow-overlap":true,"icon-ignore-placement":true,
+    "icon-size":["interpolate",["linear"],["zoom"],5,0.4,7,0.47,10,0.5]},paint:{"icon-translate":BADGE_T}});
   // güç kutusu ve ad: üst üste binerse büyük saha kalır; tesis görüntüsü açılınca (FAC_Z) kutunun yerini canlı üretim yazısı alır
   map.addLayer({id:"site-pill",type:"symbol",source:"sites",minzoom:3.5,maxzoom:FAC_Z,filter:["!=",["get","pw"],""],
     layout:{"text-field":["get","pw"],"text-font":FONT.m,"text-size":11.5,"text-anchor":"bottom","symbol-sort-key":["-",0,["get","cap"]],
@@ -136,7 +145,7 @@ function addGameLayers(){
   map.addLayer({id:"site-labels",type:"symbol",source:"sites",minzoom:5,
     layout:{"text-field":["case",["==",["get","ut"],""],["format",["get","nm"],{}],["format",["get","ut"],{"font-scale":0.86},"\n",{},["get","nm"],{}]],
       "text-font":FONT.m,"text-size":12,"text-line-height":1.15,"text-anchor":"top","symbol-sort-key":["-",0,["get","cap"]],
-      "text-offset":["interpolate",["linear"],["zoom"],5,["literal",[0,0.95]],7,["literal",[0,1.15]],10,["literal",[0,1.25]]]},
+      "text-offset":["interpolate",["linear"],["zoom"],...lblOff(5,0.95,1.3),...lblOff(7,1.15,1.5),...lblOff(10,1.25,1.6)]},
     paint:{"text-color":"#FFFFFF",...lbl}});
   // yakında saha sınırı (40 MW'lık alan, kesik çizgi) ve doluluk; kendi sahanda canlı üretim (sitelive.js)
   map.addSource("bnd",{type:"geojson",data:fc([])});
@@ -339,7 +348,7 @@ function initMapButtons(){
 
 // lejanttaki saha simgeleri haritadakiyle aynı glif ve renk (açılınca; tema değişmiş olabilir)
 function paintLegend(lg){
-  lg.querySelectorAll("i.lg").forEach(i=>{const c=i.dataset.c&&cssv(i.dataset.c);if(!i.firstChild)i.innerHTML=glyphSVG(i.dataset.g,"");
+  lg.querySelectorAll("[data-g]").forEach(i=>{const c=i.dataset.c&&cssv(i.dataset.c);if(!i.querySelector(":scope>svg"))i.insertAdjacentHTML("afterbegin",glyphSVG(i.dataset.g,""));
     if(c){i.style.background=c;i.style.color=INK[inkOn(c)];}else i.style.color="#FFFFFF";});
 }
 
@@ -457,10 +466,11 @@ export function drawMap(){
   if(mk){mk.draw();return;}
   let live=false;
   map.getSource("sites").setData(fc(Object.entries(S.sites).map(([id,o])=>{
-    const ps=S.plants.filter(p=>p.t===id),top=ps.slice().sort((a,b)=>b.mw-a.mw)[0],mw=siteMW(id),st=plantStatus(id);
+    const mix=techMix(id),top=mix[0],sec=secondOf(mix),mw=siteMW(id),st=plantStatus(id);
     const on=mw&&isLive(st)?1:0;if(on)live=true;
-    const col=top?cssv(TECH[top.k].c):"#FFFFFF",u=unitsOf(id);
+    const col=top?cssv(TECH[top.k].c):"#FFFFFF",c2=sec?cssv(TECH[sec.k].c):"",u=unitsOf(id);
     return pt(o.lon,o.lat,{id,col,op:top?1:0.3,st:STATUS[o.permit]||"#FFFFFF",gi:`g-${glyphOf(top&&top.k)}-${top?inkOn(col):"w"}`,cap:mw,
+      c2,g2:sec?`g-${glyphOf(sec.k)}-${inkOn(c2)}`:"",
       pw:powerText(id),ut:u.tot?`${u.run}/${u.tot}`:"",nm:shortName(o),on,lv:liveText(id)+battText(st.batt)});})));
   anyLive=live;
   map.getSource("rivals").setData(fc(rivalSites().map(({r,s})=>pt(s.lon,s.lat,{r:r.id,c:r.c,build:s.build>0,t:`${r.sh} ${s.mw} MW${s.build>0?" (inşaat)":""}`}))));
