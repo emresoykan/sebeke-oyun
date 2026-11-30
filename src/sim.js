@@ -188,6 +188,7 @@ export function endDay(){
   const sRate=E.ges>0?(R.ges/E.ges)/(st.sBase/E.ges):(()=>{const M=D.T;let a=0,b=0;M.price.forEach((p,h)=>{a+=p*shape(h);b+=shape(h);});return(a/b)/M.avg;})();
   S.last={dayNo:S.dayNo,E:{...E},R:{...R},fuel:st.fuel,imb:st.imb,bNet:st.bNet,pNet:st.pNet,cap:st.cap,h2:{kg:st.h2kg,r:st.h2R,c:st.h2C,z:st.h2Z,s:st.h2Sub,g:st.h2G},curt:st.curt,opex:st.opex,net,sRate,da:st.da,short:st.short,surp:st.surp,bBal:st.bBal,fee:st.fee,fit:st.fit,yek:st.yek,yeka:st.yeka,cfd:st.cfd,mp:st.mp,err:st.fcE>0?st.fcErr/st.fcE:0};
   S.hist.push(sRate);if(S.hist.length>14)S.hist.shift();
+  S.nh=(S.nh||[]).concat(net).slice(-7); // son 7 günün neti: görev ödülü (missions.js rewardOf)
   eegDay(D.E,"E");eegDay(D.R,"R");eegDay(D.L,"L"); // Avrupa, Fransa, İtalya: bugünkü fiyatlar ayın teknoloji piyasa değerine (support.js)
   MARKETS.forEach(k=>S.mSolar[k]=Math.min(solarCap(k),S.mSolar[k]+PRICE.grow));
   // izin süreçleri

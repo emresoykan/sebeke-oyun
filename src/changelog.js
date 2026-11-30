@@ -2,6 +2,10 @@
 // id: yayın tarihi (YYYY-MM-DD; aynı gün ikinci yayın YYYY-MM-DD.2; "yeni" işareti en üstteki id'ye göre). Yeni bir yayında en üste bir kayıt eklenir;
 // yalnızca oyuncunun fark edeceği değişiklikler yazılır (iç düzenlemeler, testler ve betikler yazılmaz).
 export const NOTES=[
+  {id:"2026-11-30.2",t:"Kademeli hedefler",items:[
+    "5 M$ hedefine giden yolda artık beş basamak var: 500 b$ Yerel üretici, 1 M$ Bölgesel oyuncu, 1,5 M$ Ulusal oyuncu, 2,5 M$ Uluslararası oyuncu, 5 M$ Enerji devi. Saha sekmesindeki Hedef kutusu sıradaki basamağı ve ona ilerlemeyi gösterir; her basamakta ünvan ekranı açılır. İyi oynayan bir oyuncu basamakları yaklaşık 30–40 günde bir geçer.",
+    "Görev ödülleri artık oyuncunun büyüklüğüyle ölçekleniyor: eğitimden sonraki görevlerin ödülü son 7 günün ortalama net kazancının 2 günlüğü (kartta \"Ödül ≈\"). Önceden sabit ödüller bir haftalık kazançtan büyüktü. İlk adımların ödülleri toplamı 30 b$'dan 11 b$'a indi; 500 b$ ve 1 M$ portföy görevleri basamaklara taşındı.",
+    "Fiyatlar değişmedi: baharda öğle fiyatının sıfıra yakın olması gerçeğe uygun (EPİAŞ, Mart–Nisan 2026 öğle saatlerinde PTF ortalaması ~11 $/MWh)."]},
   {id:"2026-11-20",t:"Haritada santral simgeleri",items:[
     "Sahaların artık haritada santral izleme ekranlarındaki gibi görünüyor: dairenin içinde teknolojinin simgesi (RES türbin, GES güneş, HES damla, batarya, JES buhar, biyokütle yaprak …). Uzaktan bakınca hangi sahanın ne olduğu rengiyle birlikte biçiminden de anlaşılıyor; santrali olmayan sahada bayrak var.",
     "Ülke ölçeğinde işaretin üstündeki beyaz kutu sahanın şu anki gücünü gösterir (son oyun saati; şarj eden batarya eksi, üretim yoksa soluk \"0 MW\"). Biraz yaklaşınca altında çalışan/toplam ünite (\"6/8\", 5 MW'lık blok) ve sahanın adı çıkar. Lejant (ⓘ) aynı simgeleri gösteriyor."]},

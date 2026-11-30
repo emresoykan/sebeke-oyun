@@ -4,6 +4,7 @@
 // lige duyuru düşer; diğer oyuncuların duyuruları haber bandında ve bildirim balonunda görünür.
 // Sunucu: Firebase (Firestore + anonim giriş). Yapılandırma VITE_FIREBASE_CONFIG ile gelir; yoksa lig gizlenir.
 // Skorlar oyuncunun tarayıcısında hesaplanır; sunucu kuralları biçimi ve sıklığı denetler ama hileyi tamamen önleyemez.
+import { GOAL } from "./config.js";
 import { S } from "./state.js";
 import { netWorth } from "./sim.js";
 import { getProfile, TITLES, titleOf } from "./profile.js";
@@ -51,7 +52,7 @@ export function feedText(f){
   if(f.k==="join")return `${co} lige katıldı (${f.n} MW).`;
   if(f.k==="mw")return `${co} ${f.n} MW kurulu güce ulaştı.`;
   if(f.k==="val")return `${co} portföy değerini ${fmt$(f.n)}'a çıkardı.`;
-  if(f.k==="goal")return `${co} 5 M$ hedefine ulaştı!`;
+  if(f.k==="goal")return `${co} ${fmt$(GOAL)} hedefine ulaştı!`;
   if(f.k==="title")return `${co} artık "${(TITLES[f.n]||TITLES[0])[1]}".`;
   return co;
 }
@@ -90,7 +91,7 @@ function milestones(){
   const m=me(),s=S.lgSent||(S.lgSent={mw:0,v:0,ti:0});
   const top=(steps,x)=>steps.filter(t=>x>=t).pop()||0;
   const mw=top(MW_STEPS,m.mw);if(mw>s.mw){s.mw=mw;post("mw",mw);}
-  if(m.v>=5e6&&s.v<5e6){s.v=5e6;post("goal",5e6);}
+  if(m.v>=GOAL&&s.v<GOAL){s.v=GOAL;post("goal",GOAL);}
   else{const v=top(VAL_STEPS,m.v);if(v>s.v){s.v=v;post("val",v);}}
   if(m.ti>s.ti){s.ti=m.ti;if(m.ti>0)post("title",m.ti);}
 }

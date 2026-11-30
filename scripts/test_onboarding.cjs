@@ -161,6 +161,8 @@ async function logic(b) {
     localStorage.setItem("sebeke-world-v3", JSON.stringify(old)); const L = st.load(); out.mig = { mi: L.mi, mv: L.mv, sale: L.ob.sale, card: L.ob.card, fitDone: L.fitDone };
     // görev zinciri v2 kaydı (9. görev ve sonrası): kredi görevi eklendiği için bir kaydırılır
     localStorage.setItem("sebeke-world-v3", JSON.stringify({ ...old, mv: 2, mi: 10, ob: { sale: 1, rep: 1 } })); out.mig2 = st.load().mi;
+    // v3 kaydı: 500 b$ (15) ve 1 M$ (18) görevleri kademeli hedeflere taşındı; sıra kayar
+    out.mig3 = [14, 15, 16, 18, 19].map(mi => { localStorage.setItem("sebeke-world-v3", JSON.stringify({ ...old, mv: 3, mi, ob: { sale: 1, rep: 1 } })); return st.load().mi; });
     // alım garantisi: ilk yenilenebilir santralin sahası alır, ikinci saha almaz; gün içinde fark ödenir
     st.setS(st.fresh()); sim.newDay(); S().money = 1e6; S().mi = 8; S().ob = { g: 1, sale: 1, card: 1 };
     // ilk gün rakipler test noktalarının yakınına saha açabilir (Konya ovası aday bölgelerinde): arazi alımı reddedilmesin
@@ -169,11 +171,11 @@ async function logic(b) {
     S().sel = { id: null, lat: P.lat + 0.6, lon: P.lon + 0.8 }; ac.buyLand(); const f2 = S().sel.id; S().sites[f2].permit = "ok"; ac.build(f2, "ges", "std");
     S().hour = 0; for (let h = 0; h < 23; h++) sim.tick(); const stt = (await import("/src/state.js")).D.st;
     out.fit = { f1: S().sites[f1].fit, f2: S().sites[f2].fit || null, paid: Math.round(stt.fit) };
-    // 1 M$ ara zafer bir kez açılır
-    document.querySelectorAll("dialog[open]").forEach(d => d.close()); S().money = 1.2e6; S().won = false; S().win1 = 0;
-    const hud = await import("/src/ui/hud.js"); hud.render(); await new Promise(r => setTimeout(r, 120));
-    const wd = document.getElementById("winDlg"); out.win1 = { open: wd.open, txt: wd.textContent.slice(0, 40), flag: S().win1 };
-    wd.close(); hud.render(); await new Promise(r => setTimeout(r, 120)); out.win1.again = wd.open;
+    // kademeli hedefler: her basamak bir kez, sırayla açılır (500 b$ "Yerel üretici", sonra 1 M$ "Bölgesel oyuncu")
+    document.querySelectorAll("dialog[open]").forEach(d => d.close()); S().money = 1.2e6; S().won = false; S().win1 = 0; S().ms = 0;
+    const hud = await import("/src/ui/hud.js"), wd = document.getElementById("winDlg"), step = async () => { hud.render(); await new Promise(r => setTimeout(r, 120)); const o = { open: wd.open, txt: wd.textContent.slice(0, 40) }; wd.close(); return o; };
+    const a = await step(), b2 = await step(), c = await step();
+    out.win1 = { a, b: b2, again: c.open, ms: S().ms, flag: S().win1, goal: document.getElementById("goalText").textContent, steps: document.querySelectorAll("#goalSteps li.ok").length };
     return out;
   }, SPOT);
   ok(r.easy === 30, `uygun ilk sahada ilk izin ${r.easy}/30 onaylandı`);
@@ -182,11 +184,14 @@ async function logic(b) {
   ok(r.opts.length === 4 && r.opts.every(o => /gün/.test(o.label) && /yüzde \d+/.test(o.label) && /\$/.test(o.label)), "red sonrası 4 yol; maliyet, süre ve ihtimal etikette: " + r.opts.map(o => o.k).join(","));
   ok(r.ced.paid === 15000 && r.ced.pk === "ced" && r.ced.permit === "pending" && r.ced.days >= 5, `Ek ÇED: 15 b$ ödendi, inceleme ${r.ced.days} gün`);
   ok(r.small.cap === 20 && r.small.capF === 20, "Projeyi küçült: saha sınırı 20 MW");
-  ok(r.mig.mi === 8 && r.mig.mv === 3 && r.mig.sale === 1 && r.mig.card === 1 && r.mig.fitDone === 1, "eski kayıt: görev 4 → 8, eğitim tamam sayıldı, alım garantisi verilmez");
+  ok(r.mig.mi === 8 && r.mig.mv === 4 && r.mig.sale === 1 && r.mig.card === 1 && r.mig.fitDone === 1, "eski kayıt: görev 4 → 8, eğitim tamam sayıldı, alım garantisi verilmez");
   ok(r.mig2 === 11, `v2 kaydı: görev 10 → ${r.mig2} (kredi görevi eklendi)`);
   ok(r.fit.f1 && r.fit.f1.p === 90 && !r.fit.f2, "alım garantisi yalnızca ilk sahada (90 $/MWh)");
   ok(r.fit.paid > 0, `alım garantisi farkı ödendi (bir günde ${r.fit.paid} $)`);
-  ok(r.win1.open && /Bölgesel/.test(r.win1.txt) && r.win1.flag === 1 && !r.win1.again, "1 M$ ara zafer bir kez açıldı");
+  ok(r.mig3.join(",") === "14,15,15,17,17", `v3 kaydı: görev sırası 14,15,16,18,19 → ${r.mig3.join(",")} (portföy görevleri kademeli hedeflere taşındı)`);
+  const w = r.win1;
+  ok(w.a.open && /Yerel üretici/.test(w.a.txt) && w.b.open && /Bölgesel/.test(w.b.txt) && !w.again && w.ms === 2 && w.flag === 1, `kademeli hedefler sırayla birer kez: "${w.a.txt.slice(0, 20)}", "${w.b.txt.slice(0, 22)}", tekrar ${w.again}`);
+  ok(/Ulusal oyuncu/.test(w.goal) && w.steps === 2, `hedef kutusu sıradaki basamağı gösterir: "${w.goal}", ${w.steps} basamak işaretli`);
 }
 
 (async () => {
