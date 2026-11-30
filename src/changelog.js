@@ -2,6 +2,9 @@
 // id: yayın tarihi (YYYY-MM-DD; aynı gün ikinci yayın YYYY-MM-DD.2; "yeni" işareti en üstteki id'ye göre). Yeni bir yayında en üste bir kayıt eklenir;
 // yalnızca oyuncunun fark edeceği değişiklikler yazılır (iç düzenlemeler, testler ve betikler yazılmaz).
 export const NOTES=[
+  {id:"2026-11-30",t:"Hibrit sahalar haritada",items:[
+    "İki teknolojili sahalarda (ör. GES ve batarya, RES ve GES) işaretin sağ alt köşesinde ikinci teknolojinin küçük rozeti var; ana simge kurulu gücü büyük olan. Rozet ülke ölçeğinden yaklaşınca görünür, uzakta gizli. Üç ya da daha çok teknoloji varsa rozet ikinci büyüğü gösterir.",
+    "İşaretin ve \"Sahalarım\" listesinin rengi artık teknolojinin toplam gücüne göre seçiliyor (aynı teknolojinin farklı ekipman kademeleri toplanıyor). Lejantta (ⓘ) hibrit saha örneği var."]},
   {id:"2026-11-20",t:"Haritada santral simgeleri",items:[
     "Sahaların artık haritada santral izleme ekranlarındaki gibi görünüyor: dairenin içinde teknolojinin simgesi (RES türbin, GES güneş, HES damla, batarya, JES buhar, biyokütle yaprak …). Uzaktan bakınca hangi sahanın ne olduğu rengiyle birlikte biçiminden de anlaşılıyor; santrali olmayan sahada bayrak var.",
     "Ülke ölçeğinde işaretin üstündeki beyaz kutu sahanın şu anki gücünü gösterir (son oyun saati; şarj eden batarya eksi, üretim yoksa soluk \"0 MW\"). Biraz yaklaşınca altında çalışan/toplam ünite (\"6/8\", 5 MW'lık blok) ve sahanın adı çıkar. Lejant (ⓘ) aynı simgeleri gösteriyor."]},

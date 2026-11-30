@@ -34,6 +34,8 @@ export const GLYPHS={
 };
 const OF={res:"wind",off:"windsea",flo:"windsea",ges:"sun",fpv:"sunsea",spv:"sunsea",csp:"csp",hes:"drop",phs:"pump",batt:"batt",jes:"steam",bes:"leaf",mar:"wave",h2:"h2"};
 export const glyphOf=k=>OF[k]||"flag";
+// hibrit rozeti: ana teknolojiden sonra glifi farklı olan ilk teknoloji (offshore ile yüzer RES aynı glifi paylaşır); yoksa null
+export const secondOf=mix=>mix.length>1?mix.slice(1).find(x=>glyphOf(x.k)!==glyphOf(mix[0].k))||null:null;
 
 // Zemin rengine göre glif mürekkebi: koyu (#0B1626) ya da beyaz; hangisi daha kontrastlıysa (WCAG göreli parlaklık)
 const lum=hex=>{const m=/^#?([0-9a-f]{6})$/i.exec(hex||"");if(!m)return 0;const n=parseInt(m[1],16);
