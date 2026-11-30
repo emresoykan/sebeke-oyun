@@ -24,8 +24,14 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>x.includes("/s
   const out={};
   const rots=[...document.querySelectorAll(".fac-rots .mk-rotor:not(.mk-rotsh)")];
   out.n=rots.length;out.sh=document.querySelectorAll(".fac-rots .mk-rotsh").length;
+  // oyun saati 500 ms'de bir ilerliyor ve her saat başında pervane hızı yeniden ayarlanıyor; yeni hız bir sonraki animasyon
+  // karesinde uygulanır (updatePlaybackRate; o kareye kadar playbackRate eski hızı okur). Saat değişiminin hemen ardına denk gelen
+  // okuma önceki saatin hızını (ör. 0) bu saatin üretimiyle kıyaslıyordu. Ölçüm duraklatılmış saatte yapılır: hız bu saate göre
+  // ayarlanır, animasyonların hazır olması (ready) beklenir, sonra aynı saatin üretimiyle kıyaslanır
+  const pb=document.getElementById("pauseBtn");if(pb&&pb.getAttribute("aria-pressed")!=="true")pb.click();
+  mp.drawMap();const anims=rots.map(e=>e.querySelector("svg").getAnimations()[0]);await Promise.all(anims.filter(Boolean).map(a=>a.ready));
   const res=ps.plantStatus(id).res,f=res&&!res.down&&!res.cut?res.f:0;out.f=f;
-  out.rates=rots.map(e=>{const a=e.querySelector("svg").getAnimations()[0];return a?a.playbackRate:null;});
+  out.rates=anims.map(a=>a?a.playbackRate:null);
   out.want=f>=0.03?(6+8*f)/12:0;
   // kutu görüntünün köşelerinde mi (MapLibre görüntü kaynağının koordinatları)
   const box=document.querySelector(".fac-rots .mk-rot").getBoundingClientRect(),cv=m.getCanvas().getBoundingClientRect();
