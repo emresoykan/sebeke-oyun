@@ -84,6 +84,11 @@ tr:last-child td{border-bottom:0}
 .trend div{flex:1;background:var(--solar);border-radius:3px 3px 0 0;min-height:2px}
 .goal{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
 .goal div{height:100%;background:var(--batt);width:0;transition:width .4s}
+/* kademeli hedefler: geçilen basamak işaretli, sıradaki vurgulu */
+.goalsteps{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:6px 0 0;padding:0;font-size:.78rem;color:var(--muted)}
+.goalsteps li{display:flex;flex-direction:column;line-height:1.2}
+.goalsteps li small{font-size:.7rem}
+.goalsteps li.ok{color:var(--pos)}.goalsteps li.cur{color:var(--ink);font-weight:700}
 footer{color:var(--muted);font-size:.75rem;margin:24px 0 8px}
 .pos{color:var(--pos)} .neg{color:var(--neg)}
 .live{font-size:.84rem;color:var(--muted);margin:-2px 0 8px;padding-left:2px}
@@ -368,6 +373,11 @@ dialog#leagueDlg::backdrop{background:rgba(5,10,15,.55)}
 .mk-pill.idle{color:#66727C}
 .mk-site .mk-lbl{text-align:center;line-height:1.15}
 .mk-site .mk-lbl small{display:block;font-size:10.5px}
+/* hibrit saha: sağ altta ikinci teknolojinin rozeti; ülke ölçeğinden sonra görünür, ad etiketi rozetin altına iner */
+.mk-badge{position:absolute;right:-7px;bottom:-7px;width:13px;height:13px;box-sizing:border-box;border-radius:50%;border:1.5px solid #fff;display:grid;place-items:center;pointer-events:none}
+.mk-badge svg{display:block;width:8px;height:8px}
+.mk-badge[hidden],.mk-map:not(.mk-z5) .mk-badge{display:none}
+.mk-site.hyb .mk-lbl{margin-top:8px}
 .mk-rival{width:16px;height:16px}
 .mk-rival::before{content:"";position:absolute;inset:2px;background:var(--c);border:2px solid rgba(10,15,25,.9);transform:rotate(45deg)}
 .mk-rival.build::before{opacity:.5}
@@ -437,6 +447,9 @@ header{align-items:center}
 .maplegend i.lg{width:15px;height:15px;border-radius:50%;box-shadow:0 0 0 1.5px #fff;display:inline-grid;place-items:center;vertical-align:-3px;margin-right:5px}
 .maplegend i.lg svg{width:11px;height:11px;display:block}
 .maplegend .lgnote{flex-basis:100%;margin-top:2px}
+.maplegend i.lg{position:relative}
+.maplegend .lgb{position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px #fff;display:grid;place-items:center}
+.maplegend .lgb svg{width:6px;height:6px;display:block}
 .maplegend .lgpill{background:#fff;color:#0B1626;border-radius:8px;padding:0 5px;font-weight:600}
 .maphint{position:absolute;z-index:4;width:256px;padding:8px 10px;border-radius:10px;background:rgba(18,26,34,.92);color:#E5ECF0;font-size:.8rem;line-height:1.35;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.3)}
 .maphint[hidden]{display:none}

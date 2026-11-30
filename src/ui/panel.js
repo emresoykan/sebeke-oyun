@@ -28,6 +28,7 @@ import { yekEligible, yekStatus, yekApplyNext, yekJoinNow, yekYear } from "../ye
 import { hydText, hydOdds } from "../hydro.js";
 import { yekaStatus } from "../yeka.js";
 import { gridWay, gridLeft, gridStore, gridOpen, gridScope } from "../grid.js";
+import { saleTxt, deskName } from "../country.js";
 
 const coord=(v,p,n)=>Math.abs(v).toFixed(2).replace(".",",")+"°"+(v>=0?p:n);
 const near=t=>t.cityKm<5?`${t.city}`:`${t.city} (${t.cityKm} km)`;
@@ -64,7 +65,7 @@ function buildHtml(t){
     fpv:(siteBlock(S.sel.id,"fpv")==="lake"?`Yüzer GES baraj gölüne kurulur: önce bu sahaya HES kur. `:siteBlock(S.sel.id,"fpv")==="lakefull"?`Göl dolu: yüzer GES en çok HES'in gücü kadar kurulabilir. Daha çok HES kurarsan göl ve bağlantı büyür. `:"")+
       `Baraj gölünde yüzer ve HES'in şebeke bağlantısını paylaşır: saha sınırına sayılmaz, gücü HES'in kurulu gücüne kadar çıkabilir. Su panelleri soğuttuğu için aynı panelden ~%${Math.round((FPV_COOL-1)*100)} fazla üretir (varsayım). Yatırımı kara GES'inin ~1,2 katı (şamandıra ve çapa).`,
     spv:`Kıyıya yakın sığ denizde çelik kazıklar üstünde kafes platformlar (Çin'de 1 GW'lık örnekleri var). Arazi kullanmaz, kara GES'i gibi üretir; deniz yansıması ve serinlik ~%${Math.round((SPV_GAIN-1)*100)} fazla üretim getirir (varsayım). Yatırımı kara GES'inin ~1,4 katı (kazık, kafes, deniz kablosu). Yalnızca kıyıya ${SPV_KM} km'den yakın sığ denizde${t.coastKm!=null?` (bu saha kıyıya ~${Math.round(t.coastKm)} km)`:""}. Tuz, fırtına ve buz riski gerçekte var; oyunda ayrıca modellenmedi.`,
-    phs:`Ucuz saatlerde suyu alt hazneden üst hazneye basar, pahalı saatlerde türbinden geçirir: ${PHS_H} saatlik depo, bataryanın 5 katı. Çevrimde enerjinin ~%20'si kaybolur. GÖP masasındaki batarya modundan bağımsız, hep arbitraj yapar.`,
+    phs:`Ucuz saatlerde suyu alt hazneden üst hazneye basar, pahalı saatlerde türbinden geçirir: ${PHS_H} saatlik depo, bataryanın 5 katı. Çevrimde enerjinin ~%20'si kaybolur. ${deskName()}ndaki batarya modundan bağımsız, hep arbitraj yapar.`,
     h2:`Elektrolizör, satış fiyatı hidrojenden elde edilecek gelirin altına düştüğü saatlerde şebekeden elektrik alıp hidrojen üretir (standart kademe ${H2.kwh} kWh/kg; hidrojen ${H2.price} $/kg sabit alım, varsayım: başabaş ~${Math.round(1000/H2.kwh*H2.price)} $/MWh). Öğle fiyatı sıfıra düştüğünde satılamayan güneşi bedavaya hidrojene çevirir.`,
     csp:`Aynalar güneşi kuledeki alıcıya odaklar; ısı erimiş tuzda ${CSP.h} saat saklanır, türbin günün en pahalı saatlerinde (akşam zirvesi, gece) üretir. Yalnızca doğrudan güneş ışığı işe yarar: bulutlu havada toplama hızla düşer. Yatırımı GES'in ~5 katı.`,
     mar:locked("mar")?`Gelişmekte olan teknoloji: toplam ${MAR_UNLOCK} MW kurulu güce ulaşınca açılır (şu an ${totalMW()} MW).`:`Gelgit günde iki kez güçlenir ve önceden hesaplanır; dalga havaya bağlıdır. Üretime MWh başına +${MAR_PREMIUM} $ yenilik desteği ödenir.`};
@@ -96,7 +97,7 @@ function gridNote(t,k){
 function supportNote(t,k){
   const m=t.mreg,nm=REG[m].n;
   if(DERATE[k]){const c=CAP[m];
-    return `<div class="eqnote support"><b>Kapasite ödemesi:</b> ${c?`${nm} piyasasında 5 MW bloğa günde ${fmt$(capDay(m,k,BLOCK))} (${c.src}; gücün %${Math.round(DERATE[k]*100)}'i sayılır${k==="batt"?": 2 saatlik depo zirveyi kısa süre karşılar":""}). Tesis arızalıyken${k==="batt"?" ve batarya GÖP masasında boştayken":""} ödenmez.`:`${nm} piyasasında depolamaya kapasite ödemesi yok${m==="T"?" (Türkiye'nin kapasite mekanizmasında depolamaya ilişkin hüküm bulunamadı)":""}. Avrupa ve Kuzey Amerika'da var.`}</div>`;}
+    return `<div class="eqnote support"><b>Kapasite ödemesi:</b> ${c?`${nm} piyasasında 5 MW bloğa günde ${fmt$(capDay(m,k,BLOCK))} (${c.src}; gücün %${Math.round(DERATE[k]*100)}'i sayılır${k==="batt"?": 2 saatlik depo zirveyi kısa süre karşılar":""}). Tesis arızalıyken${k==="batt"?` ve batarya ${deskName()}nda boştayken`:""} ödenmez.`:`${nm} piyasasında depolamaya kapasite ödemesi yok${m==="T"?" (Türkiye'nin kapasite mekanizmasında depolamaya ilişkin hüküm bulunamadı)":""}. Avrupa ve Kuzey Amerika'da var.`}</div>`;}
   if(k==="h2"){const s=H2SUB[m],g=h2Grant(m);
     return `<div class="eqnote support"><b>Hidrojen desteği:</b> ${g?`${s.src}: kg başına ${g.kg.toFixed(2).replace(".",",")} $, ${s.years} ekonomik yıl. Yalnızca sahadaki rüzgâr ve güneşin o saatteki üretimiyle karşılanan elektrikten üretilen (yeşil) hidrojene ödenir: elektrolizörü güneş ya da rüzgârla aynı sahaya kur.`:s?`${s.src}; süresi geçti, yeni kurulum almaz.`:`${nm} piyasasında yürürlükte bir hidrojen üretim desteği yok${m==="T"?" (hidrojen stratejisinde hedefler var, destek mekanizması henüz yok)":""}. Avrupa ve Kuzey Amerika'da var.`}</div>`;}
   if(k==="off"){const g=cfdGrant(m,k),s=CFD[m];
@@ -231,7 +232,7 @@ function renderPanelImpl(){
   if(t.reg==="X"){el.innerHTML=`<h3>Antarktika</h3><div class="loc">${latS} ${lonS}</div><div class="status bad">Antarktika Antlaşması gereği ticari enerji tesisi kurulamaz. Arazi satışa kapalı.</div>`;return;}
   if(t.reg==="G"){el.innerHTML=`<h3>Grönland buz örtüsü</h3><div class="loc">${latS} ${lonS}</div><div class="status bad">Buz örtüsü üzerinde tesis izni verilmez ve şebeke bağlantısı yok.</div>`;return;}
   title=t.urban&&!o?`${t.country} • Yerleşim alanı`:t.sea?`${t.country} • ${t.deep?"Derin deniz":"Sığ deniz"}`:`${t.country} • ${TER_N[t.ter]}${t.park?" ("+t.park+")":""}`;
-  html+=`<h3>${title}</h3><div class="loc">${latS} ${lonS} • En yakın şehir: ${near(t)} • ${REG[t.mreg].n} piyasasına satar</div>`;
+  html+=`<h3>${title}</h3><div class="loc">${latS} ${lonS} • En yakın şehir: ${near(t)} • ${saleTxt(t)}</div>`;
   const u=o&&undoFor(id);
   if(u)html+=`<div class="undo" role="status"><span>${u.kind==="land"?(t.sea?"Deniz alanı kiralandı":"Arazi alındı"):`+${BLOCK} MW ${TECH[u.k].n} kuruldu`} (${fmt$(u.c)}). Yanlışlıkla mı? Birkaç saniye içinde tam iadeyle geri alabilirsin.</span><button data-a="undo">Geri al</button></div>`;
   fillRes(t);
@@ -267,7 +268,7 @@ function renderPanelImpl(){
     if(inTutorial()&&!Object.keys(S.sites).length){const sc=spotCheck(t);
       html+=sc.ok?`<div class="status ok tutspot">İlk proje için iyi bir yer: ${[sc.sun&&"güneş",sc.wind&&"rüzgâr"].filter(Boolean).join(" ve ")} güçlü, izin ihtimali yüksek.</div>`
         :`<div class="status bad tutspot">${sc.low?"İlk projen için uygun değil. ":""}${sc.why}${sc.low?" Ova, bozkır ya da çölde bir yer seç.":""}</div>`;}
-    html+=`<div class="status">${t.sea?"Deniz alanı tahsisi":"Arazi"}: <b>${fmt$(landCost(t))}</b>. Satın aldıktan sonra ${ministry(t)} izni gerekir. Tahmini izin ihtimali: <b>${oddsTxt(p)}</b>.${t.ter==="p"?" Korunan alanda izin neredeyse hiç verilmez.":t.ter==="f"?" Orman alanlarında izin zor çıkar.":""}</div>`;
+    html+=`<div class="status">${t.sea?"Deniz alanı tahsisi":"Arazi"}: <b>${fmt$(landCost(t))}</b>. Satın aldıktan sonra izin gerekir: ${ministry(t)}. Tahmini izin ihtimali: <b>${oddsTxt(p)}</b>.${t.ter==="p"?" Korunan alanda izin neredeyse hiç verilmez.":t.ter==="f"?" Orman alanlarında izin zor çıkar.":""}</div>`;
     // eğim ölçülmeden arazi satılmaz: eğim uyarısı satın almadan önce görünsün (ölçüm başarısızsa düğme açılır)
     const sw=!t.sea&&slopeOfSite(t)===undefined;
     html+=`<div class="actions"><button class="pri" data-a="land" data-c="${landCost(t)}"${sw?' data-wait="1" disabled':""}>${sw?"Eğim ölçülüyor…":t.sea?"Deniz alanını kirala":"Araziyi satın al"}</button></div>`;
@@ -278,7 +279,7 @@ function renderPanelImpl(){
       html+=`<div class="status bad">İzin reddedildi: ${o.why}. Nasıl devam edeceğini seç:</div><div class="popts">`+permitOptions(t).map(x=>{
         const dd=x.d[0]===x.d[1]?`${x.d[0]} gün`:`${x.d[0]}–${x.d[1]} gün`,pp=Math.round(x.p*100);
         return `<button class="popt" data-a="permit" data-o="${x.k}" data-c="${x.fee}" aria-label="${x.l}: ${fmt$(x.fee)}, ${dd} inceleme, tahmini onay ihtimali yüzde ${pp}"><b>${x.l}</b><span>${x.sub}</span><span class="pmeta">${fmt$(x.fee)} • ${dd} • onay ~%${pp}</span></button>`;}).join("")+`</div>`;}
-    else{html+=`<div class="status">Arazi senin. ${ministry(t)} izni olmadan kurulum yapılamaz. İzin ihtimali: <b>${oddsTxt(p)}</b>.</div>`;
+    else{html+=`<div class="status">Arazi senin. İzin olmadan kurulum yapılamaz: ${ministry(t)}. İzin ihtimali: <b>${oddsTxt(p)}</b>.</div>`;
       html+=`<div class="actions"><button class="pri" data-a="permit" data-c="${permitFee(t)}">İzin başvurusu yap (${fmt$(permitFee(t))})</button></div>`;}
   }else if(o.permit==="pending"){
     html+=`<div class="status wait">İzin inceleniyor: yaklaşık ${o.days} gün kaldı.</div>`;

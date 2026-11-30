@@ -20,8 +20,8 @@ import { plantStatus, isLive } from "../plantstatus.js";
 import { wxOn, cloudCanvas, tickClouds, activeStorms } from "./wxflat.js";
 import * as P from "./potential.js";
 import { realTileURL, onRealChange, onRealTile, realOn, setRealView } from "./realplants.js";
-import { bndOf, occText, liveText, battHtml, powerText, unitsOf, shortName } from "./sitelive.js";
-import { glyphOf, glyphSVG, inkOn, INK } from "./siteicons.js";
+import { bndOf, occText, liveText, battHtml, powerText, unitsOf, shortName, techMix } from "./sitelive.js";
+import { glyphOf, secondOf, glyphSVG, inkOn, INK } from "./siteicons.js";
 import { addRotors, spinRotors } from "./rotors.js";
 import { siteCap, capMW } from "../rules.js";
 
@@ -303,11 +303,15 @@ function drawImpl(){
     // işaret (düz haritayla aynı): glifli daire, üstte güç kutusu, altta çalışan/toplam ünite ve ad
     if(!m){m=marker("mk-site",22,()=>hooks.selectSite(id));m.gl=document.createElement("span");m.gl.className="mk-glw";m.root.prepend(m.gl);
       m.pill=div("mk-pill",m.root);sites.set(id,m);map.addAnnotation(m.a);}
-    const top=S.plants.filter(p=>p.t===id).sort((a,b)=>b.mw-a.mw)[0],mw=siteMW(id);
+    const mix=techMix(id),top=mix[0],sec=secondOf(mix),mw=siteMW(id);
     place(m,o.lat,o.lon);
     const col=top?cssv(TECH[top.k].c):"rgba(255,255,255,.3)";m.root.style.background=col;m.root.style.borderColor=STATUS[o.permit]||"#FFFFFF";
     m.root.style.setProperty("--c",col);m.root.classList.toggle("on",!!(mw&&isLive(plantStatus(id))));
     const g=glyphOf(top&&top.k);if(m.g!==g){m.g=g;m.gl.innerHTML=glyphSVG(g);}m.gl.style.color=top?INK[inkOn(col)]:"#FFFFFF";
+    // hibrit saha: sağ altta ikinci teknolojinin rozeti (yakınlığı CSS belirler: .mk-z5)
+    const g2=sec?glyphOf(sec.k):"";m.root.classList.toggle("hyb",!!sec);
+    if(sec&&!m.badge){m.badge=document.createElement("span");m.badge.className="mk-badge";m.root.append(m.badge);}
+    if(m.badge){m.badge.hidden=!sec;if(sec){const c2=cssv(TECH[sec.k].c);if(m.g2!==g2){m.g2=g2;m.badge.innerHTML=glyphSVG(g2,"");}m.badge.style.background=c2;m.badge.style.color=INK[inkOn(c2)];}}
     const pw=powerText(id);if(m.pill.textContent!==pw){m.pill.textContent=pw;m.pill.classList.toggle("idle",pw==="0 MW");}
     const u=unitsOf(id),nm=shortName(o),uk=`${u.run}/${u.tot}|${nm}`;
     if(m.unitKey!==uk){m.unitKey=uk;m.lab.textContent=nm;if(u.tot){const c=document.createElement("small");c.textContent=`${u.run}/${u.tot}`;m.lab.prepend(c);}}

@@ -5,6 +5,7 @@ import { S } from "./state.js";
 import { fillRes } from "./world.js";
 import { slopeCached } from "./slope.js";
 import { gridBlock } from "./grid.js";
+import { permitOf } from "./country.js";
 
 // Arazi eğimi sınırları (%, sahanın 250 m çevresinin ortalaması). Mevzuatta tek bir sayı yok; yaygın saha geliştirme
 // pratiğine göre yaklaşık değerler: sabit eğimli GES düz araziye (≤%10) kurulur, güneye bakan yamaçta ~%15'e kadar
@@ -74,4 +75,5 @@ export function permitOptions(t){
 export function optProb(t,k){const p=permitProb(t);return k==="ced"?Math.min(0.97,p*1.35+0.05):p;}
 export function rejectWhy(t){if(t.sea)return"kuş göç yolu ve balıkçılık alanı gerekçesiyle";return({p:"korunan alan olduğu için ÇED olumsuz bulundu",f:"orman alanında ağaç kesimine izin verilmedi",m:"su kaynakları ve yaban hayatı gerekçesiyle"})[t.ter]||"ÇED raporu yetersiz bulundu";}
 export function oddsTxt(p){return p>=0.85?"Yüksek":p>=0.6?"Orta":p>=0.25?"Düşük":"Çok düşük";}
-export function ministry(t){return t.mreg==="T"?"Tarım ve Orman Bakanlığı / ÇED":"Çevre ve orman otoritesi";}
+// izin makamı ve izin adı, ülkeye göre (country.js)
+export const ministry=t=>permitOf(t);
