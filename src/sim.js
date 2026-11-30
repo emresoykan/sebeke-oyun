@@ -31,6 +31,7 @@ import { hydDay, hydShift, hydVol } from "./hydro.js";
 import { dayFactor, dayNews } from "./daytype.js";
 import { yekaOn, yekaSettle, yekaDay } from "./yeka.js";
 import { gridDay } from "./grid.js";
+import { mktOn } from "./country.js";
 
 const site=id=>S.sites[id];
 const SEASON_NOTE={spr:"Kar erimesiyle HES'lere bol su geliyor, talep düşük: fiyatlar gevşer.",sum:"Uzun günler GES'i parlatıyor; sıcak hava akşam talebini artırır, Ege'de meltem esiyor.",aut:"Günler kısalıyor, yağışlar başlıyor.",win:"Kısa günler GES üretimini düşürür; fırtınalar ve kar artar, rüzgâr güçlenir, ısınma talebi fiyatları yükseltir."};
@@ -41,7 +42,7 @@ export function newDay(){
   const sn=seasonOf(CAL.date);if(S.dayNo>1&&sn.k!==prev.k&&S.seasonSeen!==sn.k){S.seasonSeen=sn.k;addLog(`${sn.i} ${sn.n} geldi (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`);toast(`${sn.i} ${sn.n} geldi`,SEASON_NOTE[sn.k]);news(sn.i,`${sn.n} geldi. ${SEASON_NOTE[sn.k]}`,"season");}
   const fresh=S.newsDay!==S.dayNo;S.newsDay=S.dayNo; // sayfa yeniden yüklenince aynı günün haberleri ve rakip hamleleri tekrarlanmasın
   S.plants.forEach(p=>{if(!p.m&&S.sites[p.t])p.m=S.sites[p.t].mreg;}); // eski kayıt: santralin piyasası (proje ekonomisi)
-  yekDay();hydDay();gridDay();cfdMigrate();eegMigrate();realNews();dayNews(CAL.date,S,news); // YEKDEM yıl geçişi ve son başvuru hatırlatması; yılın hidrolojisi; bağlantı kontenjanı; gerçek dünyadan tarihli haberler
+  yekDay();hydDay();gridDay();cfdMigrate();eegMigrate();realNews();if(mktOn("T"))dayNews(CAL.date,S,news); // YEKDEM yıl geçişi ve son başvuru hatırlatması; yılın hidrolojisi; bağlantı kontenjanı; gerçek dünyadan tarihli haberler; Türkiye'nin tatil haberi (Türkiye'de sahası olana)
   if(fresh)rivalsDay();
   if(!S.wx)S.wx=initWx();
   const z=()=>Object.fromEntries(PROD.map(k=>[k,0]));
@@ -85,7 +86,8 @@ function dailyNews(){
     if((ks.has("res")||ks.has("off")||ks.has("flo"))&&mx>25){news("⛈️",`Fırtına uyarısı: ${placeName(t)} için saat ${String(hm).padStart(2,"0")}:00 civarı ${mx.toFixed(0)} m/s rüzgâr bekleniyor, türbinler durabilir.`,"wx");warn++;}
     else if((ks.has("ges")||ks.has("fpv")||ks.has("spv"))&&snow&&!(t.snowDays>0)){news("🌨️",`Kar uyarısı: ${placeName(t)} için kar bekleniyor, paneller örtülebilir.`,"wx");warn++;}});
   if(!S.rec)S.rec={};
-  const mk=new Set(["T",...S.plants.map(p=>site(p.t).mreg)]);
+  // fiyat haberleri oyuncunun santrali olan piyasalardan; Türkiye ayrıca orada sahası varsa ya da henüz hiç sahası yoksa
+  const pm=S.plants.map(p=>site(p.t).mreg),mk=new Set(mktOn("T")?["T",...pm]:pm);
   mk.forEach(k=>{const pr=D[k].price,mx=Math.max(...pr),h=pr.indexOf(mx),r=S.rec[k];
     if(!r){S.rec[k]={max:mx,z:-99};return;}
     if(mx>r.max){r.max=mx;if(S.dayNo>3)news("📈",`${REG[k].n} piyasasında rekor: saat ${String(h).padStart(2,"0")}:00 için ${Math.round(mx)} $/MWh.`,"price");}
@@ -188,6 +190,7 @@ export function endDay(){
   const sRate=E.ges>0?(R.ges/E.ges)/(st.sBase/E.ges):(()=>{const M=D.T;let a=0,b=0;M.price.forEach((p,h)=>{a+=p*shape(h);b+=shape(h);});return(a/b)/M.avg;})();
   S.last={dayNo:S.dayNo,E:{...E},R:{...R},fuel:st.fuel,imb:st.imb,bNet:st.bNet,pNet:st.pNet,cap:st.cap,h2:{kg:st.h2kg,r:st.h2R,c:st.h2C,z:st.h2Z,s:st.h2Sub,g:st.h2G},curt:st.curt,opex:st.opex,net,sRate,da:st.da,short:st.short,surp:st.surp,bBal:st.bBal,fee:st.fee,fit:st.fit,yek:st.yek,yeka:st.yeka,cfd:st.cfd,mp:st.mp,err:st.fcE>0?st.fcErr/st.fcE:0};
   S.hist.push(sRate);if(S.hist.length>14)S.hist.shift();
+  S.nh=(S.nh||[]).concat(net).slice(-7); // son 7 günün neti: görev ödülü (missions.js rewardOf)
   eegDay(D.E,"E");eegDay(D.R,"R");eegDay(D.L,"L"); // Avrupa, Fransa, İtalya: bugünkü fiyatlar ayın teknoloji piyasa değerine (support.js)
   MARKETS.forEach(k=>S.mSolar[k]=Math.min(solarCap(k),S.mSolar[k]+PRICE.grow));
   // izin süreçleri

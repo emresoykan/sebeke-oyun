@@ -2,7 +2,7 @@
 // Gerçekte: Bakanlık belirli illerde saha ve şebeke bağlantı kapasitesi için yarışma açar. 2026'da RES (2 Kasım) ve GES
 // (3 Kasım) yarışmalarının hepsi taban fiyatta kapandı; kazananı MW başına katkı payı belirledi. Kazanan imzadan sonra RES'te
 // 72, GES'te 60 ay serbest piyasada satar, ardından 20 yıl yarışma fiyatından (YEKDEM kapsamında) satar.
-// Oyunda: her yıl 2 Kasım'dan sonra bir kez (eğitim bittiyse ve santralin varsa) bir YEKA kartı çıkar: RES ya da GES,
+// Oyunda: her yıl 2 Kasım'dan sonra bir kez (eğitim bittiyse, santralin ve Türkiye'de sahan varsa) bir YEKA kartı çıkar: RES ya da GES,
 // 2026 yarışmalarının illerinden biri. Fiyat taban fiyattır; oyuncu yalnızca katkı payını seçer. Rakibin en iyi teklifi 2026'nın
 // gerçek kazanan katkı paylarından biridir; ondan yüksek teklif kazanır. Kazanınca izni hazır, sınırı yarışmaya göre bir saha
 // gelir. Serbest piyasa dönemi ve sabit fiyat süresi ekonomik yılla ölçülür (loans.js ECON_YEAR, başlangıç desteği gibi);
@@ -19,6 +19,7 @@ import { fullOn } from "./tutorial.js";
 import { rnd, fmt$ } from "./utils.js";
 import { news } from "./news.js";
 import { showEvent } from "./ui/eventcard.js";
+import { hasMkt } from "./country.js";
 
 const trn=(x,d=1)=>x.toFixed(d).replace(".",",");
 export const yekaPrice=k=>YEKA[k].p; // $/MWh (config.js)
@@ -73,9 +74,10 @@ export function yekaCard(k=rnd()<0.5?"res":"ges"){
   return true;
 }
 
-// Gün başı (sim.js newDay): her yıl 2 Kasım'dan (2026 RES yarışmasının tarihi) yıl sonuna kadar, koşullar uygunsa bir kez
+// Gün başı (sim.js newDay): her yıl 2 Kasım'dan (2026 RES yarışmasının tarihi) yıl sonuna kadar, koşullar uygunsa bir kez.
+// Türkiye'de sahası olmayana çıkmaz; yıl içinde Türkiye'de saha açarsa o günden sonra çıkar
 export function yekaDay(){
   const y=CAL.date.getUTCFullYear(),now=CAL.date.getTime();
-  if(S.yekaY===y||now<Date.UTC(y,10,2)||!fullOn()||!S.plants.length)return;
+  if(S.yekaY===y||now<Date.UTC(y,10,2)||!fullOn()||!S.plants.length||!hasMkt("T"))return;
   if(yekaCard())S.yekaY=y;
 }

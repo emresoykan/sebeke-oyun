@@ -3,7 +3,8 @@
 // yanıp sönen bir çerçeve. Panel sık yeniden çizildiği için vurgu sınıf yerine bu öznitelikle seçilir. Görevin kendi
 // düğmesi (Paneli aç, Raporu aç…) özellikle mobilde kapalı karttaki kontrole tek dokunuşla ulaştırır.
 import { S } from "../state.js";
-import { MISSIONS } from "../missions.js";
+import { MISSIONS, rewardOf } from "../missions.js";
+import { GOAL, REWARD_DAYS } from "../config.js";
 import { fmt$ } from "../utils.js";
 import { activeMods } from "../mods.js";
 import { TUT_N, ob } from "../tutorial.js";
@@ -41,11 +42,11 @@ let last="",act=null;
 export function renderMission(){
   const el=document.getElementById("mission");if(!el)return;
   const i=S.mi||0,n=MISSIONS.length,tut=i<TUT_N;let html,hl=null;act=null;
-  if(i>=n)html=`<div class="mtop"><span class="mstep">Görevler tamam</span></div><b class="mtitle">Hedef: 5 M$ portföy</b><div class="mdesc">Tüm görevleri bitirdin. Büyümeye ve olaylara karşı portföyünü korumaya devam et.</div>`;
+  if(i>=n)html=`<div class="mtop"><span class="mstep">Görevler tamam</span></div><b class="mtitle">Hedef: ${fmt$(GOAL)} portföy</b><div class="mdesc">Tüm görevleri bitirdin. Büyümeye ve olaylara karşı portföyünü korumaya devam et.</div>`;
   else{const m=MISSIONS[i],d=typeof m.d==="function"?m.d():m.d;
     if(tut)[hl,act]=hint(m);
     const step=tut?`İlk adımlar ${i+1}/${TUT_N}`:`Görev ${i-TUT_N+1}/${n-TUT_N}`,pct=tut?i/TUT_N:(i-TUT_N)/(n-TUT_N);
-    html=`<div class="mtop"><span class="mstep">${step}</span><span class="mreward">Ödül ${fmt$(m.r)}</span></div>
+    html=`<div class="mtop"><span class="mstep">${step}</span><span class="mreward" title="${m.r!=null?"Sabit ödül":`Son 7 günün ortalama net kazancının ${REWARD_DAYS} günlüğü`}">Ödül ${m.r!=null?"":"≈ "}${fmt$(rewardOf(m))}</span></div>
       <b class="mtitle">${m.n}</b><div class="mdesc">${d}</div>${act?`<button type="button" class="mact">${act.l}</button>`:""}<div class="mbar"><div style="width:${Math.round(pct*100)}%"></div></div>`;}
   // yalnızca değişince yeniden çizilir (aria-live aynı metni tekrar okumasın)
   if(html!==last){last=html;el.innerHTML=html;const b=el.querySelector(".mact");if(b)b.onclick=e=>{e.stopPropagation();act&&act.run();};}

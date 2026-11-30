@@ -12,7 +12,7 @@ export let S, D={};
 export function setS(v){S=v;}
 export function setD(v){D=v;}
 
-export function fresh(){const m={};MARKETS.forEach(k=>m[k]=REG[k].s0);return{mktV:3,money:START_MONEY,topup1:1,dayNo:1,hour:0,sites:{},nextId:1,plants:[],mSolar:m,hist:[],last:null,log:[],won:false,sel:{id:null,lat:38.6,lon:33.3},stats:freshStats(),ach:[],mi:0,evDone:0,evCool:0,evHist:[],mods:[],debt:0,tut:3,resV:3,coastV:1,loans:[],mv:3,ob:{}};}
+export function fresh(){const m={};MARKETS.forEach(k=>m[k]=REG[k].s0);return{mktV:3,money:START_MONEY,topup1:1,dayNo:1,hour:0,sites:{},nextId:1,plants:[],mSolar:m,hist:[],last:null,log:[],won:false,sel:{id:null,lat:38.6,lon:33.3},stats:freshStats(),ach:[],mi:0,evDone:0,evCool:0,evHist:[],mods:[],debt:0,tut:3,resV:3,coastV:1,loans:[],mv:4,ms:0,ob:{}};}
 export function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);if(o&&o.plants&&o.sites)return migrate(o);}}catch(e){}return fresh();}
 // Ekipman ve profil öncesi kayıtlar: santraller standart kademe sayılır, istatistikler sıfırdan başlar
 // (görev numarası boş bırakılır; main.js tamamlanmış görevleri ödülsüz geçer)
@@ -31,6 +31,8 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
     if(o.plants.length)Object.assign(o.ob,{tech:1,prod:1,sale:1,repReady:1,rep:1,card:1});o.mv=2;}
   // görev zinciri v3: eğitimden sonra "İlk kredili bloğunu kur" eklendi (9. sıra); alım garantisi yalnızca yeni projelere
   if(o.mv<3){if(o.mi!=null&&o.mi>=9)o.mi++;if(o.plants.length)o.fitDone=1;o.mv=3;}
+  // 4: portföy görevleri (500 b$, 1 M$; eski 15. ve 18. sıra) kademeli hedeflere taşındı (config.js MILESTONES); sıra kayar
+  if(o.mv<4){if(o.mi!=null)o.mi-=(o.mi>15?1:0)+(o.mi>18?1:0);o.mv=4;}
   // kıyı v1 (coasttr.js): Türkiye çevresinde ayrıntılı kıyı. Kaba kıyı yüzünden yanlış tarafta (denizdeki saha karada,
   // karadaki saha denizde) ya da kıyı şeridinde kalan sahalar en yakın uygun noktaya bir kez taşınır; rakip sahaları da
   if((o.coastV||0)<1){const moved=[];

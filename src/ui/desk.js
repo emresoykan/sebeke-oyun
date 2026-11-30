@@ -1,5 +1,7 @@
-// --- GÖP masası: gün başında saatlik üretim tahminine bakıp satış teklifi verilir ---
-// Teklif (taahhüt) GÖP fiyatından satılır; gerçekleşen üretim saparsa fark dengesizlik fiyatından kapanır.
+// --- Gün öncesi masası (Türkiye'de GÖP masası): gün başında saatlik üretim tahminine bakıp satış teklifi verilir ---
+// Teklif (taahhüt) gün öncesi fiyatından satılır; gerçekleşen üretim saparsa fark dengesizlik fiyatından kapanır.
+// Ad ve terimler oyuncunun piyasalarına göre (country.js): santrallerin hepsi Türkiye'deyse GÖP ve PTF, değilse genel ad ve
+// etikette borsalar (EPEX SPOT, OMIE, GME, Nord Pool …)
 import { S, D, save } from "../state.js";
 import { fmt$, fmtP, cssv } from "../utils.js";
 import { CAL, fmtDate } from "../calendar.js";
@@ -10,10 +12,13 @@ import { toast } from "./fx.js";
 import { clock } from "../wxsite.js";
 import { render } from "./hud.js";
 import { fullOn, ob } from "../tutorial.js";
+import { deskName, deskExchanges, gopOnly } from "../country.js";
 
 const dlg=()=>document.getElementById("deskDlg");
 let fastNote=false;
 const hasBatt=()=>S.plants.some(p=>p.k==="batt");
+// piyasaya göre terimler: masanın adı, teklifin adı, "… fiyatının" (eksik/fazla üretimin fiyatı)
+const terms=()=>{const g=gopOnly();return {desk:deskName(),bid:g?"GÖP teklifi":"Gün öncesi teklifi",px:g?"PTF'nin":"gün öncesi fiyatının",g};};
 
 // force: oyuncu düğmeyle açtıysa otomatik moddayken de açılır
 // quiet: oyun açılışında masa kendiliğinden açılmaz (açılışta haritayı kapatıyordu); teklif son ayarlarla gider
@@ -21,38 +26,39 @@ export function openDesk(force=false,quiet=false){
   if(!S.desk)S.desk=deskDefaults();
   if(!hasRenew()&&!(force&&hasBatt()))return;
   if(S.desk.auto&&!force)return;
-  // eğitim sürerken masa kendiliğinden açılmaz (teklif varsayılan ayarlarla gider); GÖP düğmesiyle açılabilir
+  // eğitim sürerken masa kendiliğinden açılmaz (teklif varsayılan ayarlarla gider); masa düğmesiyle açılabilir
   if(!force&&!fullOn())return;
   // hızlı oyunda (3x, 8x) masa her gün açılıp oyunu durdurmasın: teklif son ayarlarla gönderilir (otomatik mod gibi)
-  if(!force&&quiet){toast("GÖP teklifi son ayarlarınla gönderildi","Değiştirmek için GÖP düğmesine bas.");return;}
-  if(!force&&clock.ms<500){if(!fastNote){fastNote=true;toast("GÖP teklifi otomatik gönderiliyor","Hızlı oyunda teklif son ayarlarınla verilir. Masayı GÖP düğmesiyle açabilirsin.");}return;}
+  const T=terms();
+  if(!force&&quiet){toast(`${T.bid} son ayarlarınla gönderildi`,`Değiştirmek için "${T.desk}" düğmesine bas.`);return;}
+  if(!force&&clock.ms<500){if(!fastNote){fastNote=true;toast(`${T.bid} otomatik gönderiliyor`,`Hızlı oyunda teklif son ayarlarınla verilir. Masayı "${T.desk}" düğmesiyle açabilirsin.`);}return;}
   enqueue(done=>show(done));
 }
 
-// Kısa giriş: masa ilk açıldığında açık bir kutu, sonraki açılışlarda kapalı "GÖP masası nedir?" (ob().desk: giriş görüldü)
-function intro(){
-  const first=!ob().desk;
-  return `<details class="dintro"${first?" open":""}><summary>${first?"İlk kez GÖP masası: 3 adımda":"GÖP masası nedir?"}</summary><ol>
-    <li><b>Ne yapıyorsun?</b> Gün başında, bugün her saat ne kadar elektrik satacağını gün öncesi piyasasına (GÖP) teklif edersin. Teklif ettiğin miktar o saatin GÖP fiyatından satılır.</li>
-    <li><b>Risk ne?</b> Üretim tahmini hiçbir zaman kesin değil. Gerçekleşen üretim teklifinden az çıkarsa eksiği PTF'nin %${Math.round(K_SHORT*100)} fazlasıyla alırsın; fazla çıkarsa fazlayı %${Math.round(K_SURP*100)} ucuza satarsın. Bu fark dengesizlik maliyetidir.</li>
+// Kısa giriş: masa ilk açıldığında açık bir kutu, sonraki açılışlarda kapalı "… masası nedir?" (ob().desk: giriş görüldü)
+function intro(T){
+  const first=!ob().desk,ex=deskExchanges().filter(x=>x!=="EPİAŞ");
+  return `<details class="dintro"${first?" open":""}><summary>${first?`İlk kez ${T.desk}: 3 adımda`:`${T.desk} nedir?`}</summary><ol>
+    <li><b>Ne yapıyorsun?</b> Gün başında, bugün her saat ne kadar elektrik satacağını gün öncesi piyasasına ${T.g?"(GÖP) teklif edersin. Teklif ettiğin miktar o saatin GÖP fiyatından satılır.":`teklif edersin${ex.length?` (${ex.join(", ")})`:""}. Teklif ettiğin miktar o saatin gün öncesi fiyatından satılır.`}</li>
+    <li><b>Risk ne?</b> Üretim tahmini hiçbir zaman kesin değil. Gerçekleşen üretim teklifinden az çıkarsa eksiği ${T.px} %${Math.round(K_SHORT*100)} fazlasıyla alırsın; fazla çıkarsa fazlayı %${Math.round(K_SURP*100)} ucuza satarsın. Bu fark dengesizlik maliyetidir.</li>
     <li><b>Ne seçmeli?</b> Emin değilsen önerilen ayarla gönder: teklif %100 (tahmin kadar), standart tahmin. Ertesi gün Rapor'daki "Tahmin ve dengesizlik" satırına bakıp ayarla. Her gün sormasın istersen alttaki otomatik gönder kutusunu işaretle.</li>
-  </ol><p class="dgl">Sözlükte: <button type="button" class="hlink" data-gloss="gop">GÖP</button>, <button type="button" class="hlink" data-gloss="ptf">PTF</button>, <button type="button" class="hlink" data-gloss="imb">dengesizlik</button></p></details>`;
+  </ol><p class="dgl">Sözlükte: ${T.g?`<button type="button" class="hlink" data-gloss="gop">GÖP</button>, <button type="button" class="hlink" data-gloss="ptf">PTF</button>`:`<button type="button" class="hlink" data-gloss="gop">gün öncesi piyasası</button>, <button type="button" class="hlink" data-gloss="tbolge">teklif bölgesi</button>`}, <button type="button" class="hlink" data-gloss="imb">dengesizlik</button></p></details>`;
 }
 function show(done){
   const d=dlg(),from=S.hour,mid=from>0,pre0=S.desk.fc==="pre";
   applyDesk(from);
   const opt=(name,v,l,sub,on)=>`<label class="dopt"><input type="radio" name="${name}" value="${v}" ${on?"checked":""}><span><b>${l}</b><small>${sub}</small></span></label>`;
-  const fee=deskSummary().fee;
+  const fee=deskSummary().fee,T=terms(),ex=deskExchanges();d.setAttribute("aria-label",T.desk);
   d.innerHTML=`<div class="desk">
-    <span class="evtag">Gün öncesi piyasası</span>
-    <h3>GÖP masası <small>${fmtDate(CAL.date)}${mid?` • ${String(from).padStart(2,"0")}:00 sonrası`:""}</small></h3>
-    ${intro()}
-    <p class="dsub">${mid?"Gün içinde yaptığın değişiklik yalnızca kalan saatlere uygulanır (gün içi piyasada pozisyon düzeltmek gibi).":"Bugünün saatlik üretim tahmini hazır. Ne kadarını GÖP'te satacağını seç; gerçekleşen üretim teklifinden saparsa fark dengesizlik fiyatından kapanır."}</p>
+    <span class="evtag">Gün öncesi piyasası${ex.length?" • "+ex.join(", "):""}</span>
+    <h3>${T.desk} <small>${fmtDate(CAL.date)}${mid?` • ${String(from).padStart(2,"0")}:00 sonrası`:""}</small></h3>
+    ${intro(T)}
+    <p class="dsub">${mid?"Gün içinde yaptığın değişiklik yalnızca kalan saatlere uygulanır (gün içi piyasada pozisyon düzeltmek gibi).":`Bugünün saatlik üretim tahmini hazır. Ne kadarını ${T.g?"GÖP'te":"gün öncesi piyasasında"} satacağını seç; gerçekleşen üretim teklifinden saparsa fark dengesizlik fiyatından kapanır.`}</p>
     ${hasRenew()?`<canvas id="deskChart" role="img" aria-label="Saatlik üretim tahmini, belirsizlik bandı, teklif ve fiyat"></canvas>
     <div class="dleg"><span><i class="b"></i>Tahmin</span><span><i class="u"></i>Belirsizlik</span><span><i class="c"></i>Teklif</span><span><i class="p"></i>Fiyat</span></div>
     <div class="dstats" id="deskStats"></div>
     <label class="dslider">Teklif oranı <b id="ratioV"></b><input type="range" id="ratio" min="70" max="110" step="1" value="${Math.round(S.desk.ratio*100)}" aria-describedby="ratioHint"></label>
-    <div class="dhint" id="ratioHint">Eksik üretim PTF'nin %${Math.round(K_SHORT*100)} fazlasıyla satın alınır, fazla üretim PTF'nin %${Math.round(K_SURP*100)} altından satılır. Ceza neredeyse simetrik olduğundan en iyi teklif çoğu gün tahmine yakındır: teklifi düşürmek eksik riskini azaltır ama fazlayı ucuza satarsın.</div>
+    <div class="dhint" id="ratioHint">Eksik üretim ${T.px} %${Math.round(K_SHORT*100)} fazlasıyla satın alınır, fazla üretim ${T.px} %${Math.round(K_SURP*100)} altından satılır. Ceza neredeyse simetrik olduğundan en iyi teklif çoğu gün tahmine yakındır: teklifi düşürmek eksik riskini azaltır ama fazlayı ucuza satarsın.</div>
     <fieldset><legend>Tahmin servisi</legend>
       ${opt("fc","std","Standart","Ücretsiz",S.desk.fc==="std")}
       ${opt("fc","pre","Premium","Hata yarıya iner • "+fmt$(fee||FC_FEE)+"/gün",S.desk.fc==="pre")}</fieldset>`:""}
@@ -102,7 +108,7 @@ function paint(from){
   document.getElementById("deskStats").innerHTML=`
     <div><small>Tahmini üretim</small><b>${tot(s.fc).toFixed(0)} MWh</b></div>
     <div><small>Teklif</small><b>${tot(s.cm).toFixed(0)} MWh</b></div>
-    <div><small>Beklenen GÖP geliri</small><b>${fmt$(s.rev)}</b></div>
+    <div><small>Beklenen ${gopOnly()?"GÖP":"gün öncesi"} geliri</small><b>${fmt$(s.rev)}</b></div>
     <div><small>Tahmin belirsizliği</small><b>${uncLabel(u)} (±%${Math.round(u*100)})</b></div>
     <div><small>Ağırlıklı ort. fiyat</small><b>${fmtP(tot(s.price)/24)}</b></div>`;
 }

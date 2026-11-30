@@ -1,14 +1,21 @@
 // Oyun sabitleri, piyasalar ve teknoloji tanımları
 // SITE_LIMIT: bir sahadaki azami kurulu güç; SITE_MIN_KM: iki saha arasındaki asgari mesafe
-export const SAVE_KEY="sebeke-world-v3", BLOCK=5, SITE_LIMIT=40, SITE_MIN_KM=20, GOAL=5e6, EFF=0.88, IMB=0.12;
+export const SAVE_KEY="sebeke-world-v3", BLOCK=5, SITE_LIMIT=40, SITE_MIN_KM=20, EFF=0.88, IMB=0.12;
 // FLOAT_KM: yüzer rüzgârın kurulabildiği derin deniz bandının dış sınırı (kıyıya mesafe; derinlik verisi yok, sade kural)
 export const COAST_KM=150, SHALLOW_KM=200, FLOAT_KM=350;
 // Başlangıç nakdi: arazi + izinden sonra bir RES ve bir GES kurmaya yeter (eski 150 b$ ile RES için uzun süre beklemek gerekiyordu)
 export const START_MONEY=250000, START_TOPUP=100000;
 // Satın almayı geri alma süresi (ms) ve iflas: nakit art arda bu kadar gün sonu eksi kalırsa oyun biter
 export const UNDO_MS=10000, BANKRUPT_DAYS=7;
-// Ara zafer: portföy değeri WIN1'e ulaşınca "Bölgesel oyuncu" ekranı (hedef GOAL sürer)
-export const WIN1=1e6;
+// Kademeli hedefler: portföy değeri her basamağa ulaşınca ünvan ekranı açılır; sonuncusu oyunun hedefidir (GOAL).
+// Basamaklar oyun botuyla ölçülen tempoya göre aşağı yukarı eşit aralıklı oyun günlerine düşer (scripts/econ_bot.cjs --s base,
+// 3 tohum, 30.11.2026, gelire oranlı görev ödülüyle; medyan gün: 0,5 M$ 31 • 1 M$ 58 • 1,5 M$ ~92 • 2,5 M$ 132 • 5 M$ 170;
+// kredili büyümede 2,5 M$ 109, 5 M$ 160). Bot iyi bir oyuncudur (hiç beklemeden yeniden yatırım yapar); insan oyuncu daha yavaş.
+// Eski kayıt: S.win1 (eski 1 M$ ara zaferi) 1 M$'a kadarki basamakları geçilmiş sayar
+export const MILESTONES=[{v:5e5,n:"Yerel üretici"},{v:1e6,n:"Bölgesel oyuncu"},{v:1.5e6,n:"Ulusal oyuncu"},{v:2.5e6,n:"Uluslararası oyuncu"},{v:5e6,n:"Enerji devi"}];
+export const GOAL=MILESTONES[MILESTONES.length-1].v;
+// Görev ödülü (eğitimden sonraki görevler): son 7 günün ortalama net kazancının bu kadar günlüğü, en az REWARD_MIN $
+export const REWARD_DAYS=2, REWARD_MIN=1000;
 // İlk projeye alım garantisi (başlangıç desteği, oyun dengesi için; gerçek YEKDEM aşağıda): ilk yenilenebilir santralin
 // kurulduğu saha, p $/MWh'nin altında kalan saatlerde farkı alır; süre ekonomik yıl cinsinden (oyunda ~5,8 gün/yıl).
 // Bot ölçümü: scripts/econ_bot.cjs --s fit2
