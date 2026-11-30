@@ -88,7 +88,8 @@ async function run(b, seed) {
       if (tu.ob().repReady && !tu.ob().rep) tu.ob().rep = 1; // oyuncu ilk raporu açar (eğitimin son adımı)
       const nw = sim.netWorth(); hist.push(Math.round(nw));
       if (globalThis.__dbg && d % 5 === 0) console.log(`gün ${S.dayNo} nakit ${Math.round(S.money)} MW ${S.plants.reduce((a, q) => a + q.mw, 0)} portföy ${Math.round(nw)} görev ${S.mi} dünkü net ${S.last ? Math.round(S.last.net) : 0} borç ${Math.round(lo.totalDebt())} olay ${S.evDone}/${S.evCool}/${(S.evHist||[]).join(',')} kuyruk ${(await import('/src/ui/modal.js')).modalBusy()} açık ${[...document.querySelectorAll('dialog[open]')].map(x=>x.id)}`);
-      for (const g of [5e5, 1e6, 2e6, 5e6]) if (!ms[g] && nw >= g) ms[g] = S.dayNo;
+      for (const g of [5e5, 1e6, 2e6, 2.5e6, 3e6, 5e6]) if (!ms[g] && nw >= g) ms[g] = S.dayNo;
+      if ([60, 90, 120, 150].includes(S.dayNo)) ms["d" + S.dayNo] = Math.round(nw);
       if (S.over) { ms.over = S.dayNo; break; }
       if (nw >= 5e6) break;
     }
@@ -102,8 +103,8 @@ async function run(b, seed) {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const out = [];
   for (let s = 1; s <= SEEDS; s++) { const r = await run(b, 1000 + s); out.push(r);
-    console.log(`tohum ${1000 + s}: 0,5 M$ gün ${r.ms[5e5] ?? "-"} • 1 M$ gün ${r.ms[1e6] ?? "-"} • 2 M$ gün ${r.ms[2e6] ?? "-"} • 5 M$ gün ${r.ms[5e6] ?? "-"}${r.ms.over ? " • İFLAS gün " + r.ms.over : ""} | son gün ${r.days}, ${r.mw} MW, ${r.sites} saha (${r.eu} Avrupa), portföy ${r.nw}, nakit ${r.cash}${r.extraFit ? ", bot garantisi ek geliri " + r.extraFit : ""}${r.gameFit ? ", oyun garantisi ek geliri " + r.gameFit : ""}${r.sold ? `, ${r.sold} satış (defter kârı ${r.gain})` : ""}`); }
+    console.log(`tohum ${1000 + s}: 0,5 M$ gün ${r.ms[5e5] ?? "-"} • 1 M$ gün ${r.ms[1e6] ?? "-"} • 2 M$ gün ${r.ms[2e6] ?? "-"} • 2,5 M$ gün ${r.ms[2.5e6] ?? "-"} • 3 M$ gün ${r.ms[3e6] ?? "-"} • 5 M$ gün ${r.ms[5e6] ?? "-"}${r.ms.over ? " • İFLAS gün " + r.ms.over : ""} | son gün ${r.days}, ${r.mw} MW, ${r.sites} saha (${r.eu} Avrupa), portföy ${r.nw}, nakit ${r.cash}${r.extraFit ? ", bot garantisi ek geliri " + r.extraFit : ""}${r.gameFit ? ", oyun garantisi ek geliri " + r.gameFit : ""}${r.sold ? `, ${r.sold} satış (defter kârı ${r.gain})` : ""}`); }
   const med = g => { const v = out.map(r => r.ms[g]).filter(x => x != null).sort((a, b) => a - b); return v.length ? v[v.length >> 1] + (v.length < out.length ? ` (${v.length}/${out.length} ulaştı)` : "") : "ulaşılmadı"; };
-  console.log(`\n${SCN}${LOAN ? " + kredi" : ""}${SELL ? " + kur-sat" : ""} medyan: 0,5 M$ ${med(5e5)} • 1 M$ ${med(1e6)} • 2 M$ ${med(2e6)} • 5 M$ ${med(5e6)} (oyun günü; 1x'te gün 12 sn, 8x'te 1,5 sn)`);
+  console.log(`\n${SCN}${LOAN ? " + kredi" : ""}${SELL ? " + kur-sat" : ""} medyan: 0,5 M$ ${med(5e5)} • 1 M$ ${med(1e6)} • 2 M$ ${med(2e6)} • 2,5 M$ ${med(2.5e6)} • 3 M$ ${med(3e6)} • 5 M$ ${med(5e6)} | portföy gün 60/90/120/150: ${["d60","d90","d120","d150"].map(k => med(k)).join(" / ")} (oyun günü; 1x'te gün 12 sn, 8x'te 1,5 sn)`);
   await b.close();
 })();

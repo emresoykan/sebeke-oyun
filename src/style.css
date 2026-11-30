@@ -84,6 +84,11 @@ tr:last-child td{border-bottom:0}
 .trend div{flex:1;background:var(--solar);border-radius:3px 3px 0 0;min-height:2px}
 .goal{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
 .goal div{height:100%;background:var(--batt);width:0;transition:width .4s}
+/* kademeli hedefler: geçilen basamak işaretli, sıradaki vurgulu */
+.goalsteps{display:flex;flex-wrap:wrap;gap:4px 14px;list-style:none;margin:6px 0 0;padding:0;font-size:.78rem;color:var(--muted)}
+.goalsteps li{display:flex;flex-direction:column;line-height:1.2}
+.goalsteps li small{font-size:.7rem}
+.goalsteps li.ok{color:var(--pos)}.goalsteps li.cur{color:var(--ink);font-weight:700}
 footer{color:var(--muted);font-size:.75rem;margin:24px 0 8px}
 .pos{color:var(--pos)} .neg{color:var(--neg)}
 .live{font-size:.84rem;color:var(--muted);margin:-2px 0 8px;padding-left:2px}
