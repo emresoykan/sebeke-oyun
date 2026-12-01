@@ -7,7 +7,7 @@
 // gün içindeki gerçekleşmeyle aynı sistemleri izler. DOM'a bağımlı değildir (Node'da da çalışır).
 
 import { CLOUDK } from "./data/cloudk.js";
-import { EN } from "./i18n.js";
+import { EN, T } from "./i18n.js";
 
 const KM=111.2, RAD=Math.PI/180;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -157,11 +157,11 @@ const DIRS=EN?["N","NE","E","SE","S","SW","W","NW"]:["K","KD","D","GD","G","GB",
 export const dirName=d=>DIRS[Math.round(d/45)%8];
 // Kısa hava özeti: simge ve metin
 export function wxLabel(w,night){
-  if(w.storm>0.35)return {i:"⛈️",t:"Fırtına"};
-  if(w.snow)return {i:"🌨️",t:"Karlı"};
-  if(w.rain>0.25)return {i:"🌧️",t:"Yağmurlu"};
-  if(w.c>0.7)return {i:"☁️",t:"Kapalı"};
-  if(w.c>0.4)return {i:night?"☁️":"⛅",t:"Parçalı bulutlu"};
-  if(w.heat>0.4)return {i:night?"🌙":"🌡️",t:"Sıcak ve açık"};
-  return {i:night?"🌙":"☀️",t:"Açık"};
+  if(w.storm>0.35)return {i:"⛈️",t:T("Fırtına","Storm")};
+  if(w.snow)return {i:"🌨️",t:T("Karlı","Snow")};
+  if(w.rain>0.25)return {i:"🌧️",t:T("Yağmurlu","Rain")};
+  if(w.c>0.7)return {i:"☁️",t:T("Kapalı","Overcast")};
+  if(w.c>0.4)return {i:night?"☁️":"⛅",t:T("Parçalı bulutlu","Partly cloudy")};
+  if(w.heat>0.4)return {i:night?"🌙":"🌡️",t:T("Sıcak ve açık","Hot and clear")};
+  return {i:night?"🌙":"☀️",t:T("Açık","Clear")};
 }

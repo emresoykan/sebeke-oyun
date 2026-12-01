@@ -6,7 +6,7 @@ import { S, D, setD, save, addLog } from "./state.js";
 import { optProb, rejectWhy, landCost } from "./rules.js";
 import { noteHour, ob } from "./tutorial.js";
 import { rnd, clamp, shape, fmt$, fmtP } from "./utils.js";
-import { num } from "./i18n.js";
+import { num, T } from "./i18n.js";
 import { render, renderReport, showLose } from "./ui/hud.js";
 import { renderPanel } from "./ui/panel.js";
 import { drawMap } from "./ui/map.js";
@@ -35,12 +35,13 @@ import { gridDay } from "./grid.js";
 import { mktOn } from "./country.js";
 
 const site=id=>S.sites[id];
-const SEASON_NOTE={spr:"Kar erimesiyle HES'lere bol su geliyor, talep düşük: fiyatlar gevşer.",sum:"Uzun günler GES'i parlatıyor; sıcak hava akşam talebini artırır, Ege'de meltem esiyor.",aut:"Günler kısalıyor, yağışlar başlıyor.",win:"Kısa günler GES üretimini düşürür; fırtınalar ve kar artar, rüzgâr güçlenir, ısınma talebi fiyatları yükseltir."};
+const SEASON_NOTE=T({spr:"Kar erimesiyle HES'lere bol su geliyor, talep düşük: fiyatlar gevşer.",sum:"Uzun günler GES'i parlatıyor; sıcak hava akşam talebini artırır, Ege'de meltem esiyor.",aut:"Günler kısalıyor, yağışlar başlıyor.",win:"Kısa günler GES üretimini düşürür; fırtınalar ve kar artar, rüzgâr güçlenir, ısınma talebi fiyatları yükseltir."},
+  {spr:"Snowmelt brings plenty of water to hydro plants and demand is low: prices ease.",sum:"Long days make solar shine; hot weather lifts evening demand and the meltemi blows over the Aegean.",aut:"Days are getting shorter and the rains begin.",win:"Short days cut solar generation; storms and snow increase, the wind picks up and heating demand pushes prices up."});
 
 export function newDay(){
   // takvim ve mevsim: gün uzunluğu, güneş yüksekliği, hava sistemlerinin enlemi ve talep
   const prev=seasonOf(CAL.date);setCalendar(S.dayNo);setSeason(CAL.decl,doyOf(CAL.date));
-  const sn=seasonOf(CAL.date);if(S.dayNo>1&&sn.k!==prev.k&&S.seasonSeen!==sn.k){S.seasonSeen=sn.k;addLog(`${sn.i} ${sn.n} geldi (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`);toast(`${sn.i} ${sn.n} geldi`,SEASON_NOTE[sn.k]);news(sn.i,`${sn.n} geldi. ${SEASON_NOTE[sn.k]}`,"season");}
+  const sn=seasonOf(CAL.date);if(S.dayNo>1&&sn.k!==prev.k&&S.seasonSeen!==sn.k){S.seasonSeen=sn.k;addLog(T(`${sn.i} ${sn.n} geldi (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`,`${sn.i} ${sn.n} has arrived (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`));toast(T(`${sn.i} ${sn.n} geldi`,`${sn.i} ${sn.n} has arrived`),SEASON_NOTE[sn.k]);news(sn.i,T(`${sn.n} geldi. ${SEASON_NOTE[sn.k]}`,`${sn.n} has arrived. ${SEASON_NOTE[sn.k]}`),"season");}
   const fresh=S.newsDay!==S.dayNo;S.newsDay=S.dayNo; // sayfa yeniden yüklenince aynı günün haberleri ve rakip hamleleri tekrarlanmasın
   S.plants.forEach(p=>{if(!p.m&&S.sites[p.t])p.m=S.sites[p.t].mreg;}); // eski kayıt: santralin piyasası (proje ekonomisi)
   yekDay();hydDay();gridDay();cfdMigrate();eegMigrate();realNews();if(mktOn("T"))dayNews(CAL.date,S,news); // YEKDEM yıl geçişi ve son başvuru hatırlatması; yılın hidrolojisi; bağlantı kontenjanı; gerçek dünyadan tarihli haberler; Türkiye'nin tatil haberi (Türkiye'de sahası olana)
@@ -84,17 +85,17 @@ function dailyNews(){
   let warn=0;
   Object.values(S.sites).forEach(t=>{if(warn>=2)return;const ks=new Set(S.plants.filter(p=>site(p.t)===t).map(p=>p.k));if(!ks.size)return;
     let mx=0,hm=0,snow=false;for(let h=0;h<24;h++){const w=siteWx(t,h);if(w.hub>mx){mx=w.hub;hm=h;}if(w.snow)snow=true;}
-    if((ks.has("res")||ks.has("off")||ks.has("flo"))&&mx>25){news("⛈️",`Fırtına uyarısı: ${placeName(t)} için saat ${String(hm).padStart(2,"0")}:00 civarı ${mx.toFixed(0)} m/s rüzgâr bekleniyor, türbinler durabilir.`,"wx");warn++;}
-    else if((ks.has("ges")||ks.has("fpv")||ks.has("spv"))&&snow&&!(t.snowDays>0)){news("🌨️",`Kar uyarısı: ${placeName(t)} için kar bekleniyor, paneller örtülebilir.`,"wx");warn++;}});
+    if((ks.has("res")||ks.has("off")||ks.has("flo"))&&mx>25){news("⛈️",T(`Fırtına uyarısı: ${placeName(t)} için saat ${String(hm).padStart(2,"0")}:00 civarı ${mx.toFixed(0)} m/s rüzgâr bekleniyor, türbinler durabilir.`,`Storm warning: winds of ${mx.toFixed(0)} m/s expected at ${placeName(t)} around ${String(hm).padStart(2,"0")}:00; turbines may stop.`),"wx");warn++;}
+    else if((ks.has("ges")||ks.has("fpv")||ks.has("spv"))&&snow&&!(t.snowDays>0)){news("🌨️",T(`Kar uyarısı: ${placeName(t)} için kar bekleniyor, paneller örtülebilir.`,`Snow warning: snow expected at ${placeName(t)}; panels may get covered.`),"wx");warn++;}});
   if(!S.rec)S.rec={};
   // fiyat haberleri oyuncunun santrali olan piyasalardan; Türkiye ayrıca orada sahası varsa ya da henüz hiç sahası yoksa
   const pm=S.plants.map(p=>site(p.t).mreg),mk=new Set(mktOn("T")?["T",...pm]:pm);
   mk.forEach(k=>{const pr=D[k].price,mx=Math.max(...pr),h=pr.indexOf(mx),r=S.rec[k];
     if(!r){S.rec[k]={max:mx,z:-99};return;}
-    if(mx>r.max){r.max=mx;if(S.dayNo>3)news("📈",`${REG[k].n} piyasasında rekor: saat ${String(h).padStart(2,"0")}:00 için ${Math.round(mx)} $/MWh.`,"price");}
+    if(mx>r.max){r.max=mx;if(S.dayNo>3)news("📈",T(`${REG[k].n} piyasasında rekor: saat ${String(h).padStart(2,"0")}:00 için ${Math.round(mx)} $/MWh.`,`Record in the ${REG[k].n} market: ${Math.round(mx)} $/MWh for ${String(h).padStart(2,"0")}:00.`),"price");}
     const mn=Math.min(...pr);
-    if(mn<0&&!r.neg){r.neg=1;r.z=S.dayNo;news("📉",`${REG[k].n} piyasasında fiyat eksiye indi (${fmtP(mn)}): üreten para öder. GES ve RES bu saatlerde üretmez; batarya ve elektrolizör şebekeden elektrik alırken para kazanır.`,"price");}
-    else if(pr.some(v=>v<=0.5)&&S.dayNo-r.z>=7){r.z=S.dayNo;news(mn<0?"📉":"☀️",mn<0?`${REG[k].n} piyasasında öğle fiyatı yine eksiye iniyor (${fmtP(mn)}): güneş ve rüzgâr arzı talebi aşıyor.`:`${REG[k].n} piyasasında öğle fiyatı sıfıra iniyor: güneş arzı talebi aşıyor.`,"price");}});
+    if(mn<0&&!r.neg){r.neg=1;r.z=S.dayNo;news("📉",T(`${REG[k].n} piyasasında fiyat eksiye indi (${fmtP(mn)}): üreten para öder. GES ve RES bu saatlerde üretmez; batarya ve elektrolizör şebekeden elektrik alırken para kazanır.`,`The price in the ${REG[k].n} market went negative (${fmtP(mn)}): generators pay to produce. Solar and wind plants do not generate in these hours; batteries and electrolysers earn money while drawing power from the grid.`),"price");}
+    else if(pr.some(v=>v<=0.5)&&S.dayNo-r.z>=7){r.z=S.dayNo;news(mn<0?"📉":"☀️",mn<0?T(`${REG[k].n} piyasasında öğle fiyatı yine eksiye iniyor (${fmtP(mn)}): güneş ve rüzgâr arzı talebi aşıyor.`,`The midday price in the ${REG[k].n} market is going negative again (${fmtP(mn)}): solar and wind supply exceeds demand.`):T(`${REG[k].n} piyasasında öğle fiyatı sıfıra iniyor: güneş arzı talebi aşıyor.`,`The midday price in the ${REG[k].n} market is dropping to zero: solar supply exceeds demand.`),"price");}});
 }
 
 // Haritadaki canlı görünüm için son oyun saatinin saha başına üretimi (MW; batarya şarjı eksi), satış geliri ($) ve o saatte
@@ -199,8 +200,8 @@ export function endDay(){
     if(o.permit!=="pending")return;o.days--;
     if(o.days<=0){const nm=placeName(o);
       const okP=o.tg||rnd()<optProb(o,o.pk);delete o.tg;delete o.pk;
-      if(okP){o.permit="ok";addLog(`${nm} için izin çıktı. Artık santral kurabilirsin.`);}
-      else{o.permit="rejected";o.why=rejectWhy(o);addLog(`${nm} için izin reddedildi: ${o.why}.`);}}
+      if(okP){o.permit="ok";addLog(T(`${nm} için izin çıktı. Artık santral kurabilirsin.`,`Permit granted for ${nm}. You can now build plants.`));}
+      else{o.permit="rejected";o.why=rejectWhy(o);addLog(T(`${nm} için izin reddedildi: ${o.why}.`,`Permit rejected for ${nm}: ${o.why}.`));}}
   });
   // istatistikler
   const mwh=PROD.reduce((a,k)=>a+E[k],0),ss=S.stats;ss.mwh+=mwh;ss.net+=net;if(st.fit)ss.fit=(ss.fit||0)+st.fit;if(!ss.best||net>ss.best.net)ss.best={day:S.dayNo,net};
@@ -218,11 +219,11 @@ export function endDay(){
   // iflas: gün sonu nakit (görev ve rozet ödüllerinden sonra) art arda BANKRUPT_DAYS gün eksi kalırsa şirket batar
   let warn=0;
   if(S.money<0){S.debt=(S.debt||0)+1;if(S.debt>=BANKRUPT_DAYS)S.over=true;else{warn=BANKRUPT_DAYS-S.debt;
-    addLog(`Nakit eksi (${fmt$(S.money)}). ${warn} gün içinde artıya dönmezse şirket iflas eder.`);}}
+    addLog(T(`Nakit eksi (${fmt$(S.money)}). ${warn} gün içinde artıya dönmezse şirket iflas eder.`,`Cash is negative (${fmt$(S.money)}). If it is not positive again within ${warn===1?"1 day":`${warn} days`}, the company goes bankrupt.`));}}
   else S.debt=0;
   save();renderReport();renderPanel();drawMap();render();
   if(S.over){showLose();return;}
-  dayFx(S.last);if(warn)toast("Nakit eksi",`${warn} gün içinde düzelmezse iflas`,"neg");
+  dayFx(S.last);if(warn)toast(T("Nakit eksi","Negative cash"),T(`${warn} gün içinde düzelmezse iflas`,`Bankruptcy unless fixed within ${warn===1?"1 day":`${warn} days`}`),"neg");
   maybeEvent();openDesk();leagueDay();window.dispatchEvent(new CustomEvent("sebeke:dayend"));
 }
 
@@ -231,21 +232,21 @@ export function endDay(){
 function rollOutages(){
   const k=spec()==="eng"?0.5:1;
   S.plants.forEach(p=>{
-    if(p.down){p.down--;if(!p.down)addLog(`${placeName(site(p.t))}: ${TECH[p.k].n} (${eqName(p.k,p.q)}) onarıldı, yeniden üretimde.`);return;}
+    if(p.down){p.down--;if(!p.down)addLog(T(`${placeName(site(p.t))}: ${TECH[p.k].n} (${eqName(p.k,p.q)}) onarıldı, yeniden üretimde.`,`${placeName(site(p.t))}: ${TECH[p.k].n} (${eqName(p.k,p.q)}) repaired, back in operation.`));return;}
     if(rnd()<(1-eqOf(p).avail)*k*factor("risk",site(p.t).mreg,p.k)){p.down=1+(rnd()<0.4?1:0);S.stats.outages++;
-      addLog(`${placeName(site(p.t))}: ${TECH[p.k].n} ${p.mw} MW arızalandı (${eqName(p.k,p.q)}), ${p.down} gün üretim yok.`);}
+      addLog(T(`${placeName(site(p.t))}: ${TECH[p.k].n} ${p.mw} MW arızalandı (${eqName(p.k,p.q)}), ${p.down} gün üretim yok.`,`${placeName(site(p.t))}: ${TECH[p.k].n} ${p.mw} MW broke down (${eqName(p.k,p.q)}), no generation for ${p.down===1?"1 day":`${p.down} days`}.`));}
   });
 }
 
 // Fırtına: rüzgâr kesme hızını (25 m/s) aşınca türbinler kendini durdurur; sahada günde bir kez bildirilir
 function stormCheck(p,t,v){
   if(v<=25||t.stormDay===S.dayNo)return;t.stormDay=S.dayNo;
-  const m=`${placeName(t)}: rüzgâr ${Math.round(v)} m/s, ${TECH[p.k].n} türbinleri kesme hızında durdu`;addLog(m+".");toast("Fırtına",m,"neg");
+  const m=T(`${placeName(t)}: rüzgâr ${Math.round(v)} m/s, ${TECH[p.k].n} türbinleri kesme hızında durdu`,`${placeName(t)}: wind ${Math.round(v)} m/s, ${TECH[p.k].n} turbines stopped at cut-out speed`);addLog(m+".");toast(T("Fırtına","Storm"),m,"neg");
 }
 
 // Yeni rozetleri aç ve bildir
 export function awardAch(){
-  checkAch(S,netWorth()).forEach(a=>{addLog(`Rozet kazandın: ${a.n}. ${a.d}`);celebrate(`Rozet: ${a.n}`,a.d);});
+  checkAch(S,netWorth()).forEach(a=>{addLog(T(`Rozet kazandın: ${a.n}. ${a.d}`,`Badge earned: ${a.n}. ${a.d}`));celebrate(T(`Rozet: ${a.n}`,`Badge: ${a.n}`),a.d);});
   renderProfileChip();
 }
 
@@ -261,7 +262,8 @@ function eegPay(){const r=eegSettle();if(!r||!r.length)return;let tot=0;
   S.money+=tot;D.st.mp+=tot;
   Object.values(PREM).forEach(s=>{const rs=r.filter(o=>(o.m||"E")===s.m&&o.p.eeg&&(s.two?o.p.eeg.two:!o.p.eeg.two));if(!rs.length)return;
     const L=S.eegLast[s.m],ks=[...new Set(rs.map(o=>o.p.k))],x=rs.reduce((a,o)=>a+o.x,0);
-    addLog(`${s.n} (${s.cn}), ${AYLAR[L.mo%12]}: ${ks.map(k=>`${k==="ges"?"güneşin":"rüzgârın"} piyasa değeri ${fmtP(L.mv[k])}, ${s.two?"tarif":"ödül değeri"} ${num(s[k].aw,3)} $/MWh`).join("; ")}. ${x>0?`${fmt$(x)} ${s.two?"ödendi":"prim ödendi"}.`:x<0?`Piyasa değeri tarifin üstünde: ${fmt$(-x)} geri ödendi.`:"Piyasa değeri ödülün üstünde: prim yok."}`);});}
+    addLog(T(`${s.n} (${s.cn}), ${AYLAR[L.mo%12]}: ${ks.map(k=>`${k==="ges"?"güneşin":"rüzgârın"} piyasa değeri ${fmtP(L.mv[k])}, ${s.two?"tarif":"ödül değeri"} ${num(s[k].aw,3)} $/MWh`).join("; ")}. ${x>0?`${fmt$(x)} ${s.two?"ödendi":"prim ödendi"}.`:x<0?`Piyasa değeri tarifin üstünde: ${fmt$(-x)} geri ödendi.`:"Piyasa değeri ödülün üstünde: prim yok."}`,
+      `${s.n} (${s.cn}), ${AYLAR[L.mo%12]}: ${ks.map(k=>`${k==="ges"?"solar":"wind"} market value ${fmtP(L.mv[k])}, ${s.two?"tariff":"award value"} ${num(s[k].aw,3)} $/MWh`).join("; ")}. ${x>0?`${fmt$(x)} ${s.two?"paid":"premium paid"}.`:x<0?`Market value above the tariff: ${fmt$(-x)} paid back.`:"Market value above the award value: no premium."}`));});}
 
 // Günün net kazancı: satış gelirleri (destek primleri dahil) − dengesizlik + batarya ve pompaj − işletme − tahmin servisi
 // − yakıt + hidrojen geliri − elektrolizörün elektriği + kapasite ödemesi + hidrojen desteği

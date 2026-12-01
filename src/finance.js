@@ -7,6 +7,7 @@
 // değeri hariçtir.
 import { TECH, capexMul, EU } from "./config.js";
 import { EQUIP, tierOf } from "./equipment.js";
+import { T } from "./i18n.js";
 
 // Yatırım maliyeti (USD/kW): IRENA, Renewable Power Generation Costs in 2024 (Temmuz 2025), küresel ağırlıklı ortalama
 // kurulu maliyet. Birincil rapora erişilemedi; değerler raporu aktaran haberlerden alındı (GES, RES, offshore ve batarya
@@ -21,27 +22,27 @@ export const FIN={
   // doğrulanamadı. Kıyas (05.11.2026, ikincil kaynaklar): NREL 2023 temsilî ABD projeleri sabit tabanlı 5.441, yüzer 7.349 $/kW
   // (oran 1,35); NREL Offshore Wind Market Report 2024: Avrupa ve ABD'de sabit tabanlı 5 yıllık ortalama ~3.900 $/kW → yüzer
   // ~5.270 $/kW. Değer bu aralıkta kaldığı için değiştirilmedi. İşletme gideri varsayım
-  flo:{capex:5355,opex:110,life:25,src:"NREL 2020 tahmini (varsayım)"},
+  flo:{capex:5355,opex:110,life:25,src:T("NREL 2020 tahmini (varsayım)","NREL 2020 estimate (assumption)")},
   hes:{capex:2267,opex:45,life:40,src:"IRENA 2024"},
   jes:{capex:4015,opex:110,life:30,src:"IRENA 2024"},
   bes:{capex:3242,opex:120,life:25,src:"IRENA 2024"},
-  batt:{capex:384,opex:8,life:15,src:"IRENA 2024 (192 $/kWh × 2 saat)"},
-  mar:{capex:6000,opex:200,life:20,src:"oyun varsayımı (kaynak yok)"},
+  batt:{capex:384,opex:8,life:15,src:T("IRENA 2024 (192 $/kWh × 2 saat)","IRENA 2024 (192 $/kWh × 2 hours)")},
+  mar:{capex:6000,opex:200,life:20,src:T("oyun varsayımı (kaynak yok)","game assumption (no source)")},
   // yüzer GES: IRENA 2024 kara GES'i 691 $/kW + yüzer prim 0,14 $/W (Wood Mackenzie 2024: 0,13–0,15 $/W, ikincil kaynak;
   // NREL 2021 kıyaslaması 0,26 $/W, %25 prim). İşletme gideri GES'in ~1,15 katı (varsayım: şamandıra ve çapa bakımı)
-  fpv:{capex:831,opex:14,life:25,src:"IRENA 2024 GES + Wood Mackenzie 2024 yüzer primi"},
+  fpv:{capex:831,opex:14,life:25,src:T("IRENA 2024 GES + Wood Mackenzie 2024 yüzer primi","IRENA 2024 solar + Wood Mackenzie 2024 floating premium")},
   // deniz üstü GES (kazıklı): IRENA 2024 kara GES'i 691 $/kW × 1,39. Oran Çin Su ve Elektrik Planlama Enstitüsü (CREEI)
   // 2024 maliyet raporundan: kıyıya yakın deniz GES'i 4.800, kara GES'i 3.450 CNY/kW (ikincil kaynak: rapor özeti, 28.05.2025);
   // oranın Çin dışına taşınması varsayım. Gerçek projeler daha pahalı çıkabilir (Kenli HG14 ~6,05, Zhaoyuan HG30 ~4,81 CNY/Wp,
   // ihraç kablosu ve trafo dahil olabilir: oran 1,5–1,9). İşletme gideri için kaynak bulunamadı: yatırımın ~%2'si (varsayım:
   // tekneyle bakım, korozyon). Tasarım ömrü 25 yıl (kaplama ve katodik koruma)
-  spv:{capex:961,opex:20,life:25,src:"IRENA 2024 GES × CREEI 2024 deniz/kara oranı 1,39 (Çin)"},
+  spv:{capex:961,opex:20,life:25,src:T("IRENA 2024 GES × CREEI 2024 deniz/kara oranı 1,39 (Çin)","IRENA 2024 solar × CREEI 2024 offshore/onshore ratio 1.39 (China)")},
   // pompaj depolamalı HES: NREL ATB 2023, 10 saatlik kapalı devre, sınıf 1 ortalaması 2.015 $/kW (2021 doları; ATB 2024
   // değeri doğrulanamadı). İşletme gideri ve ömür varsayım (barajlı tesisler çok uzun yaşar; oyunda 50 yıl)
   phs:{capex:2015,opex:20,life:50,src:"NREL ATB 2023 (2021 $)"},
   // elektrolizör: IEA, 2024 kurulu sistem maliyeti Çin dışında 2.000–2.600 $/kW, Çin'de 600–1.200 $/kW (ikincil kaynak
   // özeti); oyunda Çin dışının alt ucu. İşletme gideri (~yatırımın %2,5'i) ve ömür varsayım; yığın yenileme hariç
-  h2:{capex:2000,opex:50,life:20,src:"IEA (2.000–2.600 $/kW, Çin dışı)"},
+  h2:{capex:2000,opex:50,life:20,src:T("IEA (2.000–2.600 $/kW, Çin dışı)","IEA (2,000–2,600 $/kW, outside China)")},
   // CSP: IRENA 2024 dünya ağırlıklı ortalaması 3.677 $/kW, kapasite faktörü %41 (Table S1). İşletme gideri ve ömür varsayım
   csp:{capex:3677,opex:75,life:30,src:"IRENA 2024"}
 };
@@ -115,10 +116,10 @@ export const techName=k=>TECH[k].n;
 // indirimi. Hedef DSCR spot satışta yüksek, PPA'da düşüktür: fiyatı sabitlenmiş gelir bankaya daha az risk taşır, bu yüzden
 // aynı nakit akışına daha çok borç verilir.
 export const PF_DEFAULT={rateT:8.6,rateE:6.9,tenor:12,gear:75,dscrM:1.40,dscrP:1.20,taxT:25,taxE:29.9,taxI:25,taxR:25,taxL:27.8,taxK:20.6,dep:10,ppaYears:10,ppaDisc:10};
-export const PF_SRC={rateT:"ABD 10 yıllık %5,10 (FRED) + %3,5 marj (varsayım)",rateE:"ABD 10 yıllık %5,10 (FRED) + %1,8 marj (varsayım)",
-  taxT:"Türkiye kurumlar vergisi (ikincil kaynak)",taxE:"Almanya %29,9 (Tax Foundation / OECD 2025)",taxI:"İspanya %25 (Tax Foundation / OECD 2025); Portekiz ayrı modellenmedi",
-  taxR:"Fransa %25 (PwC; %3,3 sosyal katkı yalnızca 763 bin €'yu aşan vergide, 2025 ek vergisi yalnızca 1 milyar € ciroda)",
-  taxL:"İtalya %27,8 (IRES %24 + IRAP %3,9; Tax Foundation / OECD 2025)",taxK:"İsveç %20,6 (PwC); Norveç ve Finlandiya ayrı modellenmedi"};
+export const PF_SRC={rateT:T("ABD 10 yıllık %5,10 (FRED) + %3,5 marj (varsayım)","US 10-year 5.10% (FRED) + 3.5% margin (assumption)"),rateE:T("ABD 10 yıllık %5,10 (FRED) + %1,8 marj (varsayım)","US 10-year 5.10% (FRED) + 1.8% margin (assumption)"),
+  taxT:T("Türkiye kurumlar vergisi (ikincil kaynak)","Türkiye corporate tax (secondary source)"),taxE:T("Almanya %29,9 (Tax Foundation / OECD 2025)","Germany 29.9% (Tax Foundation / OECD 2025)"),taxI:T("İspanya %25 (Tax Foundation / OECD 2025); Portekiz ayrı modellenmedi","Spain 25% (Tax Foundation / OECD 2025); Portugal not modelled separately"),
+  taxR:T("Fransa %25 (PwC; %3,3 sosyal katkı yalnızca 763 bin €'yu aşan vergide, 2025 ek vergisi yalnızca 1 milyar € ciroda)","France 25% (PwC; 3.3% social contribution only on tax above €763k, 2025 surtax only above €1 billion turnover)"),
+  taxL:T("İtalya %27,8 (IRES %24 + IRAP %3,9; Tax Foundation / OECD 2025)","Italy 27.8% (IRES 24% + IRAP 3.9%; Tax Foundation / OECD 2025)"),taxK:T("İsveç %20,6 (PwC); Norveç ve Finlandiya ayrı modellenmedi","Sweden 20.6% (PwC); Norway and Finland not modelled separately")};
 const PF_KEY="sebeke-pf";
 // eski kayıt: Avrupa'nın eski varsayılanı (%27,5) saklandıysa yeni varsayılana (Almanya %29,9) geçer; İberya ayrı (11.11.2026)
 export let pf=(()=>{try{const o=JSON.parse(localStorage.getItem(PF_KEY)||"null");if(o&&o.taxI==null&&o.taxE===27.5)delete o.taxE;return o?{...PF_DEFAULT,...o}:{...PF_DEFAULT};}catch(e){return {...PF_DEFAULT};}})();

@@ -16,13 +16,14 @@ import { TECH, BLOCK, EU } from "./config.js";
 import { FIN, pf, MIN_H } from "./finance.js";
 import { EQUIP, capexOf } from "./equipment.js";
 import { fmt$ } from "./utils.js";
+import { T } from "./i18n.js";
 
 export const ECON_YEAR=365/(FIN.ges.capex*1000*BLOCK/TECH.ges.capex); // ≈ 5,8 oyun günü
 export const NEW_GEAR=0.5;
 // ödemesiz dönem (yıl): bu sürede yalnızca faiz ödenir, anapara kalan vadede eşit taksitle döner (varsayım; proje
 // kredilerinde 1–3 yıllık ödemesiz dönem yaygındır, kaynakla doğrulanmadı)
 export const GRACE=2;
-const placeOf=id=>{const o=S.sites[id];return o?o.city||o.country||"Saha":"Saha";};
+const placeOf=id=>{const o=S.sites[id];return o?o.city||o.country||T("Saha","Site"):T("Saha","Site");};
 
 // aynı piyasa ve teknolojideki santrallerin gerçekleşen günlük CFADS'ı (5 MW blok başına, verilen ekipmanın gideriyle)
 export function histCFADS(mreg,k,q="std"){
@@ -59,14 +60,14 @@ export function payLoans(){
   let paid=0,int=0;const L=S.loans||[];
   for(const x of L){const i=x.bal*x.rd,pay=x.g>0?i:x.left<=1?x.bal+i:Math.min(x.ds,x.bal+i);x.bal=Math.max(0,x.bal+i-pay);x.left--;if(x.g>0)x.g--;paid+=pay;int+=i;}
   S.money-=paid;
-  for(const x of L.filter(x=>x.left<=0||x.bal<1))addLog(`${placeOf(x.t)}: ${TECH[x.k].n} kredisi kapandı (${fmt$(x.P)} anapara, ${x.n} günde).`);
+  for(const x of L.filter(x=>x.left<=0||x.bal<1))addLog(T(`${placeOf(x.t)}: ${TECH[x.k].n} kredisi kapandı (${fmt$(x.P)} anapara, ${x.n} günde).`,`${placeOf(x.t)}: ${TECH[x.k].n} loan repaid (${fmt$(x.P)} principal, over ${x.n} days).`));
   S.loans=L.filter(x=>x.left>0&&x.bal>=1);
   return {paid,int};
 }
 // erken kapama: kalan anapara nakitten ödenir (ceza yok: basitleştirme)
 export function prepay(lid){
   const x=(S.loans||[]).find(L=>L.id===lid);if(!x||S.money<x.bal)return false;
-  S.money-=x.bal;addLog(`${placeOf(x.t)}: ${TECH[x.k].n} kredisi erken kapatıldı (${fmt$(x.bal)} ödendi).`);dropLoan(lid);return true;
+  S.money-=x.bal;addLog(T(`${placeOf(x.t)}: ${TECH[x.k].n} kredisi erken kapatıldı (${fmt$(x.bal)} ödendi).`,`${placeOf(x.t)}: ${TECH[x.k].n} loan repaid early (${fmt$(x.bal)} paid).`));dropLoan(lid);return true;
 }
 // sahanın aynı teknolojideki santrallerinin gerçekleşen DSCR'ı: günlük CFADS ÷ o kayda bağlı kredilerin günlük taksiti
 export function loanDSCR(x){
