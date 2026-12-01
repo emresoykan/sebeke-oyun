@@ -4,6 +4,15 @@
 // Yeni kayıtlar iki dilli yazılır: başlık ve her madde T("Türkçe","English") ile (i18n.js); id'ler çevrilmez (görülen sürüm işareti onlara bakar).
 import { T } from "./i18n.js";
 export const NOTES=[
+  {id:"2026-12-01.2",t:T("İngilizce çeviri tamamlandı","English translation complete"),items:[
+    T("Oyunun tamamı İngilizce oynanabiliyor: saha paneli, olay kartları, görevler ve eğitim, gün öncesi masası, gün sonu raporu, Sözlük, sürüm notları, profil, lig ve bulut kayıt. Dil Ayarlar ▸ \"Dil / Language\"tan değişir.",
+      "The whole game can now be played in English: site panel, event cards, missions and tutorial, day-ahead desk, end-of-day report, Glossary, release notes, profile, league and cloud save. Change the language in Settings ▸ \"Language / Dil\"."),
+    T("İngilizcede yer adları da İngilizce: şehirler, ülkeler, milli parklar ve harita etiketleri (ör. \"near Munich, Germany\").",
+      "In English, place names are English too: cities, countries, national parks and map labels (e.g. \"near Munich, Germany\")."),
+    T("Şehir adı düzeltmeleri: Baise ve Suzhou (Çin) yanlış adla görünüyordu; Bükreş ve Yaş doğru Türkçe harfle yazılıyor. Bu şehirlerin yakınındaki sahaların adı da düzeldi.",
+      "City name fixes: Baise and Suzhou (China) were shown under the wrong name; Bükreş and Yaş are now spelled with the correct Turkish letter. Sites near these cities are renamed too."),
+    T("3D yakın görünümde santralsiz bir sahadan sonra açılan sahada \"Bu sahada henüz santral yok\" yazısı kalmıyor.",
+      "In the 3D close-up, the \"No plants on this site yet\" text no longer stays on screen when you open another site after an empty one.")]},
   {id:"2026-12-01",t:T("Dil seçimi (İngilizce beta)","Language choice (English beta)"),items:[
     T("Ayarlar'a \"Dil / Language\" düğmesi eklendi: oyunu İngilizceye geçirebilirsin (beta). Oyunun kaydedilir, seçimin hatırlanır. Çeviri sürüyor; İngilizcede bazı metinler bir süre Türkçe kalabilir.","A \"Language / Dil\" button was added to Settings: you can switch the game to English (beta). Your game is saved and your choice is remembered. Translation is ongoing; in English some texts may remain in Turkish for a while."),
     T("Tutar kısaltmaları açıklandı: b$ bin dolar, M$ milyon dolar (Nakit kutusunun ipucu ve Sözlük'te yeni \"b$ / M$\" terimi). İngilizcede sayılar, tutarlar (bin dolar k$), koordinatlar ve rüzgâr yönleri o dilin biçimiyle görünür.","Amount abbreviations explained: k$ is thousand dollars, M$ million dollars (Cash box tooltip and a new \"k$ / M$\" term in the Glossary). In English, numbers, amounts (thousand dollars as k$), coordinates and wind directions use English formatting.")]},

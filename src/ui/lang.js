@@ -5,11 +5,11 @@ import { confirmBox } from "./sheet.js";
 
 export function initLang(btn){
   if(!btn)return;
-  btn.textContent=EN?"Language / Dil: English (beta)":"Dil / Language: Türkçe";
+  btn.textContent=EN?"Language / Dil: English":"Dil / Language: Türkçe";
   btn.onclick=async()=>{
     const ok=await confirmBox(T("Dili değiştir","Change language"),EN
       ?"Switch the game to Turkish? The page reloads; your game is saved."
-      :"Oyun İngilizceye geçsin mi? Sayfa yenilenir, oyunun kaydedilir. İngilizce çeviri sürüyor (beta): bazı metinler bir süre Türkçe kalabilir.",
+      :"Oyun İngilizceye geçsin mi? Sayfa yenilenir, oyunun kaydedilir.",
       T("Değiştir","Switch"));
     if(!ok)return;setLang(EN?"tr":"en");save();
     // adresle zorlanmış dil (?lang=) seçimi ezmesin
