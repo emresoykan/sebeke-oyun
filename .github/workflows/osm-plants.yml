@@ -36,7 +36,7 @@ jobs:
   extract:
     if: ${{ !inputs.reuse_run || inputs.regions }}
     runs-on: ubuntu-latest
-    timeout-minutes: 330  # Asya 16 GB, yavaş günde ~1 MB/sn ile ~4,5 saat (GitHub sınırı 360)
+    timeout-minutes: 350  # Asya 16 GB: 1 MB/sn ile ~4,5 saat; 1.12.2026 tek bağlantı 0,6 MB/sn verdi (GitHub sınırı 360)
     strategy:
       fail-fast: false
       max-parallel: 4
