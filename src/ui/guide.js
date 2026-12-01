@@ -4,11 +4,12 @@
 // Mobilde yalnızca başlık satırı görünür; "Ayrıntı" açıklamayı açar.
 // S.tut: sıradaki adım (0-2), 3 = bitti/geçildi. Ayarlar'daki "Rehberi göster" baştan başlatır.
 import { S, save } from "../state.js";
+import { T } from "../i18n.js";
 
 const STEPS=[
-  {t:"Bir yer seç",d:"Haritaya dokun. Güneşli ovalar güneş (GES), rüzgârlı kıyılar ve tepeler rüzgâr (RES) santrali için iyidir. Sol üstteki katman düğmesi potansiyeli haritada gösterir."},
-  {t:"Kaynaklara bak, araziyi al",d:"Panelde güneş ve rüzgâr puanlarına bak. Beğendiysen \"Araziyi satın al\"a bas. Yanlışlıkla aldıysan birkaç saniye içinde geri alabilirsin. Zaman ilk araziyi alınca işlemeye başlar."},
-  {t:"İzin başvurusu yap",d:"Santral kurmadan önce izin gerekir. Saha panelinden başvur; inceleme birkaç gün sürer, üstteki hız düğmesiyle zamanı hızlandırabilirsin. İzin çıkınca santralini kur.",end:true}
+  {t:T("Bir yer seç","Choose a spot"),d:T("Haritaya dokun. Güneşli ovalar güneş (GES), rüzgârlı kıyılar ve tepeler rüzgâr (RES) santrali için iyidir. Sol üstteki katman düğmesi potansiyeli haritada gösterir.","Tap the map. Sunny plains are good for solar plants, windy coasts and hills for wind farms. The layer button at the top left shows the potential on the map.")},
+  {t:T("Kaynaklara bak, araziyi al","Check the resources, buy the land"),d:T("Panelde güneş ve rüzgâr puanlarına bak. Beğendiysen \"Araziyi satın al\"a bas. Yanlışlıkla aldıysan birkaç saniye içinde geri alabilirsin. Zaman ilk araziyi alınca işlemeye başlar.","Check the solar and wind scores in the panel. If you like the spot, press \"Buy land\". If you bought it by mistake, you can undo it within a few seconds. Time starts running once you buy your first land.")},
+  {t:T("İzin başvurusu yap","Apply for a permit"),d:T("Santral kurmadan önce izin gerekir. Saha panelinden başvur; inceleme birkaç gün sürer, üstteki hız düğmesiyle zamanı hızlandırabilirsin. İzin çıkınca santralini kur.","You need a permit before you can build a plant. Apply from the site panel; the review takes a few days, and you can speed up time with the speed button at the top. Once the permit is granted, build your plant."),end:true}
 ];
 let el=null,open=false;
 
@@ -16,7 +17,7 @@ function render(){
   if(!el)return;const i=S.tut;
   if(i==null||i>=STEPS.length){el.hidden=true;return;}
   const s=STEPS[i];el.hidden=false;el.classList.toggle("open",open);
-  el.innerHTML=`<div class="grow"><span class="gstep">${i+1}/${STEPS.length}</span><b></b><button class="glink gmore" data-g="more" aria-expanded="${open}">${open?"Gizle":"Ayrıntı"}</button><button class="glink" data-g="skip" aria-label="Rehberi geç"><span class="glg">Rehberi geç</span><span class="gsm">Geç</span></button></div><p></p>${s.end?`<button class="pri gdone" data-g="done">Anladım</button>`:""}`;
+  el.innerHTML=`<div class="grow"><span class="gstep">${i+1}/${STEPS.length}</span><b></b><button class="glink gmore" data-g="more" aria-expanded="${open}">${open?T("Gizle","Hide"):T("Ayrıntı","Details")}</button><button class="glink" data-g="skip" aria-label="${T("Rehberi geç","Skip guide")}"><span class="glg">${T("Rehberi geç","Skip guide")}</span><span class="gsm">${T("Geç","Skip")}</span></button></div><p></p>${s.end?`<button class="pri gdone" data-g="done">${T("Anladım","Got it")}</button>`:""}`;
   el.querySelector("b").textContent=s.t;el.querySelector("p").textContent=s.d;
   el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(b.dataset.g==="more"){open=!open;render();}else finish();});
   window.dispatchEvent(new CustomEvent("sebeke:guide"));

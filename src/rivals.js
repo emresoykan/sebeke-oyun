@@ -10,6 +10,7 @@ import { S } from "./state.js";
 import { rnd } from "./utils.js";
 import { news } from "./news.js";
 import { expectedCF, windSpeedOf } from "./weather.js";
+import { T } from "./i18n.js";
 
 // isimler kurgusaldır; gerçek bir şirketi temsil etmez
 export const RIVALS=[
@@ -64,7 +65,7 @@ function newSite(r,o,k,mw,quiet){
   const cost=TECH[k].capex*mw/BLOCK+(REG[t.mreg].land||20000);if(!quiet&&o.cash<cost)return false;
   if(!quiet)o.cash-=cost;
   o.sites.push({lat:t.lat,lon:t.lon,k,mw,mreg:t.mreg,city:t.city,country:t.country,day:S.dayNo,build:quiet?0:BUILD_DAYS});
-  if(!quiet)news("🏗️",`${r.n}, ${t.city} yakınında (${t.country}) ${mw} MW ${TECH[k].n} inşaatına başladı.`,"rival");
+  if(!quiet)news("🏗️",T(`${r.n}, ${t.city} yakınında (${t.country}) ${mw} MW ${TECH[k].n} inşaatına başladı.`,`${r.n} started building a ${mw} MW ${TECH[k].n} plant near ${t.city} (${t.country}).`),"rival");
   return true;
 }
 
@@ -80,12 +81,12 @@ export function initRivals(){
 export function rivalsDay(){
   initRivals();
   RIVALS.forEach(r=>{const o=S.rivals[r.id];
-    o.sites.forEach(s=>{if(s.build>0&&--s.build===0)news("⚡",`${r.n}: ${s.city} yakınındaki ${s.mw} MW ${TECH[s.k].n} devreye girdi.`,"rival");});
+    o.sites.forEach(s=>{if(s.build>0&&--s.build===0)news("⚡",T(`${r.n}: ${s.city} yakınındaki ${s.mw} MW ${TECH[s.k].n} devreye girdi.`,`${r.n}: the ${s.mw} MW ${TECH[s.k].n} plant near ${s.city} is now online.`),"rival");});
     o.cash+=r.rate*(0.6+0.8*rnd())*(1+S.dayNo/150); // şirket büyüdükçe yatırım hızı artar
     if(rnd()>0.35)return; // her gün yatırım yapmaz
     const k=pickK(r),grow=o.sites.filter(s=>s.k===k&&!(s.build>0)&&s.mw+10<=SITE_LIMIT);
     if(grow.length&&rnd()<0.4){const s=grow[Math.floor(rnd()*grow.length)],c=TECH[k].capex*10/BLOCK;
-      if(o.cash>=c){o.cash-=c;s.mw+=10;news("📈",`${r.n}, ${s.city} sahasını ${s.mw} MW'a büyüttü.`,"rival");}return;}
+      if(o.cash>=c){o.cash-=c;s.mw+=10;news("📈",T(`${r.n}, ${s.city} sahasını ${s.mw} MW'a büyüttü.`,`${r.n} expanded its ${s.city} site to ${s.mw} MW.`),"rival");}return;}
     newSite(r,o,k,[20,30,40][Math.floor(rnd()*3)],false);
   });
 }

@@ -16,6 +16,7 @@ import { HYDRO } from "./config.js";
 import { rnd } from "./utils.js";
 import { news } from "./news.js";
 import { mktOn } from "./country.js";
+import { T } from "./i18n.js";
 
 const yearNow=()=>CAL.date.getUTCFullYear();
 const HIST=Object.entries(HYDRO.hist).map(([y,w])=>({y:+y,w}));
@@ -29,9 +30,9 @@ export function hydOf(y=yearNow()){
   const h=HIST[Math.floor(rnd()*HIST.length)];return H[y]={w:h.w,ref:h.y};
 }
 export const hydW=(y=yearNow())=>{const h=hydOf(y);return h?h.w:1;};
-// sınıf: kurak, normal, yağışlı, çok yağışlı
+// sınıf: kurak, normal, yağışlı, çok yağışlı. n Türkçe kalır (hydOdds ve panel.js anahtar olarak kullanır), e İngilizce ad
 export function hydClass(w){
-  return w<0.9?{k:"dry",n:"kurak",i:"🏜️"}:w<=1.1?{k:"norm",n:"normal",i:"💧"}:w<1.25?{k:"wet",n:"yağışlı",i:"🌧️"}:{k:"vwet",n:"çok yağışlı",i:"🌊"};
+  return w<0.9?{k:"dry",n:"kurak",e:"dry",i:"🏜️"}:w<=1.1?{k:"norm",n:"normal",e:"normal",i:"💧"}:w<1.25?{k:"wet",n:"yağışlı",e:"wet",i:"🌧️"}:{k:"vwet",n:"çok yağışlı",e:"very wet",i:"🌊"};
 }
 // geçmiş yılların sınıf dağılımı (panel: ertesi yılın riski için)
 export function hydOdds(){const c={};HIST.forEach(h=>{const n=hydClass(h.w).n;c[n]=(c[n]||0)+1;});return {c,n:HIST.length,first:HIST[0].y,last:HIST[HIST.length-1].y};}
@@ -48,10 +49,10 @@ export const hydVol=()=>hydW();
 // kısa açıklama (haber, panel)
 export function hydText(y=yearNow()){
   const h=hydOf(y);if(!h)return null;const c=hydClass(h.w);
-  const vol=h.w>=1?`ortalamanın %${pct(h.w)} üstünde`:`ortalamanın %${pct(h.w)} altında`;
-  const src=h.real?"gerçek yıl, TEİAŞ":`${h.ref} gibi`;
-  const eff=c.k==="dry"?"ilkbahar fiyatları biraz yüksek":c.k==="norm"?"fiyatlara etkisi küçük":"ilkbaharda Türkiye'de fiyatlar düşük, öğle ve gece saatleri sıfıra yakın; akşam zirvesi yüksek kalır";
-  return {c,t:`${c.n} bir yıl (${src}). HES'lere ${vol} su gelir; ${eff}.`};
+  const vol=h.w>=1?T(`ortalamanın %${pct(h.w)} üstünde`,`${pct(h.w)}% above average`):T(`ortalamanın %${pct(h.w)} altında`,`${pct(h.w)}% below average`);
+  const src=h.real?T("gerçek yıl, TEİAŞ","real year, TEİAŞ"):T(`${h.ref} gibi`,`like ${h.ref}`);
+  const eff=c.k==="dry"?T("ilkbahar fiyatları biraz yüksek","spring prices slightly higher"):c.k==="norm"?T("fiyatlara etkisi küçük","little effect on prices"):T("ilkbaharda Türkiye'de fiyatlar düşük, öğle ve gece saatleri sıfıra yakın; akşam zirvesi yüksek kalır","in spring, prices in Türkiye are low, with midday and night hours close to zero; the evening peak stays high");
+  return {c,t:T(`${c.n} bir yıl (${src}). HES'lere ${vol} su gelir; ${eff}.`,`a ${c.e} year (${src}). Hydro inflows are ${vol}; ${eff}.`)};
 }
 
 // Gün başı (sim.js newDay): oyunun başında ve her yeni takvim yılında yılın hidrolojisi haber olur. Haber yalnızca Türkiye'de
@@ -60,5 +61,5 @@ export function hydText(y=yearNow()){
 export function hydDay(){
   const y=yearNow();if(S.hydY===y)return;
   const x=hydText(y);if(!mktOn("T"))return;S.hydY=y;if(!x)return;
-  news(x.c.i,`Hidroloji ${y}: ${x.t}`);addLog(`Hidroloji ${y}: ${x.t}`);
+  news(x.c.i,T(`Hidroloji ${y}: ${x.t}`,`Hydrology ${y}: ${x.t}`));addLog(T(`Hidroloji ${y}: ${x.t}`,`Hydrology ${y}: ${x.t}`));
 }
