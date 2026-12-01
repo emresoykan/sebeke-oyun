@@ -5,7 +5,7 @@
 // gerçek 3D arazi, binalar ve yüksek çözünürlüklü görüntü. Anahtar yoksa ya da yüklenemezse gömülü
 // NASA Blue Marble (gündüz) ve Black Marble (gece) görüntüleriyle küre çizilir.
 // Sınırlar, şehirler ve coğrafi bölgeler: Natural Earth.
-import { LOC } from "../i18n.js";
+import { LOC, T, EN } from "../i18n.js";
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import countries from "../data/countries.json";
@@ -13,9 +13,9 @@ import landBorders from "../data/borders.json";
 import countryLabels from "../data/country-labels.json";
 import cities from "../data/cities.json";
 import trMosaic from "../data/tr-mosaic.json";
-import { PROTECTED } from "../data/protected.js";
+import { PROTECTED, parkName } from "../data/protected.js";
 import { TECH, SITE_MIN_KM } from "../config.js";
-import { km } from "../world.js";
+import { km, cityRowName } from "../world.js";
 import { S } from "../state.js";
 import { cssv, daylight } from "../utils.js";
 import { CAL } from "../calendar.js";
@@ -96,12 +96,12 @@ function addBorders(){
 function addLabels(){
   const labels=scene.primitives.add(new Cesium.LabelCollection({scene})),dots=scene.primitives.add(new Cesium.PointPrimitiveCollection());
   const ground={heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:1.5e5};
-  countryLabels.features.forEach(f=>{const [lon,lat]=f.geometry.coordinates,b=Math.min(7,Math.floor(f.properties.mz)),text=f.properties.n.toLocaleUpperCase(LOC);
+  countryLabels.features.forEach(f=>{const [lon,lat]=f.geometry.coordinates,b=Math.min(7,Math.floor(f.properties.mz)),text=(EN&&f.properties.en||f.properties.n).toLocaleUpperCase(LOC);
     decl.push({prio:f.properties.r,far:H(b),center:true,w:text.length*8.2+6,label:labels.add({...ground,position:Cesium.Cartesian3.fromDegrees(lon,lat),text,font:`600 12px ${FONT}`,
       fillColor:Cesium.Color.WHITE.withAlpha(0.9),outlineColor:Cesium.Color.BLACK.withAlpha(0.75),outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,
       horizontalOrigin:Cesium.HorizontalOrigin.CENTER,verticalOrigin:Cesium.VerticalOrigin.CENTER,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(4e5,H(b)),
       scaleByDistance:new Cesium.NearFarScalar(1.5e6,1.0,1.4e7,0.7),translucencyByDistance:new Cesium.NearFarScalar(0.6*H(b),1.0,H(b),0.0)})});});
-  cities.forEach(([n,a3,lat,lon,pop,mz,cap])=>{const b=cap?Math.min(Math.floor(mz),2):Math.min(7,Math.floor(mz)),far=H(b+1),pos=Cesium.Cartesian3.fromDegrees(lon,lat);
+  cities.forEach(c=>{const [,,lat,lon,pop,mz,cap]=c,n=cityRowName(c),b=cap?Math.min(Math.floor(mz),2):Math.min(7,Math.floor(mz)),far=H(b+1),pos=Cesium.Cartesian3.fromDegrees(lon,lat);
     dots.add({position:pos,pixelSize:cap?6:4.5,color:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK.withAlpha(0.7),outlineWidth:1,disableDepthTestDistance:1.5e5,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,far)});
     decl.push({prio:(cap?20:40)-Math.log10(pop+10),far,center:false,w:n.length*(cap?7.6:7)+12,label:labels.add({...ground,position:pos,text:n,font:`${cap?600:400} ${cap?13:12}px ${FONT}`,fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK.withAlpha(0.8),outlineWidth:3,
       style:Cesium.LabelStyle.FILL_AND_OUTLINE,pixelOffset:new Cesium.Cartesian2(7,0),horizontalOrigin:Cesium.HorizontalOrigin.LEFT,verticalOrigin:Cesium.VerticalOrigin.CENTER,
@@ -127,7 +127,7 @@ function declutter(){
 function addParks(){
   PROTECTED.forEach(([n,lat,lon,r])=>viewer.entities.add({position:Cesium.Cartesian3.fromDegrees(lon,lat),
     ellipse:{semiMajorAxis:r*1000,semiMinorAxis:r*1000,material:Cesium.Color.fromCssColorString("#C2364A").withAlpha(0.25),classificationType:Cesium.ClassificationType.BOTH},
-    label:{text:n,font:`500 12px ${FONT}`,fillColor:Cesium.Color.fromCssColorString("#FFD3D9"),outlineColor:Cesium.Color.BLACK.withAlpha(0.7),outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,
+    label:{text:parkName(n),font:`500 12px ${FONT}`,fillColor:Cesium.Color.fromCssColorString("#FFD3D9"),outlineColor:Cesium.Color.BLACK.withAlpha(0.7),outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,
       heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:1.5e5,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,H(5))}}));
 }
 
@@ -166,7 +166,7 @@ function onClick(e){
 
 export async function initGlobe(container){
   Cesium.Ion.defaultAccessToken=undefined;
-  const day=Cesium.ImageryLayer.fromProviderAsync(Cesium.SingleTileImageryProvider.fromUrl(base+"textures/earth-day.jpg",{credit:"Görüntü: NASA Blue Marble"}));
+  const day=Cesium.ImageryLayer.fromProviderAsync(Cesium.SingleTileImageryProvider.fromUrl(base+"textures/earth-day.jpg",{credit:T("Görüntü: NASA Blue Marble","Imagery: NASA Blue Marble")}));
   viewer=new Cesium.Viewer(container,{baseLayer:day,animation:false,timeline:false,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,
     navigationHelpButton:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,shouldAnimate:false,shadows:true,msaaSamples:gfx().msaa,requestRenderMode:false});
   scene=viewer.scene;
@@ -180,7 +180,7 @@ export async function initGlobe(container){
   const s2credit=`Contains modified Copernicus Sentinel data ${trMosaic.years.join("–")}`;
   trMosaic.parts.forEach(p=>viewer.imageryLayers.add(Cesium.ImageryLayer.fromProviderAsync(Cesium.SingleTileImageryProvider.fromUrl(base+"textures/"+p.file,
     {rectangle:Cesium.Rectangle.fromDegrees(p.west,p.south,p.east,p.north),credit:s2credit}),{nightAlpha:0})));
-  const night=Cesium.ImageryLayer.fromProviderAsync(Cesium.SingleTileImageryProvider.fromUrl(base+"textures/earth-night.jpg",{credit:"Gece ışıkları: NASA Black Marble"}),{dayAlpha:0,nightAlpha:1});
+  const night=Cesium.ImageryLayer.fromProviderAsync(Cesium.SingleTileImageryProvider.fromUrl(base+"textures/earth-night.jpg",{credit:T("Gece ışıkları: NASA Black Marble","Night lights: NASA Black Marble")}),{dayAlpha:0,nightAlpha:1});
   viewer.imageryLayers.add(night);
   Object.assign(scene.globe,{enableLighting:true,dynamicAtmosphereLighting:true,dynamicAtmosphereLightingFromSun:true,baseColor:Cesium.Color.fromCssColorString("#0B1D33")});
   // gömülü dünya dokusu yakında bulanık: Google 3D yoksa kamera zemine 600 m'den fazla yaklaşmaz
@@ -243,7 +243,7 @@ function drawRivals(){
         pixelOffset:new Cesium.Cartesian2(0,16),heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:ON_TOP,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,H(4))}});
       e.rivalPos=[s.lat,s.lon];rivEnts.set(key,e);}
     e.billboard.color=s.build>0?Cesium.Color.WHITE.withAlpha(0.5):Cesium.Color.WHITE;
-    e.label.text=`${r.sh} ${s.mw} MW${s.build>0?" (inşaat)":""}`;});
+    e.label.text=`${r.sh} ${s.mw} MW${s.build>0?T(" (inşaat)"," (under construction)"):""}`;});
   for(const [k,e] of rivEnts)if(!live.has(k)){viewer.entities.remove(e);rivEnts.delete(k);}
 }
 

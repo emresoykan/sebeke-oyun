@@ -15,7 +15,7 @@ import { cssv } from "../utils.js";
 import { CAL } from "../calendar.js";
 import { siteMW } from "../sim.js";
 import { rivalSites } from "../rivals.js";
-import { PROTECTED } from "../data/protected.js";
+import { PROTECTED, parkName } from "../data/protected.js";
 import { plantStatus, isLive } from "../plantstatus.js";
 import { wxOn, cloudCanvas, tickClouds, activeStorms } from "./wxflat.js";
 import * as P from "./potential.js";
@@ -24,6 +24,7 @@ import { bndOf, occText, liveText, battHtml, powerText, unitsOf, shortName, tech
 import { glyphOf, secondOf, glyphSVG, inkOn, INK } from "./siteicons.js";
 import { addRotors, spinRotors } from "./rotors.js";
 import { siteCap, capMW } from "../rules.js";
+import { T as TL, LANG } from "../i18n.js";
 
 const TOKEN=import.meta.env.VITE_MAPKIT_TOKEN;
 const SRC="https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.js";
@@ -75,8 +76,8 @@ function loadScript(){
   return new Promise((res,rej)=>{
     if(window.mapkit)return res(window.mapkit);
     const s=document.createElement("script");s.src=SRC;s.crossOrigin="anonymous";s.async=true;
-    s.onload=()=>window.mapkit?res(window.mapkit):rej(new Error("MapKit JS bulunamadı"));
-    s.onerror=()=>rej(new Error("MapKit JS yüklenemedi"));
+    s.onload=()=>window.mapkit?res(window.mapkit):rej(new Error(TL("MapKit JS bulunamadı","MapKit JS not found")));
+    s.onerror=()=>rej(new Error(TL("MapKit JS yüklenemedi","MapKit JS failed to load")));
     document.head.appendChild(s);
   });
 }
@@ -88,7 +89,7 @@ function authorize(){
     const t=setTimeout(()=>finish(res),5000);
     mk.addEventListener("configuration-change",e=>{if(e.status==="Initialized")finish(res);});
     mk.addEventListener("error",e=>{const err=new Error("MapKit: "+e.status);if(!done)finish(rej,err);else fail(err);});
-    mk.init({authorizationCallback:cb=>cb(TOKEN),language:"tr"});
+    mk.init({authorizationCallback:cb=>cb(TOKEN),language:LANG}); // harita etiketleri arayüz dilinde
   });
 }
 function fail(err){if(failed)return;failed=true;destroy();hooks&&hooks.fail(err);}
@@ -219,7 +220,7 @@ function onRegion(){
 }
 
 export async function initMapKit(el,h){
-  if(!TOKEN)throw new Error("VITE_MAPKIT_TOKEN tanımlı değil");
+  if(!TOKEN)throw new Error(TL("VITE_MAPKIT_TOKEN tanımlı değil","VITE_MAPKIT_TOKEN is not set"));
   hooks=h;mk=await loadScript();await authorize();
   const T=mk.Map.MapTypes;let type=T.Standard;
   try{const v=localStorage.getItem(PREF);if(v&&Object.values(T).includes(v))type=v;}catch(e){}
@@ -255,7 +256,7 @@ export async function initMapKit(el,h){
   // korunan alanlar
   const ps=new mk.Style({fillColor:"#C2364A",fillOpacity:0.15,strokeColor:"#F06A7D",lineWidth:1,lineDash:[4,4]});
   map.addOverlays(PROTECTED.map(([n,lat,lon,r])=>new mk.CircleOverlay(coord(lat,lon),r*1000,{style:ps,enabled:false})));
-  parkLabels=PROTECTED.map(([n,lat,lon])=>{const m=marker("mk-park",2,null);m.lab.textContent=n;m.a.coordinate=coord(lat,lon);
+  parkLabels=PROTECTED.map(([n,lat,lon])=>{const m=marker("mk-park",2,null);m.lab.textContent=parkName(n);m.a.coordinate=coord(lat,lon);
     m.a.displayPriority=mk.Annotation.DisplayPriority.Low;m.a.collisionMode=mk.Annotation.CollisionMode.Rectangle;m.a.visible=false;return m.a;});
   map.addAnnotations(parkLabels);
   nightT=asyncTiles(nightDraw,reNight,600,"Apple: gece karosu");cloudT=asyncTiles(cloudDraw,reClouds,300,"Apple: bulut karosu");
@@ -328,8 +329,8 @@ function drawImpl(){
     const k=`${r.id}:${s.lat}:${s.lon}`;rs.add(k);let m=rivals.get(k);
     if(!m){m=marker("mk-rival",16,()=>hooks.selectRival(s.lat,s.lon));m.root.style.setProperty("--c",r.c);m.lab.style.color=r.c;rivals.set(k,m);place(m,s.lat,s.lon);map.addAnnotation(m.a);}
     m.root.classList.toggle("build",s.build>0);
-    const t=`${r.sh} ${s.mw} MW${s.build>0?" (inşaat)":""}`;if(m.lab.textContent!==t)m.lab.textContent=t;
-    ensureBnd(m,false);m.bnd.style.setProperty("--c",r.c);const b=`${r.sh} • ${occText(s.mw)}${s.build>0?" • inşaat":""}`;if(m.bndLab.textContent!==b)m.bndLab.textContent=b;
+    const t=`${r.sh} ${s.mw} MW${s.build>0?TL(" (inşaat)"," (under construction)"):""}`;if(m.lab.textContent!==t)m.lab.textContent=t;
+    ensureBnd(m,false);m.bnd.style.setProperty("--c",r.c);const b=`${r.sh} • ${occText(s.mw)}${s.build>0?TL(" • inşaat"," • under construction"):""}`;if(m.bndLab.textContent!==b)m.bndLab.textContent=b;
   });
   for(const [k,m] of rivals)if(!rs.has(k)){map.removeAnnotation(m.a);rivals.delete(k);}
   place(sel,S.sel.lat,S.sel.lon);

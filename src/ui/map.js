@@ -7,7 +7,7 @@ import { fxOf } from "./wxfx.js";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { TECH, SITE_MIN_KM, TER_N } from "../config.js";
-import { km, describe } from "../world.js";
+import { km, describe, cityOf, countryOf } from "../world.js";
 import { S, save } from "../state.js";
 import { cssv } from "../utils.js";
 import { CAL } from "../calendar.js";
@@ -23,7 +23,7 @@ import { buildStyle, ONLINE, HD, FALLBACK, VECTOR, FONT, MAXLAT } from "./mapsty
 import { initWeatherLayer } from "./wxflat.js";
 import { initPotButton, onPotChange, potMode, tilePNG } from "./potential.js";
 import { initSearch } from "./search.js";
-import { T } from "../i18n.js";
+import { T, EN } from "../i18n.js";
 import { bndOf, occText, liveText, battText, powerText, unitsOf, shortName, techMix } from "./sitelive.js";
 import { GLYPHS, glyphOf, secondOf, glyphCanvas, glyphSVG, inkOn, INK, DARK, IDLE } from "./siteicons.js";
 import { siteCap, capMW } from "../rules.js";
@@ -294,7 +294,7 @@ function tapPoint(lat,lon,kbd=false){
   if(S.sel.id&&!armed&&siteAt(lat,lon)!==S.sel.id){
     if(!kbd&&mobile.matches&&sheetState()!=="peek"){armed=true;collapseSheet();return;}
     if(kbd||!mobile.matches){armed=true;clearTimeout(armT);armT=setTimeout(()=>{armed=false;},4000);
-      hint(lat,lon,kbd?"Sahan seçili. Bu noktayı seçmek için tekrar Enter'a bas.":"Sahan seçili. Bu noktayı seçmek için tekrar tıkla.");return;}
+      hint(lat,lon,kbd?T("Sahan seçili. Bu noktayı seçmek için tekrar Enter'a bas.","Your site is selected. Press Enter again to select this point."):T("Sahan seçili. Bu noktayı seçmek için tekrar tıkla.","Your site is selected. Click again to select this point."));return;}
   }
   selectPoint(lat,lon);
 }
@@ -377,8 +377,11 @@ function mapCenter(){
 function panPx(dx,dy){if(mk)mk.panBy(dy,dx);else if(map)map.panBy([dx,dy],{duration:reducedMotion.matches?0:200});}
 let annT=0;
 function announce(){clearTimeout(annT);annT=setTimeout(()=>{const c=mapCenter(),el=document.getElementById("mapStatus");if(!c||!el)return;
-  const t=describe(c.lat,c.lon),where=t.urban?`${t.country||t.city}, yerleşim alanı, ${t.city}`:t.shore?`Kıyı şeridi, ${t.city} yakını (saha açılamaz)`:t.sea?`${t.shallow?"Sığ deniz":"Açık deniz"}, ${t.city} açıkları`:`${t.country}, ${TER_N[t.ter]||""}, ${t.city} yakını`;
-  el.textContent=`İmleç: ${where}. Seçmek için Enter.`;},500);}
+  const t=describe(c.lat,c.lon);let where;
+  if(EN){const ci=cityOf(t),co=countryOf(t);
+    where=t.urban?`${co||ci}, built-up area, ${ci}`:t.shore?`Coastal strip, near ${ci} (sites not allowed)`:t.sea?`${t.shallow?"Shallow sea":"Open sea"}, off ${ci}`:`${co}, ${TER_N[t.ter]||""}, near ${ci}`;}
+  else where=t.urban?`${t.country||t.city}, yerleşim alanı, ${t.city}`:t.shore?`Kıyı şeridi, ${t.city} yakını (saha açılamaz)`:t.sea?`${t.shallow?"Sığ deniz":"Açık deniz"}, ${t.city} açıkları`:`${t.country}, ${TER_N[t.ter]||""}, ${t.city} yakını`;
+  el.textContent=T(`İmleç: ${where}. Seçmek için Enter.`,`Cursor: ${where}. Press Enter to select.`);},500);}
 // Klavye modu yalnızca haritaya klavyeyle (Tab) gelinince açılır; fareyle tıklayınca kapanır. Böylece fareyle oynayan
 // birinin boşluk tuşu oyunu duraklatmaya devam eder. Seçim yalnızca Enter ile yapılır (boşluk her zaman duraklatır).
 let kbdTipT=0;
@@ -419,11 +422,11 @@ export async function initMap(){
   if(MAPKIT){
     try{
       const m=await import("./mapkit.js");
-      await m.initMapKit(el,{selectPoint:tapPoint,selectSite,selectRival,realTap:(x,y,la,lo)=>realTap(x,y,(a,b)=>m.pagePoint(a,b),la,lo),fail:e=>{console.warn("Apple Haritalar kapandı, düz haritaya geçiliyor:",e);mapNote("Apple Haritalar kapandı ("+e.message+"); düz harita kullanılıyor.");mk=null;ready=false;el.replaceChildren();initFlat();}});
+      await m.initMapKit(el,{selectPoint:tapPoint,selectSite,selectRival,realTap:(x,y,la,lo)=>realTap(x,y,(a,b)=>m.pagePoint(a,b),la,lo),fail:e=>{console.warn("Apple Haritalar kapandı, düz haritaya geçiliyor:",e);mapNote(T("Apple Haritalar kapandı ("+e.message+"); düz harita kullanılıyor.","Apple Maps closed ("+e.message+"); using the flat map."));mk=null;ready=false;el.replaceChildren();initFlat();}});
       mk=m;ready=true;drawMap();setGameClock(S.hour);return;
-    }catch(e){console.warn("Apple Haritalar açılamadı, düz harita kullanılıyor:",e);el.replaceChildren();mapNote("Apple Haritalar açılamadı ("+e.message+"); düz harita kullanılıyor.");}
+    }catch(e){console.warn("Apple Haritalar açılamadı, düz harita kullanılıyor:",e);el.replaceChildren();mapNote(T("Apple Haritalar açılamadı ("+e.message+"); düz harita kullanılıyor.","Apple Maps could not be opened ("+e.message+"); using the flat map."));}
   }
-  if(SOFT_GL)mapNote("Bu tarayıcıda grafik işlemci kullanılmıyor; Apple haritası yerine düz harita açıldı (Apple için adrese ?map=apple ekleyin).");
+  if(SOFT_GL)mapNote(T("Bu tarayıcıda grafik işlemci kullanılmıyor; Apple haritası yerine düz harita açıldı (Apple için adrese ?map=apple ekleyin).","This browser is not using a graphics processor, so the flat map opened instead of Apple Maps (add ?map=apple to the address for Apple)."));
   await initFlat();
 }
 async function initFlat(){
@@ -467,7 +470,7 @@ async function initFlat(){
 function fpsMeter(){
   const el=document.createElement("div");el.className="fpsmeter";document.getElementById("mapwrap").appendChild(el);
   let n=0,t0=performance.now();map.on("render",()=>n++);
-  setInterval(()=>{const now=performance.now();el.textContent=`${Math.round(n*1000/(now-t0))} kare/sn`;n=0;t0=now;},1000);
+  setInterval(()=>{const now=performance.now();el.textContent=T(`${Math.round(n*1000/(now-t0))} kare/sn`,`${Math.round(n*1000/(now-t0))} fps`);n=0;t0=now;},1000);
 }
 
 // Kaynağı yalnızca içeriği değiştiyse yaz: her yazma etiket yerleşimini ve soluklaşma animasyonunu yeniden başlatıp haritayı
@@ -490,11 +493,11 @@ export function drawMap(){
       c2,g2:sec?`g-${glyphOf(sec.k)}-${inkOn(c2)}`:"",
       pw:powerText(id),ut:u.tot?`${u.run}/${u.tot}`:"",nm:shortName(o),on,lv:liveText(id)+battText(st.batt)});})));
   anyLive=live;
-  setSrc("rivals",fc(rivalSites().map(({r,s})=>pt(s.lon,s.lat,{r:r.id,c:r.c,build:s.build>0,t:`${r.sh} ${s.mw} MW${s.build>0?" (inşaat)":""}`}))));
+  setSrc("rivals",fc(rivalSites().map(({r,s})=>pt(s.lon,s.lat,{r:r.id,c:r.c,build:s.build>0,t:`${r.sh} ${s.mw} MW${s.build>0?T(" (inşaat)"," (under construction)"):""}`}))));
   setSrc("sel",fc([pt(S.sel.lon,S.sel.lat,{})]));
   const bf=[];
   Object.entries(S.sites).forEach(([id,o])=>{const f=facs.get(id);bndFeatures(bf,o,bndOf(f&&f.img),"rgba(255,255,255,.85)",occText(capMW(id),siteCap(o)));});
-  rivalSites().forEach(({r,s})=>bndFeatures(bf,s,bndOf(null),r.c,`${r.sh} • ${occText(s.mw)}${s.build>0?" • inşaat":""}`));
+  rivalSites().forEach(({r,s})=>bndFeatures(bf,s,bndOf(null),r.c,`${r.sh} • ${occText(s.mw)}${s.build>0?T(" • inşaat"," • under construction"):""}`));
   setSrc("bnd",fc(bf));
   syncFacilities();
   for(const [id,f] of facs)if(f.spin)spinRotors(f.spin,plantStatus(id)); // pervane hızı saatlik üretime göre

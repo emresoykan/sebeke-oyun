@@ -8,22 +8,22 @@
 // özetini gösterir; Türkiye'de kayıtlı gücü Bakanlığın (ETKB) Eylül 2026 sonu kurulu gücüyle karşılaştırır. GEM ile birleştirilen ülkelerde
 // (scripts/merge_gem.py) satırın sonunda kaynak bilgisi bulunur (ülke dosyasında 7., dünya dosyasında 8. öğe). Lejanttaki satırlara
 // dokununca o tür gizlenir/gösterilir; seçim tarayıcıda saklanır.
-import { LOC } from "../i18n.js";
+import { LOC, T } from "../i18n.js";
 import { wp } from "../perfmark.js";
-import { countryAt } from "../world.js";
+import { countryAt, countryName } from "../world.js";
 import countries from "../data/countries.json";
 
 const KEY="sebeke-realpl",HKEY="sebeke-realpl-hide",DIR=`${import.meta.env.BASE_URL}data/plants/`;
 export const DETAIL_Z=4.5; // bu yakınlıktan sonra ülke dosyaları yüklenir (altında yalnızca büyük santraller)
 const MAX_LOAD=8,CACHE=24,TILE_CACHE=matchMedia("(pointer:coarse)").matches?150:400;
-export const KINDS={w:["Rüzgâr","#5AA2E0"],s:["Güneş","#F2B42C"],h:["Hidro","#A58BEA"],g:["Doğalgaz","#9FB1BD"],c:["Kömür","#B08968"],
-  o:["Petrol","#D98BB6"],j:["Jeotermal","#E8755A"],b:["Biyokütle, atık","#A6C44E"],n:["Nükleer","#F2E94C"],e:["Batarya depolama","#3CC495"],x:["Diğer, bilinmiyor","#D7DEE2"]};
+export const KINDS={w:[T("Rüzgâr","Wind"),"#5AA2E0"],s:[T("Güneş","Solar"),"#F2B42C"],h:[T("Hidro","Hydro"),"#A58BEA"],g:[T("Doğalgaz","Natural gas"),"#9FB1BD"],c:[T("Kömür","Coal"),"#B08968"],
+  o:[T("Petrol","Oil"),"#D98BB6"],j:[T("Jeotermal","Geothermal"),"#E8755A"],b:[T("Biyokütle, atık","Biomass, waste"),"#A6C44E"],n:[T("Nükleer","Nuclear"),"#F2E94C"],e:[T("Batarya depolama","Battery storage"),"#3CC495"],x:[T("Diğer, bilinmiyor","Other, unknown"),"#D7DEE2"]};
 // Türkiye kurulu gücü, Eylül 2026 sonu (MW): kapsama oranı için. Kaynak: T.C. Enerji ve Tabii Kaynaklar Bakanlığı,
 // "Elektrik kurulu gücü kaynaklara göre dağılımı, Eylül 2026" (Bakanlığın sosyal medya paylaşımı; toplam 127.355 MW).
 // Kömür = yerli 11.565 + ithal 10.466. Bakanlık petrolü ayrı vermiyor (sıvı yakıtlar büyük olasılıkla doğalgaz satırında;
 // varsayım), bu yüzden petrolün kapsaması gösterilmez. GEM verisi de Eylül 2026 sürümü: iki taraf aynı dönem.
-export const KURULU={w:15540,s:28222,h:32332,g:25009,c:22031,j:1798,b:2423},KURULU_ADI="ETKB Eylül 2026 sonu";
-const NAME=Object.fromEntries(countries.features.map(f=>[f.properties.a3,f.properties.n]));
+export const KURULU={w:15540,s:28222,h:32332,g:25009,c:22031,j:1798,b:2423},KURULU_ADI=T("ETKB Eylül 2026 sonu","ETKB, end of September 2026");
+const NAME=Object.fromEntries(countries.features.map(f=>[f.properties.a3,countryName(f.properties.n,f.properties.a3)]));
 
 let on=(()=>{try{return localStorage.getItem(KEY)==="1";}catch(e){return false;}})();
 // yenilenebilir kaynaklar ("Yalnızca yenilenebilir" kısayolu); gizlenen türler
@@ -100,8 +100,10 @@ export const radiusOf=mw=>mw?Math.min(14,2.5+0.55*Math.sqrt(mw)):2.5;
 export const kindOf=k=>KINDS[k]||KINDS.x;
 export function infoText(p){
   const [,,k,mw,name,t]=p,[n]=kindOf(k),x=[p[6],p[7]].find(v=>v&&typeof v==="object"); // GEM ile birleştirilmiş satırın kaynak bilgisi
-  const src=!x?"OpenStreetMap":x.s==="g"?"Global Energy Monitor":"OpenStreetMap; güç: Global Energy Monitor";
-  return `${name||`Adı yazılmamış ${n.toLowerCase()} santrali`} • ${n}${mw?` • ${mw>=10?Math.round(mw).toLocaleString(LOC):mw.toLocaleString(LOC,{maximumFractionDigits:1})} MW`:" • gücü yazılmamış"}${t?` • ${t} türbin`:""}${x&&x.y?` • işletmeye giriş ${x.y}`:""}${x&&x.ow?` • Sahibi: ${x.ow}`:""} (${src})`;
+  const src=!x?"OpenStreetMap":x.s==="g"?"Global Energy Monitor":T("OpenStreetMap; güç: Global Energy Monitor","OpenStreetMap; capacity: Global Energy Monitor");
+  const mwt=mw?` • ${mw>=10?Math.round(mw).toLocaleString(LOC):mw.toLocaleString(LOC,{maximumFractionDigits:1})} MW`:"";
+  return T(`${name||`Adı yazılmamış ${n.toLowerCase()} santrali`} • ${n}${mw?mwt:" • gücü yazılmamış"}${t?` • ${t} türbin`:""}${x&&x.y?` • işletmeye giriş ${x.y}`:""}${x&&x.ow?` • Sahibi: ${x.ow}`:""} (${src})`,
+    `${name||`Unnamed ${n.toLowerCase()} plant`} • ${n}${mw?mwt:" • capacity not recorded"}${t?` • ${t===1?"1 turbine":`${t} turbines`}`:""}${x&&x.y?` • commissioned ${x.y}`:""}${x&&x.ow?` • Owner: ${x.ow}`:""} (${src})`);
 }
 // sayfa koordinatına en yakın santral (pagePoint: (lat,lon) → {x,y}); en çok maxPx uzaklıkta. lat/lon verilirse yalnızca
 // çevresindeki ızgara hücrelerine bakılır (Apple haritasında her nokta için dönüşüm pahalı)
@@ -188,18 +190,19 @@ function legend(){
     try{el.open=localStorage.getItem(KEY+"-legend")==="1";}catch(e){}
     el.addEventListener("toggle",()=>{try{localStorage.setItem(KEY+"-legend",el.open?"1":"0");}catch(e){}});mw.appendChild(el);}
   el.hidden=false;
-  if(!index){el.innerHTML=`<summary>Gerçek santraller</summary><small>${loading?"Yükleniyor…":"Veri yüklenemedi."}</small>`;return;}
+  if(!index){el.innerHTML=`<summary>${T("Gerçek santraller","Real power plants")}</summary><small>${loading?T("Yükleniyor…","Loading…"):T("Veri yüklenemedi.","Data could not be loaded.")}</small>`;return;}
   // kapsam: haritanın ortasındaki ülke; denizdeyse ya da ülkede santral yoksa dünya toplamı
   const c=focusA3&&index.c[focusA3],tot={n:0,counts:{},mw:{}};
   if(!c)for(const v of Object.values(index.c)){tot.n+=v.n;for(const k in v.counts){tot.counts[k]=(tot.counts[k]||0)+v.counts[k];tot.mw[k]=(tot.mw[k]||0)+(v.mw[k]||0);}}
   const sc=c||tot,tr=focusA3==="TUR",gem=c&&c.gem&&index.meta.gem,rows=Object.keys(KINDS).filter(k=>sc.counts[k]).sort((a,b)=>(sc.mw[b]||0)-(sc.mw[a]||0));
-  const where=c?NAME[focusA3]||focusA3:`Dünya, ${Object.keys(index.c).length} ülke`,busy=pend.size?" • yükleniyor…":"";
-  const note=view.z<DETAIL_Z?`Bu uzaklıkta yalnızca ${index.meta.worldMW} MW ve üstü santraller çizilir; yaklaşınca ülkenin tüm santralleri yüklenir.`:"";
-  el.innerHTML=`<summary>Gerçek santraller, ${where} <small>${sc.n.toLocaleString(LOC)} santral${busy}</small></summary><table><thead><tr><th></th><th>Santral</th><th title="${gem?"Gücü yazılı santrallerin toplamı (OSM ve GEM birleşik)":"OSM'de gücü yazılı santrallerin toplamı"}">${gem?"MW":"OSM MW"}</th>${tr?`<th title="Gücü yazılı santrallerin ${KURULU_ADI} kurulu gücüne oranı">Kapsama</th>`:""}</tr></thead><tbody>${rows.map(k=>{
+  const where=c?NAME[focusA3]||focusA3:T(`Dünya, ${Object.keys(index.c).length} ülke`,`World, ${Object.keys(index.c).length} countries`),busy=pend.size?T(" • yükleniyor…"," • loading…"):"";
+  const note=view.z<DETAIL_Z?T(`Bu uzaklıkta yalnızca ${index.meta.worldMW} MW ve üstü santraller çizilir; yaklaşınca ülkenin tüm santralleri yüklenir.`,`At this distance only plants of ${index.meta.worldMW} MW and above are drawn; zoom in to load all of the country's plants.`):"";
+  el.innerHTML=`<summary>${T("Gerçek santraller","Real power plants")}, ${where} <small>${sc.n.toLocaleString(LOC)} ${T("santral",sc.n===1?"plant":"plants")}${busy}</small></summary><table><thead><tr><th></th><th>${T("Santral","Plants")}</th><th title="${gem?T("Gücü yazılı santrallerin toplamı (OSM ve GEM birleşik)","Total of plants with recorded capacity (OSM and GEM combined)"):T("OSM'de gücü yazılı santrallerin toplamı","Total of plants with capacity recorded in OSM")}">${gem?"MW":"OSM MW"}</th>${tr?`<th title="${T(`Gücü yazılı santrallerin ${KURULU_ADI} kurulu gücüne oranı`,`Recorded capacity as a share of installed capacity (${KURULU_ADI})`)}">${T("Kapsama","Coverage")}</th>`:""}</tr></thead><tbody>${rows.map(k=>{
     const [n,col]=KINDS[k],t=KURULU[k],cov=tr&&t&&sc.mw[k]?Math.round(sc.mw[k]/t*100):null;
-    return `<tr class="${hidden.has(k)?"off":""}"><td><button type="button" data-k="${k}" aria-pressed="${!hidden.has(k)}" title="Göster / gizle"><i style="background:${col}"></i>${n}</button></td><td>${sc.counts[k].toLocaleString(LOC)}</td><td>${fmtN(sc.mw[k])}</td>${tr?`<td>${cov==null?"—":"%"+cov}</td>`:""}</tr>`;}).join("")}</tbody></table>
-    <div class="rlf"><button type="button" data-f="renew" aria-pressed="${[...hidden].sort().join()===NONRENEW.slice().sort().join()}">Yalnızca yenilenebilir</button><button type="button" data-f="all" aria-pressed="${hidden.size===0}">Hepsi</button></div>
-    <small>${note?note+" ":""}Satıra dokununca o tür gizlenir ya da gösterilir. Gönüllü verisi: bazı santraller eksik ya da gücü yazılmamış; 1 MW altı tesisler ve adı yazılmamış küçük güneş alanları gösterilmez.${gem?" Büyük santrallerin gücü ve OSM'de olmayan santraller Global Energy Monitor'dan.":""}${tr?` Kapsama, gücü yazılı santrallerin ${KURULU_ADI} kurulu gücüne oranıdır${gem?"; GEM verisi de Eylül 2026 sürümü. %100'ün üstü çift kayıt ya da sınıflandırma farkından gelebilir":""}.`:""} Deniz santralleri en yakın ülkeye atanır. © OpenStreetMap katkıcıları (ODbL), ${index.meta.fetched||""}.${gem?` Global Integrated Power Tracker, Global Energy Monitor, ${gem.release} (CC BY 4.0).`:""}</small>`;
+    return `<tr class="${hidden.has(k)?"off":""}"><td><button type="button" data-k="${k}" aria-pressed="${!hidden.has(k)}" title="${T("Göster / gizle","Show / hide")}"><i style="background:${col}"></i>${n}</button></td><td>${sc.counts[k].toLocaleString(LOC)}</td><td>${fmtN(sc.mw[k])}</td>${tr?`<td>${cov==null?"—":T("%"+cov,cov+"%")}</td>`:""}</tr>`;}).join("")}</tbody></table>
+    <div class="rlf"><button type="button" data-f="renew" aria-pressed="${[...hidden].sort().join()===NONRENEW.slice().sort().join()}">${T("Yalnızca yenilenebilir","Renewables only")}</button><button type="button" data-f="all" aria-pressed="${hidden.size===0}">${T("Hepsi","All")}</button></div>
+    <small>${note?note+" ":""}${T(`Satıra dokununca o tür gizlenir ya da gösterilir. Gönüllü verisi: bazı santraller eksik ya da gücü yazılmamış; 1 MW altı tesisler ve adı yazılmamış küçük güneş alanları gösterilmez.${gem?" Büyük santrallerin gücü ve OSM'de olmayan santraller Global Energy Monitor'dan.":""}${tr?` Kapsama, gücü yazılı santrallerin ${KURULU_ADI} kurulu gücüne oranıdır${gem?"; GEM verisi de Eylül 2026 sürümü. %100'ün üstü çift kayıt ya da sınıflandırma farkından gelebilir":""}.`:""} Deniz santralleri en yakın ülkeye atanır. © OpenStreetMap katkıcıları (ODbL), ${index.meta.fetched||""}.`,
+      `Tap a row to hide or show that type. Volunteer data: some plants are missing or have no recorded capacity; facilities under 1 MW and small unnamed solar fields are not shown.${gem?" Capacity of large plants, and plants missing from OSM, come from Global Energy Monitor.":""}${tr?` Coverage is recorded capacity as a share of installed capacity (${KURULU_ADI})${gem?"; the GEM data is also the September 2026 release. Values above 100% can come from duplicate entries or classification differences":""}.`:""} Offshore plants are assigned to the nearest country. © OpenStreetMap contributors (ODbL), ${index.meta.fetched||""}.`)}${gem?` Global Integrated Power Tracker, Global Energy Monitor, ${gem.release} (CC BY 4.0).`:""}</small>`;
 }
 // lejant düğmeleri: tür aç/kapa, kısayollar (olay yetkisi bir kez kutuya bağlanır)
 function onLegendClick(e){const b=e.target.closest("button");if(!b)return;

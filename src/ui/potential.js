@@ -9,7 +9,7 @@ const KEY="sebeke-pot", N=24, MAXZ=13;
 // tek renk tonu, beş kademe (paneldeki nokta sayısı): saydamlık arttıkça koyu harita üstünde ton parlaklaşır
 // rüzgâr için açık camgöbeği: lacivert deniz ve uydu görüntüsü üstünde mavi kaybolur
 const HUE={s:[242,180,44],w:[110,226,255]}, ALPHA=[0,0.08,0.2,0.36,0.54,0.72];
-const NAME={s:"Güneş",w:"Rüzgâr"};
+const NAME={s:T("Güneş","Solar"),w:T("Rüzgâr","Wind")};
 
 let mode=(()=>{try{const v=localStorage.getItem(KEY);return v==="s"||v==="w"?v:"off";}catch(e){return "off";}})();
 const grids=new Map(), waiting=new Map(), urls=new Map(), listeners=new Set(), tileListeners=new Set();
@@ -88,13 +88,14 @@ const ICON={off:'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="tr
 function legend(){
   const el=document.getElementById("potLegend");if(!el)return;el.hidden=mode==="off";if(mode==="off")return;
   const [r,g,b]=HUE[mode];
-  el.innerHTML=`<b>${NAME[mode]} potansiyeli</b><div class="pl-scale">${[1,2,3,4,5].map(n=>`<span><i style="background:rgba(${r},${g},${b},${ALPHA[n]+0.12})"></i>${"●".repeat(n)}</span>`).join("")}</div>
-    <small>${mode==="w"?"Rüzgâr: beklenen kapasite faktörü sınıfı (panelde ●●●○○ ≈ Türkiye filo ortalaması %33), NASA POWER yıllık ortalamalarından, TEİAŞ ve ENTSO-E 2025 ile kalibre":"Güneş: kaynak puanı (panelde ●●●○○), NASA POWER yıllık ortalamalarından"} (~50 km çözünürlük). Boş alanlarda kurulum yapılamaz. Tam değer için haritaya dokun.</small>`;
+  el.innerHTML=`<b>${T(`${NAME[mode]} potansiyeli`,`${NAME[mode]} potential`)}</b><div class="pl-scale">${[1,2,3,4,5].map(n=>`<span><i style="background:rgba(${r},${g},${b},${ALPHA[n]+0.12})"></i>${"●".repeat(n)}</span>`).join("")}</div>
+    <small>${T(`${mode==="w"?"Rüzgâr: beklenen kapasite faktörü sınıfı (panelde ●●●○○ ≈ Türkiye filo ortalaması %33), NASA POWER yıllık ortalamalarından, TEİAŞ ve ENTSO-E 2025 ile kalibre":"Güneş: kaynak puanı (panelde ●●●○○), NASA POWER yıllık ortalamalarından"} (~50 km çözünürlük). Boş alanlarda kurulum yapılamaz. Tam değer için haritaya dokun.`,
+      `${mode==="w"?"Wind: expected capacity factor class (●●●○○ in the panel ≈ Türkiye fleet average 33%), from NASA POWER annual averages, calibrated with TEİAŞ and ENTSO-E 2025":"Solar: resource score (●●●○○ in the panel), from NASA POWER annual averages"} (~50 km resolution). Nothing can be built in empty areas. Tap the map for the exact value.`)}</small>`;
 }
 function label(btn){
   btn.innerHTML=ICON[mode];btn.setAttribute("aria-pressed",String(mode!=="off"));
   btn.setAttribute("aria-label",mode==="off"?T("Potansiyel haritası: kapalı (güneşi göster)","Resource map: off (show solar)"):mode==="s"?T("Potansiyel haritası: güneş (rüzgârı göster)","Resource map: solar (show wind)"):T("Potansiyel haritası: rüzgâr (kapat)","Resource map: wind (turn off)"));
-  btn.title=mode==="off"?"Güneş / rüzgâr potansiyeli":`${NAME[mode]} potansiyeli`;
+  btn.title=mode==="off"?T("Güneş / rüzgâr potansiyeli","Solar / wind potential"):T(`${NAME[mode]} potansiyeli`,`${NAME[mode]} potential`);
 }
 export function setPotMode(m){
   mode=m;try{localStorage.setItem(KEY,m);}catch(e){}
