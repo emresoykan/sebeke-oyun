@@ -41,7 +41,7 @@ Her başlık için birincil kaynağı ara (araçlar oturumda yüklü değilse To
 Düzenli kontroller (başlık olmasa da):
 - **Her hafta:** son 7 günün PTF ortalaması (USD ve TL); oyunun Türkiye düzeyiyle kıyas yalnızca not olarak, kalibrasyon
   değişmez.
-- **Her ay başı:** EPİAŞ'ın yeni YEKDEM tablosu → `config.js` `YEKDEM` (`p`, `store`, `asOf`; dolar karşılığı ay başındaki
+- **Her ay başı:** EPİAŞ'ın yeni YEKDEM tablosu → `config.js` `YEKDEM` (`p`, `store`, `asOf` Türkçe ay adıyla, ör. "Kasım 2026": İngilizcesini sözlük kendisi çevirir; dolar karşılığı ay başındaki
   PTF dolar kuruyla). Son TEİAŞ aylık hidro verisi → `HYDRO.known` içindeki yılın tahmini.
 - **Çeyrekte bir:** tam fiyat kontrolü, `docs/kalibrasyon.md`'deki "Türkiye 2026 kontrolü" bölümünün yöntemiyle (EPİAŞ
   aylık USD ve TL, TEİAŞ hidro, TCMB reel kur). Yağışlı ya da kurak bir ilkbahardan sonra saat gruplarını da karşılaştır
@@ -61,7 +61,7 @@ Her madde dört gruptan birine girer (`docs/guncellemeler.md`):
 1. **Kural ya da tarife** → koda girer: `src/config.js` (YEKDEM, YEKA, GRID, HYDRO, CAPEX_M), `src/support.js` (CAP, H2SUB,
    CFD) ya da ilgili modül (`src/yekdem.js`, `src/yeka.js`, `src/grid.js`, `src/hydro.js`).
 2. **Fiyat kalibrasyonu girdisi** → haftalık değil; çeyreklik ya da yıllık tam veriyle, `docs/kalibrasyon.md`.
-3. **Yalnızca haber** → `src/data/realnews.js` (`id`, `d`: gelişmenin tarihi, `i`: simge, `t`: metin, kaynağıyla tutarlı
+3. **Yalnızca haber** → `src/data/realnews.js` (`id`, `d`: gelişmenin tarihi, `i`: simge, `t`: Türkçe metin, `en`: İngilizce metin; kaynağıyla tutarlı
    sayılar). Oyun takvimi o tarihe gelince haber bandında bir kez görünür.
 4. **Oyuna girmez** → oyunda karşılığı yok ya da gerçek şirket adı içerir.
 
@@ -70,9 +70,11 @@ değişikliği oyun dengesini belirgin etkiliyorsa (fiyat düzeyi, kurulum engel
 haber ve tarife güncellemelerinde onay bekleme.
 
 ## 4. Uygulama
-1. Değişiklikleri yap. Yeni kural için test ekle ya da ilgili testi genişlet (`scripts/test_*.cjs`).
+1. Değişiklikleri yap. Yeni kural için test ekle ya da ilgili testi genişlet (`scripts/test_*.cjs`). Oyun iki dilli
+   (Türkçe, İngilizce; `src/i18n.js`): oyuncuya görünen her yeni ya da değişen metin `T("Türkçe","English")` ile yazılır,
+   sayılar `dec`/`num` ile (elle ondalık virgül yok). Mevcut bir metni değiştirirken İngilizcesini de güncelle.
 2. Sürüm notu: oyuncunun fark edeceği değişiklik varsa `src/changelog.js` en üstüne kayıt (id: tarih; aynı gün ikinci
-   yayın `.2`).
+   yayın `.2`). Başlık ve her madde iki dilli: `T("…","…")`.
 3. Kayıt: `docs/guncellemeler.md` içinde haftanın tarihli bölümüne satır (gelişme, grup, oyundaki karşılığı, kaynak ve
    doğrulama). Erişilemeyen alan adlarını erişim notuna ekle.
 4. Belge: kural değiştiyse `README.md` ilgili bölümü.

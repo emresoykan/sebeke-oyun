@@ -1,6 +1,6 @@
 // --- Arkadaş ligi: oyuncular arası sıralama ve duyurular ---
 // Lig bir davet koduyla kurulur veya katılınır. Her oyun günü sonunda oyuncunun şirket adı, rengi, portföy değeri,
-// kurulu gücü, oyun günü ve ünvanı paylaşılır (kişi adı paylaşılmaz). Yeni bir eşik aşılınca (ör. 50 MW, 1 M$)
+// kurulu gücü, oyun günü ve unvanı paylaşılır (kişi adı paylaşılmaz). Yeni bir eşik aşılınca (ör. 50 MW, 1 M$)
 // lige duyuru düşer; diğer oyuncuların duyuruları haber bandında ve bildirim balonunda görünür.
 // Sunucu: Firebase (Firestore + anonim giriş). Yapılandırma VITE_FIREBASE_CONFIG ile gelir; yoksa lig gizlenir.
 // Skorlar oyuncunun tarayıcısında hesaplanır; sunucu kuralları biçimi ve sıklığı denetler ama hileyi tamamen önleyemez.
@@ -11,6 +11,7 @@ import { getProfile, TITLES, titleOf } from "./profile.js";
 import { fmt$ } from "./utils.js";
 import { news } from "./news.js";
 import { toast } from "./ui/fx.js";
+import { T } from "./i18n.js";
 
 const KEY="sebeke-league-v1", PUSH_MS=15000;
 const MW_STEPS=[10,25,50,100,200,300,500,750,1000,1500,2000], VAL_STEPS=[5e5,1e6,2.5e6];
@@ -48,12 +49,12 @@ function me(){
     mw:S.plants.reduce((a,p)=>a+p.mw,0),d:Math.max(1,S.dayNo|0),ti:TITLES.findIndex(t=>t[1]===titleOf(nw).n)};
 }
 export function feedText(f){
-  const co=f.co||"Bir oyuncu";
-  if(f.k==="join")return `${co} lige katıldı (${f.n} MW).`;
-  if(f.k==="mw")return `${co} ${f.n} MW kurulu güce ulaştı.`;
-  if(f.k==="val")return `${co} portföy değerini ${fmt$(f.n)}'a çıkardı.`;
-  if(f.k==="goal")return `${co} ${fmt$(GOAL)} hedefine ulaştı!`;
-  if(f.k==="title")return `${co} artık "${(TITLES[f.n]||TITLES[0])[1]}".`;
+  const co=f.co||T("Bir oyuncu","A player");
+  if(f.k==="join")return T(`${co} lige katıldı (${f.n} MW).`,`${co} joined the league (${f.n} MW).`);
+  if(f.k==="mw")return T(`${co} ${f.n} MW kurulu güce ulaştı.`,`${co} reached ${f.n} MW of installed capacity.`);
+  if(f.k==="val")return T(`${co} portföy değerini ${fmt$(f.n)}'a çıkardı.`,`${co} raised their portfolio value to ${fmt$(f.n)}.`);
+  if(f.k==="goal")return T(`${co} ${fmt$(GOAL)} hedefine ulaştı!`,`${co} reached the ${fmt$(GOAL)} goal!`);
+  if(f.k==="title")return T(`${co} artık "${(TITLES[f.n]||TITLES[0])[1]}".`,`${co} is now "${(TITLES[f.n]||TITLES[0])[1]}".`);
   return co;
 }
 
@@ -67,7 +68,7 @@ async function start(code){
       api.watchFeed(code,r=>{LG.feed=r;
         // ilk anlık görüntü geçmiştir: bildirim üretme; sonra gelen, başkasına ait ve yeni duyurular haber bandına düşer
         r.forEach(f=>{if(seen.has(f.id))return;seen.add(f.id);
-          if(!first&&f.uid!==LG.uid&&f.at>=joinedAt-60000){const t=feedText(f);news("🏆",t,"league");toast("🏆 Lig",t);}});
+          if(!first&&f.uid!==LG.uid&&f.at>=joinedAt-60000){const t=feedText(f);news("🏆",t,"league");toast(T("🏆 Lig","🏆 League"),t);}});
         first=false;emit();},fail)];
     await push(true);
   }catch(e){fail(e);}
@@ -99,7 +100,7 @@ function milestones(){
 function markCurrent(){const m=me(),top=(st,x)=>st.filter(t=>x>=t).pop()||0;S.lgSent={mw:top(MW_STEPS,m.mw),v:m.v>=5e6?5e6:top(VAL_STEPS,m.v),ti:m.ti};}
 
 export async function joinLeague(raw){
-  const code=normCode(raw);if(!codeOk(code))throw new Error("Kod 6-16 harf veya rakam olmalı.");
+  const code=normCode(raw);if(!codeOk(code))throw new Error(T("Kod 6-16 harf veya rakam olmalı.","The code must be 6-16 letters or digits."));
   if(LG.code)await leaveLeague(true);
   joinedAt=Date.now();store({code,joined:joinedAt});markCurrent();
   await start(code);

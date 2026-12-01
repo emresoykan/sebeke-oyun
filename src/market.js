@@ -15,6 +15,7 @@ import { sunRel, sunRelRaw, powerCurve } from "./weather.js";
 import { CAL, noonAmp } from "./calendar.js";
 import { spec } from "./profile.js";
 import { PV_GAIN, PV_K, CSP } from "./config.js";
+import { T } from "./i18n.js";
 
 export const K_SHORT=0.35, K_SURP=0.30;
 export const RENEW=["ges","res","off","flo","mar","fpv","spv"];
@@ -92,7 +93,7 @@ export function deskSummary(){
   const price=pw.map(v=>mw?v/mw:0);
   return {fc,cm,band,price,rev,mw,unc:n?su/n:0,fee:Math.round(mw*FC_FEE)};
 }
-export const uncLabel=u=>u<0.1?"Düşük":u<0.2?"Orta":"Yüksek";
+export const uncLabel=u=>u<0.1?T("Düşük","Low"):u<0.2?T("Orta","Medium"):T("Yüksek","High");
 // Saatlik uzlaştırma: piyasa başına sapma (gerçek − taahhüt); dengeleme modundaki batarya sapmayı kapatır
 export function settle(m,dev,pr,batts,st){
   let x=dev;

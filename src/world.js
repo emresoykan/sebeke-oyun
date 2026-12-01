@@ -4,11 +4,13 @@ import countries from "./data/countries.json";
 import terrain from "./data/terrain.json";
 import coast from "./data/coast.json";
 import cities from "./data/cities.json";
+import countryLabels from "./data/country-labels.json";
 import { PROTECTED } from "./data/protected.js";
 import { GHI, WS50 } from "./data/resource.js";
 import { urbanAt } from "./urban.js";
 import { landTR, coastKmTR, SHORE_KM } from "./coasttr.js";
 import { MARKETS, COAST_KM, SHALLOW_KM, FLOAT_KM } from "./config.js";
+import { EN } from "./i18n.js";
 
 const R=6371, rad=Math.PI/180;
 export function km(lat1,lon1,lat2,lon2){const a=Math.sin((lat2-lat1)*rad/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin((lon2-lon1)*rad/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(a)));}
@@ -148,6 +150,30 @@ export function countryList(){
   return C.map(c=>{let bb=null,ba=-1;c.polys.forEach(p=>{const b=bboxOf([p]),a=(b[2]-b[0])*(b[3]-b[1]);if(a>ba){ba=a;bb=b;}});
     return {n:c.n,a3:c.a3,en:c.en,lat:(bb[1]+bb[3])/2,lon:(bb[0]+bb[2])/2,span:Math.max(bb[2]-bb[0],bb[3]-bb[1])};});
 }
+// --- Görünen yer adları (İngilizce arayüz) ---
+// Kayıtta Türkçe ad saklanır (describe: t.city, t.country, t.a3); İngilizce seçiliyse görüntülerken çevrilir. Ülke:
+// country-labels.json "en" (Natural Earth NAME_EN, Türkiye için "Türkiye"; scripts/build_geo.py), ülke koduyla, kod yoksa
+// (rakip sahaları) Türkçe adla bulunur. Şehir: cities.json satırının dizin 8'i; yalnızca şehrin Türkçe bir adı (exonym) varsa
+// yazılır (Münih → Munich, Milano → Milan, Meksiko → Mexico City); yoksa Türkçe ad (Kırşehir, İzmir, Jinxi). Dizin 7'deki başka
+// adlar yalnızca arama içindir (Wikidata eşleştirme hataları içerir). Türkçede adlar olduğu gibi döner.
+const LBL_EN=new Map(countryLabels.features.map(f=>[f.properties.n,f.properties.en||f.properties.n]));
+const A3_N=new Map(C.map(c=>[c.a3,c.n])),N_A3=new Map(C.map(c=>[c.n,c.a3]));
+const rowEn=c=>c[8]||c[0];
+let CITY_EN=null;
+function cityEn(){if(CITY_EN)return CITY_EN;CITY_EN=new Map();
+  for(const c of cities){const en=rowEn(c),k=c[1]+"|"+c[0];if(!CITY_EN.has(k))CITY_EN.set(k,en);if(!CITY_EN.has(c[0]))CITY_EN.set(c[0],en);}
+  return CITY_EN;}
+// şehir satırının görünen adı (harita etiketleri, arama)
+export const cityRowName=c=>EN?rowEn(c):c[0];
+export const countryName=(n,a3)=>EN?LBL_EN.get(A3_N.get(a3))||LBL_EN.get(n)||n:n;
+// en yakın şehir başka ülkede olabilir (sınır yakını): ülke koduyla bulunmazsa yalnızca adla (en kalabalık aynı adlı şehir)
+export const cityName=(n,a3)=>EN&&n?cityEn().get(a3+"|"+n)||cityEn().get(n)||n:n;
+// sahanın ya da describe() sonucunun ülke ve şehir adı (o.a3 yoksa ülke kodu Türkçe ülke adından)
+export const countryOf=o=>o?countryName(o.country,o.a3):"";
+export const cityOf=o=>o?cityName(o.city,o.a3||N_A3.get(o.country)):"";
 // Bildirim ve panel metinleri için kısa yer adı ("Hamburg yakını, Almanya"). Şehir ülkeyle aynı adı taşıyorsa (Lüksemburg,
-// Kuveyt, Singapur …) ülke yinelenmez. Cümle içinde arkasına "yakınındaki" eklenmez: "yakını … yakınındaki" olur
-export function placeName(t){const c=t.country&&t.country!==t.city?t.country:"";return t.sea?`${t.city} açıkları${c?" ("+c+")":""}`:`${t.city} yakını${c?", "+c:""}`;}
+// Kuveyt, Singapur …) ülke yinelenmez. Cümle içinde arkasına "yakınındaki" eklenmez: "yakını … yakınındaki" olur.
+// İngilizcede "near Hamburg, Germany" / "off Sylt (Germany)"
+export function placeName(t){
+  if(EN){const ci=cityOf(t),co=countryOf(t),c=co&&co!==ci?co:"";return t.sea?`off ${ci}${c?" ("+c+")":""}`:`near ${ci}${c?", "+c:""}`;}
+  const c=t.country&&t.country!==t.city?t.country:"";return t.sea?`${t.city} açıkları${c?" ("+c+")":""}`:`${t.city} yakını${c?", "+c:""}`;}

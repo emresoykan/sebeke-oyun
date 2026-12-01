@@ -7,6 +7,7 @@ import { S } from "../state.js";
 import { sampleWx } from "../weather.js";
 import { snap, frac } from "../wxsite.js";
 import { CAL } from "../calendar.js";
+import { T } from "../i18n.js";
 
 const W=512,H=256,GW=96,GH=48,LAT0=85,CLOUD_H=6000,RING_H=3000,PREF="sebeke-wx-layer";
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -83,7 +84,7 @@ export function initWeatherLayer(v){
       color:new Cesium.CallbackProperty(()=>Cesium.Color.WHITE.withAlpha(alpha),false)})}});
   for(let i=0;i<5;i++)rings.push(viewer.entities.add({show:false,position:Cesium.Cartesian3.fromDegrees(0,0),
     polyline:{positions:[],width:2.5,material:new Cesium.PolylineDashMaterialProperty({color:Cesium.Color.fromCssColorString("#FF6B6B"),dashLength:18})},
-    label:{text:"⛈ Fırtına",font:"600 13px 'Bricolage Grotesque',system-ui,sans-serif",fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,
+    label:{text:T("⛈ Fırtına","⛈ Storm"),font:"600 13px 'Bricolage Grotesque',system-ui,sans-serif",fillColor:Cesium.Color.WHITE,outlineColor:Cesium.Color.BLACK,outlineWidth:3,
       style:Cesium.LabelStyle.FILL_AND_OUTLINE,horizontalOrigin:Cesium.HorizontalOrigin.CENTER,verticalOrigin:Cesium.VerticalOrigin.BOTTOM,pixelOffset:new Cesium.Cartesian2(0,-4),
       disableDepthTestDistance:Number.POSITIVE_INFINITY,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(0,7e6)}}));
   drawClouds();viewer.scene.preRender.addEventListener(update);

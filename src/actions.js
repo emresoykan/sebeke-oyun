@@ -1,5 +1,5 @@
 // --- Aksiyonlar ---
-import { LOC } from "./i18n.js";
+import { LOC, T } from "./i18n.js";
 import { BLOCK, REG, TECH, UNDO_MS, FIT } from "./config.js";
 import { describe, placeName } from "./world.js";
 import { S, save, addLog } from "./state.js";
@@ -41,17 +41,17 @@ export function undoFor(id){return undoValid()&&U.id===id?U:null;}
 export function undoLast(){
   if(!undoValid())return;const u=U;U=null;clearTimeout(uT);S.money+=u.c;
   if(u.kind==="land"){const o=S.sites[u.id];delete S.sites[u.id];S.sel={id:null,lat:o.lat,lon:o.lon};
-    addLog(`${o.sea?"Deniz alanı tahsisi":"Arazi alımı"} geri alındı: ${placeName(o)}. ${fmt$(u.c)} iade edildi.`);}
+    addLog(T(`${o.sea?"Deniz alanı tahsisi":"Arazi alımı"} geri alındı: ${placeName(o)}. ${fmt$(u.c)} iade edildi.`,`${o.sea?"Sea area allocation":"Land purchase"} undone: ${placeName(o)}. ${fmt$(u.c)} refunded.`));}
   else{const i=S.plants.findIndex(x=>x.t===u.id&&x.k===u.k&&x.q===u.q),p=S.plants[i];p.mw-=BLOCK;p.cost=(p.cost||0)-(u.cost??u.c);if(p.mw<=0)S.plants.splice(i,1);if(u.loan)dropLoan(u.loan);
     if(u.grid==="quota"&&S.grid)S.grid.used=Math.max(0,S.grid.used-BLOCK);else if(u.grid==="store"){const o=S.sites[u.id];o.depMW=Math.max(0,(o.depMW||0)-BLOCK);}
-    addLog(`${placeName(S.sites[u.id])}: +${BLOCK} MW ${TECH[u.k].n} geri alındı. ${fmt$(u.c)} iade edildi.`);}
+    addLog(T(`${placeName(S.sites[u.id])}: +${BLOCK} MW ${TECH[u.k].n} geri alındı. ${fmt$(u.c)} iade edildi.`,`${placeName(S.sites[u.id])}: +${BLOCK} MW ${TECH[u.k].n} undone. ${fmt$(u.c)} refunded.`));}
   refresh();window.dispatchEvent(new CustomEvent("sebeke:land"));
 }
 
 // Seçili noktada yeni saha aç (arazi satın al / deniz alanı kirala)
 export function buyLand(){const t=describe(S.sel.lat,S.sel.lon),c=landCost(t);if(S.money<c||rivalNear(t.lat,t.lon)||t.urban||t.shore||(!t.sea&&!allowed(t).length)||(t.deep&&locked("flo")))return;S.money-=c;
   const id="s"+(S.nextId++),sl=slopeCached(t.lat,t.lon);S.sites[id]={...t,permit:"none"};if(sl)S.sites[id].slope=sl;S.sel={id,lat:t.lat,lon:t.lon};
-  addLog(`${t.sea?"Deniz alanı tahsisi":"Arazi"} alındı: ${placeName(t)} (${REG[t.mreg].n} piyasası). Sıradaki adım: izin başvurusu.`);markUndo({kind:"land",id,c});refresh();window.dispatchEvent(new CustomEvent("sebeke:land"));}
+  addLog(T(`${t.sea?"Deniz alanı tahsisi":"Arazi"} alındı: ${placeName(t)} (${REG[t.mreg].n} piyasası). Sıradaki adım: izin başvurusu.`,`${t.sea?"Sea area allocated":"Land bought"}: ${placeName(t)} (${REG[t.mreg].n} market). Next step: permit application.`));markUndo({kind:"land",id,c});refresh();window.dispatchEvent(new CustomEvent("sebeke:land"));}
 // opt: reddedilen başvurudan sonra seçilen yol (rules.js permitOptions); yoksa normal başvuru.
 // Eğitimde uygun ilk sahanın ilk başvurusu onaylanır ve kısa sürer (tutorial.js easyPermit; t.tg sonuçlanınca silinir).
 export function applyPermit(id,opt="n"){const t=S.sites[id];if(!t||(t.permit!=="none"&&t.permit!=="rejected"))return;
@@ -60,8 +60,8 @@ export function applyPermit(id,opt="n"){const t=S.sites[id];if(!t||(t.permit!=="
   if(easy){t.tg=1;ob().g=1;}
   if(o.k==="small")t.cap=SHRINK_MW;
   Object.assign(t,{permit:"pending",days:d,pk:o.k});
-  const how={ced:" Ek ÇED çalışmasıyla.",small:` Proje ${SHRINK_MW} MW'a küçültüldü.`,local:" Yerel ortakla."}[o.k]||"";
-  addLog(`${placeName(t)}: izin başvurusu yapıldı, inceleme yaklaşık ${d} gün sürecek.${how}`);refresh();window.dispatchEvent(new CustomEvent("sebeke:permit"));}
+  const how=T({ced:" Ek ÇED çalışmasıyla.",small:` Proje ${SHRINK_MW} MW'a küçültüldü.`,local:" Yerel ortakla."},{ced:" With an additional EIA (ÇED) study.",small:` Project scaled down to ${SHRINK_MW} MW.`,local:" With a local partner."})[o.k]||"";
+  addLog(T(`${placeName(t)}: izin başvurusu yapıldı, inceleme yaklaşık ${d} gün sürecek.${how}`,`${placeName(t)}: permit application filed, the review will take about ${d===1?"1 day":`${d} days`}.${how}`));refresh();window.dispatchEvent(new CustomEvent("sebeke:permit"));}
 // Santral kur: aynı sahada aynı teknoloji ve ekipman kademesi tek kayıtta birikir; yatırılan tutar (cost) portföy değerine girer.
 // loan: yatırımın bir kısmı banka kredisiyle (loans.js); nakitten yalnızca özsermaye payı düşer, borç portföy değerinden çıkar
 export function build(id,k,q="std",loan=false){const lt=loan?loanTerms(id,k,q):null;if(loan&&!(lt&&lt.debt>0))return;
@@ -70,17 +70,17 @@ export function build(id,k,q="std",loan=false){const lt=loan?loanTerms(id,k,q):n
   const o=S.sites[id],drill=k==="jes"&&o.well==null;
   // JES: ilk kuyu sondajı rezervuarın verimini ortaya çıkarır (sondaj riski); sahadaki sonraki bloklar aynı rezervuarı kullanır
   if(k==="jes"&&o.well==null){o.well=+(0.55+Math.random()*0.55).toFixed(2);
-    const r=o.well>=0.95?"beklenenden iyi":o.well>=0.8?"beklendiği gibi":o.well>=0.68?"beklenenden zayıf":"hayal kırıklığı";
-    addLog(`${placeName(o)}: jeotermal sondaj tamamlandı, rezervuar ${r} (beklenenin %${Math.round(o.well*100)}'i). Sahadaki tüm JES blokları bu verimle üretir.`);}
+    const r=o.well>=0.95?T("beklenenden iyi","better than expected"):o.well>=0.8?T("beklendiği gibi","as expected"):o.well>=0.68?T("beklenenden zayıf","weaker than expected"):T("hayal kırıklığı","disappointing");
+    addLog(T(`${placeName(o)}: jeotermal sondaj tamamlandı, rezervuar ${r} (beklenenin %${Math.round(o.well*100)}'i). Sahadaki tüm JES blokları bu verimle üretir.`,`${placeName(o)}: geothermal drilling complete, reservoir ${r} (${Math.round(o.well*100)}% of expected). All geothermal blocks at this site generate at this yield.`));}
   let p=S.plants.find(x=>x.t===id&&x.k===k&&x.q===q);
   if(p){p.mw+=BLOCK;p.cost=(p.cost||0)+c;}else{p={t:id,k,q,mw:BLOCK,soc:0,cost:c,m:o.mreg};S.plants.push(p);} // m: piyasa (proje ekonomisinde yatırım katsayısı)
   yekBuilt(id,k); // YEKDEM: sahanın ilk uygun santralinin işletmeye girdiği tarih (yeni saha o yıl da katılabilir)
   // ilk yenilenebilir santral: sahası alım garantisi kapsamına girer (config.js FIT)
   if(!S.fitDone&&["ges","res","off","flo","mar","fpv","spv"].includes(k)){S.fitDone=1;const days=Math.round(FIT.years*ECON_YEAR);o.fit={p:FIT.p,until:S.dayNo+days};
-    addLog(`${placeName(o)}: ilk projen alım garantisi kapsamında. Piyasa fiyatı ${FIT.p} $/MWh'nin altına düştüğü saatlerde fark ödenir (${FIT.years} ekonomik yıl, ${days} oyun günü).`);}
+    addLog(T(`${placeName(o)}: ilk projen alım garantisi kapsamında. Piyasa fiyatı ${FIT.p} $/MWh'nin altına düştüğü saatlerde fark ödenir (${FIT.years} ekonomik yıl, ${days} oyun günü).`,`${placeName(o)}: your first project is covered by a feed-in tariff. In hours when the market price falls below ${FIT.p} $/MWh, the difference is paid to you (${FIT.years} economic years, ${days} game days).`));}
   // rüzgâr santrali kurulurken türbinler o saatte esen rüzgâra bakacak şekilde dizilir (sitemodel.js buildSite); sahadaki
   // sonraki bloklar aynı yönde eklenir
-  let wd="";if((k==="res"||k==="off"||k==="flo")&&o.wdir==null){o.wdir=Math.round(siteWx(o).dir);wd=`; türbinler ${dirName(o.wdir)} rüzgârına dönük dizildi`;}
+  let wd="";if((k==="res"||k==="off"||k==="flo")&&o.wdir==null){o.wdir=Math.round(siteWx(o).dir);wd=T(`; türbinler ${dirName(o.wdir)} rüzgârına dönük dizildi`,`; turbines lined up facing the ${dirName(o.wdir)} wind`);}
   if(k==="hes")newDayHydro(p);
   if(k==="bes")planBio(p,S.hour);
   if(k==="phs")planStore(p);
@@ -92,7 +92,8 @@ export function build(id,k,q="std",loan=false){const lt=loan?loanTerms(id,k,q):n
   if(k==="h2")planH2(p,S.hour);
   if(k==="csp")planCSP(p,S.hour);
   sfx("build");
-  addLog(`${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} kuruldu (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} banka kredisi (%${Math.round(lt.gear*100)} borç, ${L.n} gün vade, ilk ${L.g} gün yalnızca faiz, sonra günlük taksit ${fmt$(L.ds)})`:""}${wd}.`);
+  addLog(T(`${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} kuruldu (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} banka kredisi (%${Math.round(lt.gear*100)} borç, ${L.n} gün vade, ilk ${L.g} gün yalnızca faiz, sonra günlük taksit ${fmt$(L.ds)})`:""}${wd}.`,
+    `${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} built (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} bank loan (${Math.round(lt.gear*100)}% debt, ${L.n}-day term, interest only for the first ${L.g} days, then a daily instalment of ${fmt$(L.ds)})`:""}${wd}.`));
   if(drill){U=null;clearTimeout(uT);}else markUndo({kind:"build",id,k,q,c:pay,cost:c,loan:L?L.id:null,grid:gw});
   refresh();window.dispatchEvent(new CustomEvent("sebeke:build"));}
 
@@ -104,5 +105,6 @@ export function sellSite(id){const f=saleOffer(id);if(!f||!f.ok)return null;cons
   delete S.sites[id];if(U&&U.id===id){U=null;clearTimeout(uT);}
   if(S.sel.id===id)S.sel={id:null,lat:o.lat,lon:o.lon};
   const st=S.stats;st.sold=(st.sold||0)+1;st.saleGain=(st.saleGain||0)+f.gain;
-  addLog(`${placeName(o)} satıldı: ${fmt$(f.price)}${f.debt>0?`, ${fmt$(f.debt)} kredi kapatıldı, nakde ${fmt$(f.net)} geçti`:""}. Defter değerine göre ${f.gain>=0?"kâr":"zarar"}: ${fmt$(Math.abs(f.gain))}.`);
+  addLog(T(`${placeName(o)} satıldı: ${fmt$(f.price)}${f.debt>0?`, ${fmt$(f.debt)} kredi kapatıldı, nakde ${fmt$(f.net)} geçti`:""}. Defter değerine göre ${f.gain>=0?"kâr":"zarar"}: ${fmt$(Math.abs(f.gain))}.`,
+    `${placeName(o)} sold: ${fmt$(f.price)}${f.debt>0?`, ${fmt$(f.debt)} of loans repaid, ${fmt$(f.net)} added to cash`:""}. ${f.gain>=0?"Gain":"Loss"} against book value: ${fmt$(Math.abs(f.gain))}.`));
   sfx("coin");refresh();window.dispatchEvent(new CustomEvent("sebeke:sell",{detail:f}));return f;}

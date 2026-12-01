@@ -2,6 +2,7 @@
 // Oyun 20 Mart 2026'da (ilkbahar ekinoksu) başlar; her oyun günü takvimi 3 gün ilerletir, böylece bir yıl 120 oyun
 // gününde geçer. Güneşin eğimi (deklinasyon) gün uzunluğunu, öğle güneşinin yüksekliğini ve hava sistemlerinin
 // enlemini belirler; aylık talep çarpanı fiyatları etkiler. DOM'a bağımlı değildir.
+import { T } from "./i18n.js";
 const DAY_MS=864e5, START=Date.UTC(2026,2,20), STEP=3, RAD=Math.PI/180;
 export const CAL_STEP=STEP; // bir oyun günü kaç takvim günü
 export const TR_LAT=39, SOLAR_NOON=12.7; // Türkiye saatiyle (UTC+3) ortalama öğle
@@ -11,12 +12,13 @@ export const doyOf=d=>Math.floor((d-Date.UTC(d.getUTCFullYear(),0,1))/DAY_MS)+1;
 // güneşin eğimi (derece): yazın +23,4, kışın −23,4
 export const declOf=d=>23.44*Math.sin(2*Math.PI*(284+doyOf(d))/365);
 
-export const AYLAR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+export const AYLAR=T(["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],
+  ["January","February","March","April","May","June","July","August","September","October","November","December"]);
 export const fmtDate=d=>`${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 // mevsim (kuzey yarımküreye göre; güney yarımkürede tersi)
 export function seasonOf(d,lat=TR_LAT){
   let m=d.getUTCMonth();if(lat<0)m=(m+6)%12;
-  return m>=2&&m<=4?{k:"spr",n:"İlkbahar",i:"🌸"}:m>=5&&m<=7?{k:"sum",n:"Yaz",i:"☀️"}:m>=8&&m<=10?{k:"aut",n:"Sonbahar",i:"🍂"}:{k:"win",n:"Kış",i:"❄️"};
+  return m>=2&&m<=4?{k:"spr",n:T("İlkbahar","Spring"),i:"🌸"}:m>=5&&m<=7?{k:"sum",n:T("Yaz","Summer"),i:"☀️"}:m>=8&&m<=10?{k:"aut",n:T("Sonbahar","Autumn"),i:"🍂"}:{k:"win",n:T("Kış","Winter"),i:"❄️"};
 }
 
 // Gün uzunluğu (saat) ve öğle güneşinin göreli yüksekliği (ekinoksa göre) bir enlem için

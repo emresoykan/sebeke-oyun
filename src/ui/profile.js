@@ -1,5 +1,5 @@
 // --- Oyuncu profili arayüzü: başlıktaki rozet, ilk açılışta şirket kurma formu ve profil penceresi ---
-import { LOC } from "../i18n.js";
+import { LOC, T } from "../i18n.js";
 import { RIVALS, rivalValue, rivalMW } from "../rivals.js";
 import { S } from "../state.js";
 import { TECH } from "../config.js";
@@ -20,7 +20,7 @@ function avatarStyle(c){
 }
 export function renderProfileChip(){
   const el=document.getElementById("profileBtn"),P=getProfile();if(!el)return;
-  if(!P){el.innerHTML=`<span class="avatar">?</span><span><b>Profil oluştur</b></span>`;return;}
+  if(!P){el.innerHTML=`<span class="avatar">?</span><span><b>${T("Profil oluştur","Create profile")}</b></span>`;return;}
   const t=titleOf(netWorth());
   el.innerHTML=`<span class="avatar" style="${avatarStyle(P.color)}">${esc(initials(P.company))}</span><span><b>${esc(P.company)}</b><small>${t.n} • ${SPECS[P.spec].n}</small></span>`;
 }
@@ -29,14 +29,14 @@ export function renderProfileChip(){
 function formHtml(P){
   const locked=!!P&&(S.plants.length>0||S.dayNo>1),cur=P||{name:"",company:"",color:COLORS[0],spec:"eng"};
   return `<form method="dialog" class="pform">
-    <h3>${P?"Profili düzenle":"Şirketini kur"}</h3>
-    ${P?"":`<p class="pmuted">Yenilenebilir enerji şirketinin adını koy ve uzmanlığını seç. Uzmanlık oyunun bir mekaniğini sana kolaylaştırır.</p>`}
-    <label>Adın<input name="name" required maxlength="24" autocomplete="nickname" value="${esc(cur.name)}"></label>
-    <label>Şirket adı<input name="company" required maxlength="28" value="${esc(cur.company)}"></label>
-    <fieldset class="pcolors"><legend>Şirket rengi</legend>${COLORS.map(c=>`<label><input type="radio" name="color" value="${c}" ${c===cur.color?"checked":""}><span style="background:${c}"></span></label>`).join("")}</fieldset>
-    <fieldset class="pspecs" ${locked?"disabled":""}><legend>Uzmanlık${locked?" (oyun başladı, değiştirilemez)":""}</legend>
+    <h3>${P?T("Profili düzenle","Edit profile"):T("Şirketini kur","Found your company")}</h3>
+    ${P?"":`<p class="pmuted">${T("Yenilenebilir enerji şirketinin adını koy ve uzmanlığını seç. Uzmanlık oyunun bir mekaniğini sana kolaylaştırır.","Name your renewable energy company and choose your specialisation. Your specialisation makes one game mechanic easier for you.")}</p>`}
+    <label>${T("Adın","Your name")}<input name="name" required maxlength="24" autocomplete="nickname" value="${esc(cur.name)}"></label>
+    <label>${T("Şirket adı","Company name")}<input name="company" required maxlength="28" value="${esc(cur.company)}"></label>
+    <fieldset class="pcolors"><legend>${T("Şirket rengi","Company colour")}</legend>${COLORS.map(c=>`<label><input type="radio" name="color" value="${c}" ${c===cur.color?"checked":""}><span style="background:${c}"></span></label>`).join("")}</fieldset>
+    <fieldset class="pspecs" ${locked?"disabled":""}><legend>${T("Uzmanlık","Specialisation")}${locked?T(" (oyun başladı, değiştirilemez)"," (game started, cannot be changed)"):""}</legend>
       ${Object.entries(SPECS).map(([k,v])=>`<label><input type="radio" name="spec" value="${k}" ${k===cur.spec?"checked":""}><span><b>${v.n}</b><small>${v.d}</small></span></label>`).join("")}</fieldset>
-    <div class="pact">${P?`<button value="cancel" formnovalidate>Vazgeç</button>`:""}<button class="pri" value="ok">${P?"Kaydet":"Başla"}</button></div>
+    <div class="pact">${P?`<button value="cancel" formnovalidate>${T("Vazgeç","Cancel")}</button>`:""}<button class="pri" value="ok">${P?T("Kaydet","Save"):T("Başla","Start")}</button></div>
   </form>`;
 }
 function openForm(P){
@@ -64,21 +64,21 @@ function openView(){
   d.innerHTML=`<div class="pview">
     <div class="phead"><span class="avatar big" style="${avatarStyle(P.color)}">${esc(initials(P.company))}</span>
       <div><h3>${esc(P.company)}</h3><div class="pmuted">${esc(P.name)} • ${SPECS[P.spec].n}</div></div></div>
-    <div class="ptitle"><div><b>${t.n}</b>${t.next?`<span class="pmuted"> → ${t.next} (${fmt$(t.need)} portföy)</span>`:""}</div><div class="goal"><div style="width:${Math.round(t.pct*100)}%"></div></div></div>
+    <div class="ptitle"><div><b>${t.n}</b>${t.next?`<span class="pmuted"> → ${t.next} (${T(`${fmt$(t.need)} portföy`,`${fmt$(t.need)} portfolio`)})</span>`:""}</div><div class="goal"><div style="width:${Math.round(t.pct*100)}%"></div></div></div>
     <div class="pmuted pspec">${SPECS[P.spec].d}</div>
     <div class="pstats">
-      <div><small>Portföy değeri</small><b>${fmt$(nw)}</b></div><div><small>Gün</small><b>${S.dayNo}</b></div>
-      <div><small>Kurulu güç</small><b>${mw} MW</b></div><div><small>Saha / piyasa</small><b>${Object.keys(S.sites).length} / ${marketCount(S)}</b></div>
-      <div><small>Toplam üretim</small><b>${Math.round(st.mwh).toLocaleString(LOC)} MWh</b></div><div><small>Toplam net gelir</small><b class="${st.net<0?"neg":"pos"}">${fmt$(st.net)}</b></div>
-      <div><small>En iyi gün</small><b>${st.best?`${fmt$(st.best.net)} (Gün ${st.best.day})`:"–"}</b></div><div><small>Arıza</small><b>${st.outages}</b></div>
+      <div><small>${T("Portföy değeri","Portfolio value")}</small><b>${fmt$(nw)}</b></div><div><small>${T("Gün","Day")}</small><b>${S.dayNo}</b></div>
+      <div><small>${T("Kurulu güç","Installed capacity")}</small><b>${mw} MW</b></div><div><small>${T("Saha / piyasa","Sites / markets")}</small><b>${Object.keys(S.sites).length} / ${marketCount(S)}</b></div>
+      <div><small>${T("Toplam üretim","Total generation")}</small><b>${Math.round(st.mwh).toLocaleString(LOC)} MWh</b></div><div><small>${T("Toplam net gelir","Total net income")}</small><b class="${st.net<0?"neg":"pos"}">${fmt$(st.net)}</b></div>
+      <div><small>${T("En iyi gün","Best day")}</small><b>${st.best?`${fmt$(st.best.net)} (${T("Gün","Day")} ${st.best.day})`:"–"}</b></div><div><small>${T("Arıza","Breakdowns")}</small><b>${st.outages}</b></div>
     </div>
-    ${S.rivals?`<h4>Sıralama <span class="pmuted">portföy değerine göre</span></h4><ol class="prank">${[{n:P.company,c:P.color,v:nw,mw,me:true},...RIVALS.map(r=>({n:r.n,c:r.c,v:rivalValue(r.id),mw:rivalMW(r.id)}))]
+    ${S.rivals?`<h4>${T("Sıralama","Ranking")} <span class="pmuted">${T("portföy değerine göre","by portfolio value")}</span></h4><ol class="prank">${[{n:P.company,c:P.color,v:nw,mw,me:true},...RIVALS.map(r=>({n:r.n,c:r.c,v:rivalValue(r.id),mw:rivalMW(r.id)}))]
       .sort((a,b)=>b.v-a.v).map(x=>`<li class="${x.me?"me":""}"><i style="background:${x.c}"></i><b>${esc(x.n)}</b><span>${x.mw} MW</span><span>${fmt$(x.v)}</span></li>`).join("")}</ol>`:""}
-    ${mw?`<h4>Filo</h4><div class="pfleet">${byTech.map(([k,v])=>`<span style="${techVars(TECH[k].c)}">${TECH[k].n} ${v} MW</span>`).join("")}</div>
+    ${mw?`<h4>${T("Filo","Fleet")}</h4><div class="pfleet">${byTech.map(([k,v])=>`<span style="${techVars(TECH[k].c)}">${TECH[k].n} ${v} MW</span>`).join("")}</div>
       <div class="pfleet tiers">${byTier.filter(x=>x[1]).map(([q,v])=>`<span class="t-${q}">${TIERS[q]} ${v} MW</span>`).join("")}</div>`:""}
-    <h4>Rozetler <span class="pmuted">${got.size}/${ACH.length}</span></h4>
+    <h4>${T("Rozetler","Badges")} <span class="pmuted">${got.size}/${ACH.length}</span></h4>
     <ul class="pach">${ACH.map(a=>`<li class="${got.has(a.id)?"on":""}" title="${esc(a.d)}"><b>${got.has(a.id)?"✓ ":""}${a.n}</b><small>${a.d}</small></li>`).join("")}</ul>
-    <div class="pact"><button data-a="edit">Profili düzenle</button><button class="pri" data-a="close">Kapat</button></div>
+    <div class="pact"><button data-a="edit">${T("Profili düzenle","Edit profile")}</button><button class="pri" data-a="close">${T("Kapat","Close")}</button></div>
   </div>`;
   d.querySelector('[data-a="edit"]').onclick=()=>openForm(P);
   d.querySelector('[data-a="close"]').onclick=()=>d.close();

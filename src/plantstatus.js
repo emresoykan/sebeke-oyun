@@ -7,6 +7,7 @@ import { sunRel, powerCurve } from "./weather.js";
 import { production, PV } from "./market.js";
 import { PHS_H, CSP, PV_GAIN, PV_K } from "./config.js";
 import { CAL, noonAmp } from "./calendar.js";
+import { T } from "./i18n.js";
 
 export function plantStatus(id){
   const o=S.sites[id],M=o&&D[o.mreg],h=Math.min(S.hour,23),out={hour:h,night:shape(h)===0};
@@ -32,24 +33,28 @@ export function plantStatus(id){
   return out;
 }
 
-const DOWN={res:"RES",off:"Offshore",flo:"Yüzer RES",ges:"GES",fpv:"Yüzer GES",spv:"Deniz GES",csp:"CSP",hes:"HES",phs:"Pompaj HES",jes:"JES",bes:"Biyokütle",mar:"Deniz",batt:"Batarya",h2:"Elektrolizör"};
+const DOWN=T({res:"RES",off:"Offshore",flo:"Yüzer RES",ges:"GES",fpv:"Yüzer GES",spv:"Deniz GES",csp:"CSP",hes:"HES",phs:"Pompaj HES",jes:"JES",bes:"Biyokütle",mar:"Deniz",batt:"Batarya",h2:"Elektrolizör"},
+  {res:"Wind",off:"Offshore wind",flo:"Floating wind",ges:"Solar",fpv:"Floating solar",spv:"Offshore solar",csp:"CSP",hes:"Hydro",phs:"Pumped hydro",jes:"Geothermal",bes:"Biomass",mar:"Marine",batt:"Battery",h2:"Electrolyser"});
 export function statusText(st){
-  const pct=f=>"%"+Math.round(f*100),parts=[];
-  for(const k in DOWN)if(st[k]&&st[k].down){parts.push(`${DOWN[k]}: arızalı, onarılıyor`);delete st[k];}
-  if(st.res)parts.push(st.res.cut?"RES: fırtına, türbinler kesme hızında durdu":st.res.f<0.03?"RES: rüzgâr yok, türbinler durdu":`RES: ${pct(st.res.f)} kapasiteyle üretiyor`);
-  if(st.off)parts.push(st.off.cut?"Offshore: fırtına, türbinler durdu":st.off.f<0.03?"Offshore: rüzgâr yok":`Offshore: ${pct(st.off.f)} kapasiteyle üretiyor`);
-  if(st.flo)parts.push(st.flo.cut?"Yüzer RES: fırtına, türbinler durdu (platform güvende)":st.flo.f<0.03?"Yüzer RES: rüzgâr yok":`Yüzer RES: ${pct(st.flo.f)} kapasiteyle üretiyor`);
-  if(st.ges)parts.push(st.ges.snow&&st.ges.f>0.005?`GES: paneller karla kaplı, ${pct(st.ges.f)} kapasite`:st.ges.curt?"GES: fiyat sıfır, üretim kısıldı":st.ges.f<0.03?"GES: gece, üretim yok":`GES: ${pct(st.ges.f)} kapasiteyle üretiyor`);
-  if(st.fpv)parts.push(st.fpv.snow&&st.fpv.f>0.005?`Yüzer GES: paneller karla kaplı, ${pct(st.fpv.f)} kapasite`:st.fpv.curt?"Yüzer GES: fiyat sıfır, üretim kısıldı":st.fpv.f<0.03?"Yüzer GES: gece, üretim yok":`Yüzer GES: ${pct(st.fpv.f)} kapasiteyle üretiyor`);
-  if(st.spv)parts.push(st.spv.snow&&st.spv.f>0.005?`Deniz GES: paneller karla kaplı, ${pct(st.spv.f)} kapasite`:st.spv.curt?"Deniz GES: fiyat sıfır, üretim kısıldı":st.spv.f<0.03?"Deniz GES: gece, üretim yok":`Deniz GES: ${pct(st.spv.f)} kapasiteyle üretiyor`);
-  if(st.csp)parts.push(`CSP: tuz deposu ${pct(st.csp.tank)} dolu`+(st.csp.run?", türbin çalışıyor":st.csp.sun?", güneşi depoluyor":", bekliyor"));
-  if(st.hes)parts.push(st.hes.run?"HES: türbinler çalışıyor":"HES: su biriktiriyor");
-  if(st.jes)parts.push(`JES: ${pct(st.jes.f)} kapasiteyle sürekli üretiyor`);
-  if(st.bes)parts.push(st.bes.run?"Biyokütle: fiyat yakıt maliyetinin üstünde, çalışıyor":"Biyokütle: fiyat düşük, yakıt yakmıyor");
-  if(st.mar)parts.push(st.mar.f<0.03?"Deniz: gelgit dönüyor, akıntı durgun":`Deniz: ${pct(st.mar.f)} kapasite (${st.mar.tide?"gelgit akıntısı":"dalga"})`);
-  if(st.phs)parts.push(`Pompaj HES: üst hazne ${pct(st.phs.soc)} dolu`+(st.phs.chg?", su pompalanıyor":st.phs.dis?", türbinler çalışıyor":", beklemede"));
-  if(st.h2)parts.push(st.h2.run?"Elektrolizör: elektrik ucuz, hidrojen üretiyor":"Elektrolizör: elektrik pahalı, bekliyor");
-  if(st.batt)parts.push(`Batarya: ${pct(st.batt.soc)} dolu`+(st.batt.chg?", şarj oluyor":st.batt.dis?", deşarj ediyor":", beklemede"));
+  const pct=f=>T("%"+Math.round(f*100),Math.round(f*100)+"%"),parts=[];
+  for(const k in DOWN)if(st[k]&&st[k].down){parts.push(T(`${DOWN[k]}: arızalı, onarılıyor`,`${DOWN[k]}: broken down, under repair`));delete st[k];}
+  if(st.res)parts.push(st.res.cut?T("RES: fırtına, türbinler kesme hızında durdu","Wind: storm, turbines stopped at cut-out speed"):st.res.f<0.03?T("RES: rüzgâr yok, türbinler durdu","Wind: no wind, turbines stopped"):T(`RES: ${pct(st.res.f)} kapasiteyle üretiyor`,`Wind: generating at ${pct(st.res.f)} of capacity`));
+  if(st.off)parts.push(st.off.cut?T("Offshore: fırtına, türbinler durdu","Offshore wind: storm, turbines stopped"):st.off.f<0.03?T("Offshore: rüzgâr yok","Offshore wind: no wind"):T(`Offshore: ${pct(st.off.f)} kapasiteyle üretiyor`,`Offshore wind: generating at ${pct(st.off.f)} of capacity`));
+  if(st.flo)parts.push(st.flo.cut?T("Yüzer RES: fırtına, türbinler durdu (platform güvende)","Floating wind: storm, turbines stopped (platform safe)"):st.flo.f<0.03?T("Yüzer RES: rüzgâr yok","Floating wind: no wind"):T(`Yüzer RES: ${pct(st.flo.f)} kapasiteyle üretiyor`,`Floating wind: generating at ${pct(st.flo.f)} of capacity`));
+  if(st.ges)parts.push(st.ges.snow&&st.ges.f>0.005?T(`GES: paneller karla kaplı, ${pct(st.ges.f)} kapasite`,`Solar: panels covered in snow, ${pct(st.ges.f)} of capacity`):st.ges.curt?T("GES: fiyat sıfır, üretim kısıldı","Solar: price at zero, output curtailed"):st.ges.f<0.03?T("GES: gece, üretim yok","Solar: night, no generation"):T(`GES: ${pct(st.ges.f)} kapasiteyle üretiyor`,`Solar: generating at ${pct(st.ges.f)} of capacity`));
+  if(st.fpv)parts.push(st.fpv.snow&&st.fpv.f>0.005?T(`Yüzer GES: paneller karla kaplı, ${pct(st.fpv.f)} kapasite`,`Floating solar: panels covered in snow, ${pct(st.fpv.f)} of capacity`):st.fpv.curt?T("Yüzer GES: fiyat sıfır, üretim kısıldı","Floating solar: price at zero, output curtailed"):st.fpv.f<0.03?T("Yüzer GES: gece, üretim yok","Floating solar: night, no generation"):T(`Yüzer GES: ${pct(st.fpv.f)} kapasiteyle üretiyor`,`Floating solar: generating at ${pct(st.fpv.f)} of capacity`));
+  if(st.spv)parts.push(st.spv.snow&&st.spv.f>0.005?T(`Deniz GES: paneller karla kaplı, ${pct(st.spv.f)} kapasite`,`Offshore solar: panels covered in snow, ${pct(st.spv.f)} of capacity`):st.spv.curt?T("Deniz GES: fiyat sıfır, üretim kısıldı","Offshore solar: price at zero, output curtailed"):st.spv.f<0.03?T("Deniz GES: gece, üretim yok","Offshore solar: night, no generation"):T(`Deniz GES: ${pct(st.spv.f)} kapasiteyle üretiyor`,`Offshore solar: generating at ${pct(st.spv.f)} of capacity`));
+  if(st.csp)parts.push(T(`CSP: tuz deposu ${pct(st.csp.tank)} dolu`+(st.csp.run?", türbin çalışıyor":st.csp.sun?", güneşi depoluyor":", bekliyor"),
+    `CSP: salt tank ${pct(st.csp.tank)} full`+(st.csp.run?", turbine running":st.csp.sun?", storing sunlight":", waiting")));
+  if(st.hes)parts.push(st.hes.run?T("HES: türbinler çalışıyor","Hydro: turbines running"):T("HES: su biriktiriyor","Hydro: storing water"));
+  if(st.jes)parts.push(T(`JES: ${pct(st.jes.f)} kapasiteyle sürekli üretiyor`,`Geothermal: generating steadily at ${pct(st.jes.f)} of capacity`));
+  if(st.bes)parts.push(st.bes.run?T("Biyokütle: fiyat yakıt maliyetinin üstünde, çalışıyor","Biomass: price above fuel cost, running"):T("Biyokütle: fiyat düşük, yakıt yakmıyor","Biomass: price low, not burning fuel"));
+  if(st.mar)parts.push(st.mar.f<0.03?T("Deniz: gelgit dönüyor, akıntı durgun","Marine: tide turning, current slack"):T(`Deniz: ${pct(st.mar.f)} kapasite (${st.mar.tide?"gelgit akıntısı":"dalga"})`,`Marine: ${pct(st.mar.f)} of capacity (${st.mar.tide?"tidal current":"wave"})`));
+  if(st.phs)parts.push(T(`Pompaj HES: üst hazne ${pct(st.phs.soc)} dolu`+(st.phs.chg?", su pompalanıyor":st.phs.dis?", türbinler çalışıyor":", beklemede"),
+    `Pumped hydro: upper reservoir ${pct(st.phs.soc)} full`+(st.phs.chg?", pumping water":st.phs.dis?", turbines running":", on standby")));
+  if(st.h2)parts.push(st.h2.run?T("Elektrolizör: elektrik ucuz, hidrojen üretiyor","Electrolyser: power is cheap, producing hydrogen"):T("Elektrolizör: elektrik pahalı, bekliyor","Electrolyser: power is expensive, waiting"));
+  if(st.batt)parts.push(T(`Batarya: ${pct(st.batt.soc)} dolu`+(st.batt.chg?", şarj oluyor":st.batt.dis?", deşarj ediyor":", beklemede"),
+    `Battery: ${pct(st.batt.soc)} full`+(st.batt.chg?", charging":st.batt.dis?", discharging":", on standby")));
   return parts.join(" • ");
 }
 

@@ -57,7 +57,8 @@ document.getElementById("deskBtn").onclick=()=>openDesk(true);
 if(new URLSearchParams(location.search).has("perf"))import("./ui/perfprobe.js").then(m=>m.initPerfProbe()); // ?perf=1: takılma ölçümü
 // açılış koruması (index.html): sayfa 10 sn çalıştıysa ya da normal kapandıysa açılış başarılı sayılır
 {const ok=()=>{try{localStorage.removeItem("sebeke-boot");}catch(e){}};setTimeout(ok,10000);addEventListener("pagehide",ok);
-  if(window.__safeBoot)setTimeout(()=>toast("Güvenli açılış",window.__safeBoot>=2?"Önceki açılışlar tamamlanamadı: düz harita açıldı, gerçek santraller ve potansiyel katmanları kapatıldı.":"Önceki açılış tamamlanamadı: gerçek santraller ve potansiyel katmanları kapatıldı. Harita düğmelerinden yeniden açabilirsin."),1500);}
+  if(window.__safeBoot)setTimeout(()=>toast(T("Güvenli açılış","Safe start"),window.__safeBoot>=2?T("Önceki açılışlar tamamlanamadı: düz harita açıldı, gerçek santraller ve potansiyel katmanları kapatıldı.","Previous starts did not complete: the flat map was opened and the real plants and potential layers were turned off.")
+    :T("Önceki açılış tamamlanamadı: gerçek santraller ve potansiyel katmanları kapatıldı. Harita düğmelerinden yeniden açabilirsin.","The previous start did not complete: the real plants and potential layers were turned off. You can turn them back on with the map buttons.")),1500);}
 // takvimin yanındaki "×3": dokununca açıklama açılır (fareyle üzerine gelmek telefonda olmadığı için)
 {const b=document.getElementById("calX"),t=document.getElementById("calTip");
   const set=v=>{t.hidden=!v;b.setAttribute("aria-expanded",String(v));};
@@ -66,7 +67,9 @@ if(new URLSearchParams(location.search).has("perf"))import("./ui/perfprobe.js").
   document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false);});}
 // iflas ekranındaki "Yeni oyun" onay sormaz (sebeke:reset, detail.force) ve şirket profilini de siler (kurulum ekranı açılır)
 async function reset(e){const force=e instanceof CustomEvent&&e.detail&&e.detail.force===true;
-  const r=force?{ok:true,checked:true}:await confirmBox("Yeniden başla","Oyundaki tüm ilerleme (para, sahalar, santraller, krediler, rozetler) silinsin mi? Bu işlem geri alınamaz. Şirket profilin (ad, şirket, renk, uzmanlık) da silinir ve kurulum ekranı yeniden açılır; profili tutmak istersen aşağıdaki kutunun işaretini kaldır.","Sil",true,"Şirket profilini de sil ve kurulum ekranını yeniden aç",true);
+  const r=force?{ok:true,checked:true}:await confirmBox(T("Yeniden başla","Restart"),T("Oyundaki tüm ilerleme (para, sahalar, santraller, krediler, rozetler) silinsin mi? Bu işlem geri alınamaz. Şirket profilin (ad, şirket, renk, uzmanlık) da silinir ve kurulum ekranı yeniden açılır; profili tutmak istersen aşağıdaki kutunun işaretini kaldır.",
+    "Delete all game progress (money, sites, plants, loans, badges)? This cannot be undone. Your company profile (name, company, colour, specialisation) is also deleted and the setup screen opens again; untick the box below to keep your profile."),
+    T("Sil","Delete"),true,T("Şirket profilini de sil ve kurulum ekranını yeniden aç","Also delete the company profile and reopen the setup screen"),true);
   if(!r.ok)return;
   if(r.checked)try{localStorage.removeItem(PROFILE_KEY);}catch(err){}
   setS(fresh());save();newDay();location.reload();}

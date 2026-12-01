@@ -53,5 +53,5 @@ export function frameTick(now){
   lowWins=fps<20?lowWins+1:0;
   const k=gfxKey(),i=ORDER.indexOf(k);
   if(lowWins>=2&&i<ORDER.length-1){autoLevel=ORDER[i+1];lowWins=0;emit();
-    toast(`Grafik kalitesi: ${gfx().n}`,`Kare hızı düşük kaldığı için ayrıntı azaltıldı (${Math.round(fps)} kare/sn). Alttaki "Grafik" düğmesiyle değiştirebilirsin.`);}
+    toast(`${T("Grafik kalitesi","Graphics quality")}: ${gfx().n}`,T(`Kare hızı düşük kaldığı için ayrıntı azaltıldı (${Math.round(fps)} kare/sn). Alttaki "Grafik" düğmesiyle değiştirebilirsin.`,`Detail was reduced because the frame rate stayed low (${Math.round(fps)} fps). You can change it with the "Graphics" button below.`));}
 }

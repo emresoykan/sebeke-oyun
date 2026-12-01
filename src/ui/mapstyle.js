@@ -7,8 +7,10 @@ import landBorders from "../data/borders.json";
 import countryLabels from "../data/country-labels.json";
 import cities from "../data/cities.json";
 import relief from "../data/relief.json";
-import { PROTECTED } from "../data/protected.js";
+import { PROTECTED, parkName } from "../data/protected.js";
 import { GEO_LABELS } from "../data/geo-labels.js";
+import { cityRowName } from "../world.js";
+import { T, EN } from "../i18n.js";
 
 const base=new URL(import.meta.env.BASE_URL,location.href).href;
 export const ONLINE=import.meta.env.VITE_OFFLINE_MAP!=="1";
@@ -18,19 +20,21 @@ const MAXLAT=85.0511;
 export const HD=import.meta.env.VITE_RELIEF_HD==="1";
 const HD_BOUNDS=[24.9609375,35.1738083,45.3515625,42.5530803];
 const corners=([w,s,e,n])=>[[w,n],[e,n],[e,s],[w,s]];
-const NAME=["coalesce",["get","name:tr"],["get","name:latin"],["get","name_en"],["get","name"]];
+// vektör karolardaki yer adı: arayüz dilinde, yoksa Latin harfli ad (İngilizcede name:en önce)
+const NAME=EN?["coalesce",["get","name:en"],["get","name_en"],["get","name:latin"],["get","name"]]:["coalesce",["get","name:tr"],["get","name:latin"],["get","name_en"],["get","name"]];
 const HALO="#0B1626";
 export const FONT={r:["Noto Sans Regular"],m:["Noto Sans Medium"],i:["Noto Sans Italic"]};
-const DEM_ATTR='Arazi: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (USGS, NOAA, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">diğerleri</a>)';
+const DEM_ATTR=T('Arazi: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (USGS, NOAA, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">diğerleri</a>)',
+  'Terrain: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">AWS Terrain Tiles</a> (USGS, NOAA, <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank" rel="noopener">others</a>)');
 
 // Korunan alanlar: merkez ve yarıçaptan çember çokgen
 function circle(lon,lat,rkm,n=48){const pts=[];for(let k=0;k<=n;k++){const a=k/n*2*Math.PI;pts.push([lon+rkm*Math.cos(a)/(111.32*Math.cos(lat*Math.PI/180)),lat+rkm*Math.sin(a)/110.57]);}return pts;}
 const fc=features=>({type:"FeatureCollection",features});
 const parks=fc(PROTECTED.map(([n,lat,lon,r])=>({type:"Feature",properties:{n},geometry:{type:"Polygon",coordinates:[circle(lon,lat,r)]}})));
-const parkLabels=fc(PROTECTED.map(([n,lat,lon])=>({type:"Feature",properties:{n},geometry:{type:"Point",coordinates:[lon,lat]}})));
+const parkLabels=fc(PROTECTED.map(([n,lat,lon])=>({type:"Feature",properties:{n:parkName(n)},geometry:{type:"Point",coordinates:[lon,lat]}})));
 const borders={type:"Feature",properties:{},geometry:{type:"MultiLineString",coordinates:landBorders}};
 const geoLabels=fc(GEO_LABELS.map(([n,lon,lat,t])=>({type:"Feature",properties:{n,t},geometry:{type:"Point",coordinates:[lon,lat]}})));
-const cityPts=fc(cities.map(([n,a3,lat,lon,pop,mz,cap])=>({type:"Feature",properties:{n,pop,cap:cap?1:0},geometry:{type:"Point",coordinates:[lon,lat]}})));
+const cityPts=fc(cities.map(c=>{const [,,lat,lon,pop,,cap]=c;return {type:"Feature",properties:{n:cityRowName(c),pop,cap:cap?1:0},geometry:{type:"Point",coordinates:[lon,lat]}};}));
 
 // Yedek katmanlar (yalnızca vektör katmanlar yüklenemezse görünür) ve vektöre bağlı katmanlar
 export const FALLBACK=["fb-borders","fb-country","fb-city-dot","fb-city","fb-town-dot","fb-town"];
@@ -135,7 +139,7 @@ export function buildStyle(){
       layout:{"text-field":NAME,"text-font":FONT.r,"text-size":11,"text-max-width":9},paint:lbl(0,"#CFE0F5")}
   );
   layers.push(
-    {id:"fb-country",type:"symbol",source:"country-labels",minzoom:3,maxzoom:7,layout:{...vis(!ONLINE),"text-field":["get","n"],"text-font":FONT.m,"text-size":["interpolate",["linear"],["zoom"],2,11,6,15],"symbol-sort-key":["get","r"],"text-max-width":7},paint:lbl()},
+    {id:"fb-country",type:"symbol",source:"country-labels",minzoom:3,maxzoom:7,layout:{...vis(!ONLINE),"text-field":EN?["coalesce",["get","en"],["get","n"]]:["get","n"],"text-font":FONT.m,"text-size":["interpolate",["linear"],["zoom"],2,11,6,15],"symbol-sort-key":["get","r"],"text-max-width":7},paint:lbl()},
     {id:"fb-city-dot",type:"circle",source:"cities",minzoom:4,filter:CITY_Z,layout:vis(!ONLINE),paint:{"circle-radius":["case",["==",["get","cap"],1],3.2,2.4],"circle-color":"#FFFFFF","circle-stroke-color":HALO,"circle-stroke-width":1}},
     {id:"fb-city",type:"symbol",source:"cities",minzoom:4,filter:CITY_Z,layout:{...vis(!ONLINE),"text-field":["get","n"],"text-font":FONT.m,"text-size":["interpolate",["linear"],["zoom"],4,11,10,15],
       "text-anchor":"left","text-offset":[0.5,0],"symbol-sort-key":["-",0,["get","pop"]]},paint:lbl()},

@@ -758,6 +758,7 @@ dialog.helpdlg::backdrop{background:rgba(5,10,15,.55)}
 h2 .hlink{margin-left:6px;font-weight:600;min-height:32px}
 .dintro .dgl{margin:6px 0 0;font-size:.88rem;color:var(--muted)}
 #notesBtn.isnew::after{content:"Yeni";margin-left:6px;padding:1px 6px;border-radius:8px;background:var(--warn);color:#1D2B36;font-size:.72rem;font-weight:800}
+html[lang="en"] #notesBtn.isnew::after{content:"New"}
 .tabs button.hasnew::after{content:"";display:inline-block;width:7px;height:7px;margin-left:5px;border-radius:50%;background:var(--warn);vertical-align:2px}
 
 /* Sahayı sat (panel.js sellHtml) */

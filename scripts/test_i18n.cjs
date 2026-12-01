@@ -1,4 +1,4 @@
-// Dil: Türkçe varsayılan, İngilizce (beta) Ayarlar ▸ Dil'den ya da ?lang=en ile. Sayfa dili (html lang), index.html sabit
+// Dil: Türkçe varsayılan, İngilizce Ayarlar ▸ Dil'den ya da ?lang=en ile. Sayfa dili (html lang), index.html sabit
 // metinleri (data-en*), sayı biçimi (ondalık ayırıcı, b$ / k$), yön harfleri, onay penceresi düğmeleri, ayar düğmesi etiketleri,
 // dil değiştirme akışı (kaydedip yenileme, seçimin saklanması, ?lang= adresinin seçimi ezmemesi).
 // Kullanım: npx vite --port 5182 &  sonra  node scripts/test_i18n.cjs http://localhost:5182/sebeke-oyun/
@@ -54,7 +54,7 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   ok(/^City, country/.test(r.ph),"arama kutusu ipucu İngilizce");
   ok(/k\$ = thousand/.test(r.cashTitle),"Nakit kutusu k$ açıklaması İngilizce");
   ok(r.stale===0&&r.staleAria===0&&r.nEn>50,`index.html sabit metinleri çevrildi (${r.nEn} metin; çevrilmemiş metin ${r.stale}, aria ${r.staleAria})`);
-  ok(/English \(beta\)/.test(r.langBtn)&&/^Sound:/.test(r.sound)&&/^Graphics:/.test(r.gfx)&&(!r.wx||/^Weather layer:/.test(r.wx)),"ayar düğmeleri İngilizce");
+  ok(/: English$/.test(r.langBtn)&&/^Sound:/.test(r.sound)&&/^Graphics:/.test(r.gfx)&&(!r.wx||/^Weather layer:/.test(r.wx)),"ayar düğmeleri İngilizce");
   const cb=await p.evaluate(async()=>{const s=await import("/src/ui/sheet.js");const pr=s.confirmBox("x","y");const d=document.getElementById("confirmDlg");
     const t=[...d.querySelectorAll("button")].map(x=>x.textContent);d.querySelector('[data-v="0"]').click();await pr;return t;});
   ok(cb.join()==="Cancel,Yes","onay penceresinin varsayılan düğmeleri İngilizce");
