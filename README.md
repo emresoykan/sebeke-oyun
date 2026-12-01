@@ -42,7 +42,7 @@ Anahtar istemci tarafında çalıştığı için derlenmiş JavaScript'te görü
 | `src/sale.js` | Saha satışı: alıcı teklifi (gelir yöntemi), defter değeri, kâr/zarar |
 | `src/glossary.js`, `src/changelog.js` | Sözlük terimleri ve sürüm notları (pencereler: `src/ui/help.js`) |
 | `src/equipment.js` | Ekipman katalogu: her teknoloji için ekonomi/standart/premium kademe, kurgusal markalar, maliyet ve performans çarpanları |
-| `src/profile.js` | Oyuncu profili: kimlik, uzmanlıklar, ünvanlar, rozetler |
+| `src/profile.js` | Oyuncu profili: kimlik, uzmanlıklar, unvanlar, rozetler |
 | `src/missions.js` | Görev zinciri: 8 eğitim görevi + 9 görev; ödül: eğitimde sabit, sonra son 7 günün net kazancının 2 günlüğü (`rewardOf`) |
 | `src/tutorial.js` | İlk oturum eğitimi: durum (`S.ob`), ilk proje için yer denetimi, ilk izin kolaylığı, ilk üretim/satış kaydı, aşamalı açılan araçlar |
 | `src/ui/firstsale.js` | İlk satış kartı: üretim, fiyat, gelir, havanın etkisi ve sonraki seçim |
@@ -117,7 +117,7 @@ Anahtar istemci tarafında çalıştığı için derlenmiş JavaScript'te görü
 | Mevzuat uzmanı | İzin ihtimali 10 puan artar (korunan alanlar hariç), inceleme 1 gün kısalır |
 | Piyasa analisti | Rüzgâr dengesizlik maliyeti %35 azalır |
 
-Profil ayrı anahtarda (`sebeke-profile-v1`) saklanır; "Yeniden başla" oyunu sıfırlar ve varsayılan olarak profili de siler (kurulum ekranı yeniden açılır; onay penceresindeki kutunun işareti kaldırılırsa profil korunur). İflas ekranındaki "Yeni oyun" onay sormadan oyunu sıfırlar ve profili de siler (kurulum ekranı açılır; pencerede bu yazılıdır). Ünvan portföy değeriyle yükselir (Girişimci → Enerji devi); istatistikler ve 10 rozet oyuna aittir.
+Profil ayrı anahtarda (`sebeke-profile-v1`) saklanır; "Yeniden başla" oyunu sıfırlar ve varsayılan olarak profili de siler (kurulum ekranı yeniden açılır; onay penceresindeki kutunun işareti kaldırılırsa profil korunur). İflas ekranındaki "Yeni oyun" onay sormadan oyunu sıfırlar ve profili de siler (kurulum ekranı açılır; pencerede bu yazılıdır). Unvan portföy değeriyle yükselir (Girişimci → Enerji devi); istatistikler ve 10 rozet oyuna aittir.
 
 Her teknolojide (GES, karada RES, offshore RES, HES, batarya) üç ekipman kademesi vardır. Markalar ve modeller kurgusaldır, değerler oyun dengesi için temsilidir:
 
@@ -148,7 +148,7 @@ Ekonomi aynı parayla daha çok MW kurdurur; premium 40 MW'lık saha sınırınd
 - **Dil** (`src/i18n.js`, `src/ui/lang.js`): Türkçe (varsayılan) ve İngilizce (beta). Ayarlar ▸ "Dil / Language" onay ister, oyunu kaydeder, seçimi tarayıcıda (`sebeke-lang`) saklar ve sayfayı yeniler; `?lang=en` / `?lang=tr` adresle zorlar, saklanan seçimi değiştirmez. Sayfa dili (`<html lang>`) seçime göre ayarlanır. Metinler kodda iki dilli yazılır: `T("Türkçe","English")`; İngilizcesi henüz yazılmamış metin Türkçe görünür, çeviri dosya dosya ilerler. `index.html`'deki sabit metinlerin İngilizcesi özelliklerde durur (`data-en`, `data-en-html`, `data-en-aria`, `data-en-title`, `data-en-ph`); JS'in sonradan değiştirdiği etiketler (saat, potansiyel düğmesi, ayar düğmeleri) kendi modülünde `T()` ile çevrilir. Sayılar dilin biçimiyle yazılır (`LOC`, `dec`, `num`; Türkçe 301,7, İngilizce 301.7): elle `.replace(".",",")` yazılmaz. Tutar kısaltması Türkçede b$ (bin dolar), İngilizcede k$; M$ milyon dolar (Nakit kutusunun ipucu ve Sözlük açıklar). Yön harfleri Türkçede K/D/G/B, İngilizcede N/E/S/W. Arama metni eşleştirmesi (`fold`) dilden bağımsız olarak Türkçe küçük harfe çevirir.
 - **Kayıt dosyası:** Ayarlar'da "Kaydı indir" oyunu ve profili bir JSON dosyasına yazar; "Kayıt yükle" dosyayı doğrular, onay ister ve mevcut ilerlemenin yerine koyar.
 - **İflas:** Gün sonu nakit (görev ve rozet ödüllerinden sonra) art arda 7 gün eksi kalırsa şirket iflas eder; her eksi günde kalan süre bildirilir. İflas ekranında kayıt yüklenebilir ya da yeni oyuna başlanır.
-- **Hedef ve kademeli hedefler** (`config.js` `MILESTONES`): 500 b$ "Yerel üretici", 1 M$ "Bölgesel oyuncu", 1,5 M$ "Ulusal oyuncu", 2,5 M$ "Uluslararası oyuncu", 5 M$ "Enerji devi" (oyunun hedefi). Saha sekmesindeki Hedef kutusu sıradaki basamağı, önceki basamaktan ona ilerleme çubuğunu ve basamak listesini gösterir. Her basamakta bir kez ünvan ekranı açılır (`S.ms`); 5 M$'da özet ekranı (süre, kurulu güç, toplam üretim ve net kazanç, saha ve rozet sayısı) açılır, oyuncu devam edebilir veya yeni oyuna başlayabilir. Eski kayıtta `S.win1` (eski 1 M$ ara zaferi) 1 M$'a kadarki basamakları geçilmiş sayar. "Yeniden başla" onay penceresi ister.
+- **Hedef ve kademeli hedefler** (`config.js` `MILESTONES`): 500 b$ "Yerel üretici", 1 M$ "Bölgesel oyuncu", 1,5 M$ "Ulusal oyuncu", 2,5 M$ "Uluslararası oyuncu", 5 M$ "Enerji devi" (oyunun hedefi). Saha sekmesindeki Hedef kutusu sıradaki basamağı, önceki basamaktan ona ilerleme çubuğunu ve basamak listesini gösterir. Her basamakta bir kez unvan ekranı açılır (`S.ms`); 5 M$'da özet ekranı (süre, kurulu güç, toplam üretim ve net kazanç, saha ve rozet sayısı) açılır, oyuncu devam edebilir veya yeni oyuna başlayabilir. Eski kayıtta `S.win1` (eski 1 M$ ara zaferi) 1 M$'a kadarki basamakları geçilmiş sayar. "Yeniden başla" onay penceresi ister.
 
 ## Görevler, olay kartları ve geri bildirim
 
@@ -490,7 +490,7 @@ Her gün başında yenilenebilir santrallerin (GES, RES, offshore) o günkü saa
 
 ## Arkadaş ligi
 
-Oyuncular bir davet koduyla aynı lige katılır ("🏆 Lig" düğmesi). Sıralama portföy değerine göredir; her satırda şirket adı, ünvan, kurulu güç ve oyun günü görünür. Kişi adı paylaşılmaz. Bir oyuncu yeni bir eşiği geçince (10, 25, 50, 100 … MW; 500 b$, 1 M$, 2,5 M$; 5 M$ hedefi; yeni ünvan) lige duyuru düşer; diğer oyuncular bunu haber bandında ve bildirim balonunda görür. Lige katılırken mevcut ilerleme yeniden duyurulmaz.
+Oyuncular bir davet koduyla aynı lige katılır ("🏆 Lig" düğmesi). Sıralama portföy değerine göredir; her satırda şirket adı, unvan, kurulu güç ve oyun günü görünür. Kişi adı paylaşılmaz. Bir oyuncu yeni bir eşiği geçince (10, 25, 50, 100 … MW; 500 b$, 1 M$, 2,5 M$; 5 M$ hedefi; yeni unvan) lige duyuru düşer; diğer oyuncular bunu haber bandında ve bildirim balonunda görür. Lige katılırken mevcut ilerleme yeniden duyurulmaz.
 
 - **Sunucu:** Firebase Firestore ve anonim giriş (e-posta/şifre yok, tarayıcı başına bir kimlik). Firebase SDK'sı yalnızca bir lige katılınca yüklenir.
 - **Güvenlik kuralları** (`firebase/firestore.rules`): lig listesi okunamaz, kodu bilen ligi görür; herkes yalnızca kendi kaydını yazar; alanların tipi ve aralığı denetlenir, serbest metin yoktur (duyuru metni istemcide türden üretilir); kayıt en fazla 10 sn'de bir güncellenir; duyurular değiştirilemez ve silinemez; yalnızca lig üyesi duyuru yazabilir. Kurallar Firebase emülatöründe 29 senaryoyla test edildi.
