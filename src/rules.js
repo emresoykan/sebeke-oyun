@@ -74,7 +74,13 @@ export function permitOptions(t){
 }
 // başvuru sonuçlanırken onay ihtimali (inceleme sürerken olay kartlarının etkisi de girer)
 export function optProb(t,k){const p=permitProb(t);return k==="ced"?Math.min(0.97,p*1.35+0.05):p;}
-export function rejectWhy(t){if(t.sea)return T("kuş göç yolu ve balıkçılık alanı gerekçesiyle","on the grounds of a bird migration route and fishing grounds");return({p:T("korunan alan olduğu için ÇED olumsuz bulundu","the EIA (ÇED) was negative because it is a protected area"),f:T("orman alanında ağaç kesimine izin verilmedi","tree felling in the forest was not allowed"),m:T("su kaynakları ve yaban hayatı gerekçesiyle","on the grounds of water resources and wildlife")})[t.ter]||T("ÇED raporu yetersiz bulundu","the EIA (ÇED) report was found insufficient");}
+// İzin reddi gerekçesi (sahaya o.why olarak yazılır, yazıldığı anki dilde). Gösterirken whyText geçerli dile çevirir:
+// kayıttaki metin bu kümedeki bir gerekçeyse (Türkçe ya da İngilizce) karşılığı, değilse (eski sürüm metni) olduğu gibi
+const WHY_SEA=["kuş göç yolu ve balıkçılık alanı gerekçesiyle","on the grounds of a bird migration route and fishing grounds"],
+  WHY={p:["korunan alan olduğu için ÇED olumsuz bulundu","the EIA (ÇED) was negative because it is a protected area"],f:["orman alanında ağaç kesimine izin verilmedi","tree felling in the forest was not allowed"],m:["su kaynakları ve yaban hayatı gerekçesiyle","on the grounds of water resources and wildlife"]},
+  WHY_X=["ÇED raporu yetersiz bulundu","the EIA (ÇED) report was found insufficient"],WHY_ALL=[WHY_SEA,...Object.values(WHY),WHY_X];
+export function rejectWhy(t){const w=t.sea?WHY_SEA:WHY[t.ter]||WHY_X;return T(w[0],w[1]);}
+export function whyText(o){const w=o&&o.why,p=w&&WHY_ALL.find(x=>x.includes(w));return p?T(p[0],p[1]):w;}
 export function oddsTxt(p){return p>=0.85?T("Yüksek","High"):p>=0.6?T("Orta","Medium"):p>=0.25?T("Düşük","Low"):T("Çok düşük","Very low");}
 // izin makamı ve izin adı, ülkeye göre (country.js)
 export const ministry=t=>permitOf(t);

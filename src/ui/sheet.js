@@ -7,6 +7,7 @@ import { TECH } from "../config.js";
 import { cssv } from "../utils.js";
 import { siteMW } from "../sim.js";
 import { techMix } from "./sitelive.js";
+import { cityOf } from "../world.js";
 
 const mobile=matchMedia("(max-width:899.98px)");
 const side=()=>document.getElementById("side");
@@ -54,7 +55,7 @@ export function renderMySites(go){
   const ids=Object.keys(S.sites);el.hidden=!ids.length;if(!ids.length){el.innerHTML="";return;}
   el.innerHTML=ids.map(id=>{const o=S.sites[id],mw=siteMW(id),top=techMix(id)[0]; // haritadaki işaretle aynı renk
     const st=o.permit==="pending"?T(" • izin bekliyor"," • permit pending"):o.permit==="rejected"?T(" • izin reddedildi"," • permit rejected"):o.permit!=="ok"?T(" • izin yok"," • no permit"):"";
-    return `<button data-id="${id}" aria-current="${S.sel.id===id}" style="--c:${top?cssv(TECH[top.k].c):"transparent"}"><i></i>${o.city}${mw?` • ${mw} MW`:""}${st}</button>`;}).join("");
+    return `<button data-id="${id}" aria-current="${S.sel.id===id}" style="--c:${top?cssv(TECH[top.k].c):"transparent"}"><i></i>${cityOf(o)}${mw?` • ${mw} MW`:""}${st}</button>`;}).join("");
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.id));
 }
 

@@ -3,11 +3,12 @@ import { LOC, EN, T, dec, num } from "../i18n.js";
 import { wp } from "../perfmark.js";
 import { EU, BLOCK, SITE_MIN_KM, REG, TECH, TER_N, MAR_UNLOCK, MAR_PREMIUM, FLO_UNLOCK, FLOAT_KM, PHS_H, H2, CSP, FPV_COOL, SPV_GAIN, SPV_KM, YEKDEM, GRID, capexMul } from "../config.js";
 import { S, selSite, save } from "../state.js";
-import { allowed, locked, totalMW, landCost, permitFee, permitProb, oddsTxt, ministry, tooSteep, slopeOfSite, SLOPE, baseAllowed, siteCap, permitOptions, siteBlock, capMW, fits } from "../rules.js";
+import { allowed, locked, totalMW, landCost, permitFee, permitProb, oddsTxt, ministry, tooSteep, slopeOfSite, SLOPE, baseAllowed, siteCap, permitOptions, siteBlock, capMW, fits, whyText } from "../rules.js";
 import { spotCheck, ob, proOn, inTutorial, fullOn } from "../tutorial.js";
 import { checkMissions } from "../missions.js";
 import { slopeOf } from "../slope.js";
-import { fillRes, ghiAt } from "../world.js";
+import { fillRes, ghiAt, cityOf, countryOf } from "../world.js";
+import { parkName } from "../data/protected.js";
 import { fmt$, fmtP, dots, shape, techVars } from "../utils.js";
 import { AYLAR } from "../calendar.js";
 import { siteMW } from "../sim.js";
@@ -32,7 +33,7 @@ import { gridWay, gridLeft, gridStore, gridOpen, gridScope } from "../grid.js";
 import { saleTxt, deskName } from "../country.js";
 
 const coord=(v,p,n)=>dec(Math.abs(v),2)+"°"+(v>=0?p:n);
-const near=t=>t.cityKm<5?`${t.city}`:`${t.city} (${t.cityKm} km)`;
+const near=t=>t.cityKm<5?`${cityOf(t)}`:`${cityOf(t)} (${t.cityKm} km)`;
 let tab=null; // ekipman kartlarında seçili teknoloji
 // İngilizce gün sayısı (tekil/çoğul)
 const dys=n=>n===1?"1 day":`${n} days`;
@@ -131,7 +132,7 @@ function supportNote(t,k){
   const sc=supScheme(t,k);if(sc&&sc.s.opt)return optNote(t,k,sc);
   if(EEG[k]&&EU.has(m)){const g=eegGrant(t,k),te=k==="ges"?"solar":"wind";
     return `<div class="eqnote support">${T(`<b>Piyasa primi${g?" (Almanya)":""}:</b> ${g?`${EEG[k].src}: ödül değeri ${dec(g.aw)} $/MWh, ${EEG.years} ekonomik yıl (~${g.until-S.dayNo+1} gün), ilk blokla başlar. Elektriğini piyasada satarsın; ay sonunda ${k==="ges"?"güneşin":"rüzgârın"} o ayki piyasa değeri (fiyatların ${k==="ges"?"güneş":"rüzgâr"} üretimiyle ağırlıklı ortalaması) ödülün altındaysa farkı üretimine prim olarak alırsın, üstündeyse prim yok, geri ödeme de yok. Negatif fiyatlı saatlerin üretimine prim ödenmez. Gerçekte ihaleyle kazanılır; oyunda ortalama ödül değeriyle kazanılmış sayılır.`:`${t.country||nm} için oyunda kara ${TECH[k].n} desteği tanımlı değil (veri toplanmadı). Almanya'daki sahalar piyasa primi alır; Fransa ve İtalya'da iki yönlü sözleşmeye katılabilirsin.`}`,
-      `<b>Market premium${g?" (Germany)":""}:</b> ${g?`${EEG[k].src}: award value ${dec(g.aw)} $/MWh, ${EEG.years} economic years (~${dys(g.until-S.dayNo+1)}), starting with the first block. You sell your electricity on the market; at month end, if that month's market value of ${te} (the average of prices weighted by ${te} generation) is below the award, you receive the difference as a premium on your generation; if above, there is no premium and no payback either. No premium is paid on generation in negative-price hours. In reality it is won in an auction; in the game it counts as won at the average award value.`:`no support for ${TECH[k].n} on land is defined in the game for ${t.country||nm} (data not collected). Sites in Germany get a market premium; in France and Italy you can join a two-way contract.`}`)}</div>`;}
+      `<b>Market premium${g?" (Germany)":""}:</b> ${g?`${EEG[k].src}: award value ${dec(g.aw)} $/MWh, ${EEG.years} economic years (~${dys(g.until-S.dayNo+1)}), starting with the first block. You sell your electricity on the market; at month end, if that month's market value of ${te} (the average of prices weighted by ${te} generation) is below the award, you receive the difference as a premium on your generation; if above, there is no premium and no payback either. No premium is paid on generation in negative-price hours. In reality it is won in an auction; in the game it counts as won at the average award value.`:`no support for ${TECH[k].n} on land is defined in the game for ${countryOf(t)||nm} (data not collected). Sites in Germany get a market premium; in France and Italy you can join a two-way contract.`}`)}</div>`;}
   if(k==="flo")return `<div class="eqnote support">${T(`<b>Fark sözleşmesi yok:</b> Britanya'da yüzer RES £216,49/MWh'ten sözleşme aldı (Ocak 2026), ama bu fiyat iki küçük, erken proje içindi; oyundaki yüzer RES maliyeti ticari ölçek tahmini olduğu için bu fiyat gerçekte olmayan bir kâr verirdi.`,
     `<b>No contract for difference:</b> in Britain, floating wind won contracts at £216.49/MWh (January 2026), but that price was for two small, early projects; the game's floating wind cost is a commercial-scale estimate, so this price would give a profit that does not exist in reality.`)}</div>`;
   return "";
@@ -198,7 +199,7 @@ function sellHtml(id,o){
 async function askSell(id){
   const f=saleOffer(id),o=S.sites[id];if(!f||!o)return;
   const r=await confirmBox(T("Sahayı sat","Sell the site"),T(`${o.city||o.country} sahası ${fmt$(f.price)} bedelle satılsın mı?${f.debt>0?` ${fmt$(f.debt)} kredi bedelden kapanır, nakde ${fmt$(f.net)} geçer.`:""} ${f.gain>=0?"Kâr":"Zarar"}: ${fmt$(Math.abs(f.gain))}. Bu işlem geri alınamaz.`,
-    `Sell the ${o.city||o.country} site for ${fmt$(f.price)}?${f.debt>0?` ${fmt$(f.debt)} of loans is repaid from the price, ${fmt$(f.net)} goes to cash.`:""} ${f.gain>=0?"Gain":"Loss"}: ${fmt$(Math.abs(f.gain))}. This cannot be undone.`),T("Sat","Sell"),true);
+    `Sell the ${cityOf(o)||countryOf(o)} site for ${fmt$(f.price)}?${f.debt>0?` ${fmt$(f.debt)} of loans is repaid from the price, ${fmt$(f.net)} goes to cash.`:""} ${f.gain>=0?"Gain":"Loss"}: ${fmt$(Math.abs(f.gain))}. This cannot be undone.`),T("Sat","Sell"),true);
   if(!r)return;const x=sellSite(id);if(!x)return;sellOpen=null;
   toast(T("Saha satıldı","Site sold"),T(`Nakde ${fmt$(x.net)} geçti • ${x.gain>=0?"kâr":"zarar"} ${fmt$(Math.abs(x.gain))}`,`${fmt$(x.net)} added to cash • ${x.gain>=0?"gain":"loss"} ${fmt$(Math.abs(x.gain))}`),x.gain>=0?"win":"");
 }
@@ -267,14 +268,15 @@ function renderPanelImpl(){
   // mobilde kapalı kartın tutamağında görünen kısa özet
   const ps=document.getElementById("peekSum");
   if(ps)ps.textContent=t.sea&&!t.shallow&&!t.deep?T("Açık okyanus","Open ocean"):t.reg==="X"?T("Antarktika","Antarctica"):t.reg==="G"?T("Grönland buz örtüsü","Greenland ice sheet"):
-    o?`${o.city} • ${siteMW(id)?siteMW(id)+" MW":T("santral yok","no plant")} • ${{ok:T("izinli","permitted"),pending:T("izin bekliyor","permit pending"),rejected:T("izin reddedildi","permit rejected")}[o.permit]||T("izin yok","no permit")}`:
+    o?`${cityOf(o)} • ${siteMW(id)?siteMW(id)+" MW":T("santral yok","no plant")} • ${{ok:T("izinli","permitted"),pending:T("izin bekliyor","permit pending"),rejected:T("izin reddedildi","permit rejected")}[o.permit]||T("izin yok","no permit")}`:
     `${t.urban?T("Yerleşim alanı","Built-up area"):t.sea?(t.deep?T("Derin deniz","Deep sea"):T("Sığ deniz","Shallow sea")):TER_N[t.ter]} • ${near(t)} • ${fmt$(landCost(t))}`;
   const nearS=T("En yakın şehir:","Nearest city:");
   if(t.sea&&!t.shallow&&!t.deep){el.innerHTML=`<h3>${T("Açık okyanus","Open ocean")}</h3><div class="loc">${latS} ${lonS} • ${nearS} ${near(t)}</div><div class="status bad">${T(`Kıyıya ${FLOAT_KM} km'den uzak: şebeke bağlantısı kurulamaz. Kıyıya 200 km'ye kadar sığ sularda sabit tabanlı ya da yüzer türbin, ${FLOAT_KM} km'ye kadar derin suda yüzer türbin kurulabilir.`,
     `More than ${FLOAT_KM} km from the coast: no grid connection is possible. Fixed-bottom or floating turbines can be built in shallow water up to 200 km from the coast, and floating turbines in deep water up to ${FLOAT_KM} km.`)}</div>`;return;}
   if(t.reg==="X"){el.innerHTML=`<h3>${T("Antarktika","Antarctica")}</h3><div class="loc">${latS} ${lonS}</div><div class="status bad">${T("Antarktika Antlaşması gereği ticari enerji tesisi kurulamaz. Arazi satışa kapalı.","Under the Antarctic Treaty, no commercial energy facility can be built. Land is not for sale.")}</div>`;return;}
   if(t.reg==="G"){el.innerHTML=`<h3>${T("Grönland buz örtüsü","Greenland ice sheet")}</h3><div class="loc">${latS} ${lonS}</div><div class="status bad">${T("Buz örtüsü üzerinde tesis izni verilmez ve şebeke bağlantısı yok.","No plant permits are granted on the ice sheet, and there is no grid connection.")}</div>`;return;}
-  title=t.urban&&!o?`${t.country} • ${T("Yerleşim alanı","Built-up area")}`:t.sea?`${t.country} • ${t.deep?T("Derin deniz","Deep sea"):T("Sığ deniz","Shallow sea")}`:`${t.country} • ${TER_N[t.ter]}${t.park?" ("+t.park+")":""}`;
+  const cn=countryOf(t);
+  title=t.urban&&!o?`${cn} • ${T("Yerleşim alanı","Built-up area")}`:t.sea?`${cn} • ${t.deep?T("Derin deniz","Deep sea"):T("Sığ deniz","Shallow sea")}`:`${cn} • ${TER_N[t.ter]}${t.park?" ("+parkName(t.park)+")":""}`;
   html+=`<h3>${title}</h3><div class="loc">${latS} ${lonS} • ${nearS} ${near(t)} • ${saleTxt(t)}</div>`;
   const u=o&&undoFor(id);
   if(u)html+=`<div class="undo" role="status"><span>${u.kind==="land"?(t.sea?T("Deniz alanı kiralandı","Sea area leased"):T("Arazi alındı","Land bought")):T(`+${BLOCK} MW ${TECH[u.k].n} kuruldu`,`+${BLOCK} MW ${TECH[u.k].n} built`)} (${fmt$(u.c)}). ${T("Yanlışlıkla mı? Birkaç saniye içinde tam iadeyle geri alabilirsin.","By mistake? You can undo it within a few seconds for a full refund.")}</span><button data-a="undo">${T("Geri al","Undo")}</button></div>`;
@@ -296,11 +298,11 @@ function renderPanelImpl(){
   html+=`<div id="wxBox">${wxHtml(t)}</div>`;
   const p=permitProb(t),rv=o?null:rivalNear(t.lat,t.lon);
   if(rv){const {r,s:x}=rv,d=km(t.lat,t.lon,x.lat,x.lon);
-    html+=`<div class="rival" style="--rc:${r.c}"><b>${r.n}</b> • ${x.mw} MW ${TECH[x.k].n} ${x.build>0?T(`(inşaat, ${x.build} gün)`,`(under construction, ${dys(x.build)})`):T(`(Gün ${x.day}'den beri işletmede)`,`(operating since day ${x.day})`)}<br><small>${T(`${x.city} yakını, ${x.country} • ${REG[x.mreg].n} piyasası${d>=1?` • ${d.toFixed(0)} km uzakta`:""}`,`near ${x.city}, ${x.country} • ${REG[x.mreg].n} market${d>=1?` • ${d.toFixed(0)} km away`:""}`)}</small></div>`;
+    html+=`<div class="rival" style="--rc:${r.c}"><b>${r.n}</b> • ${x.mw} MW ${TECH[x.k].n} ${x.build>0?T(`(inşaat, ${x.build} gün)`,`(under construction, ${dys(x.build)})`):T(`(Gün ${x.day}'den beri işletmede)`,`(operating since day ${x.day})`)}<br><small>${T(`${x.city} yakını, ${x.country} • ${REG[x.mreg].n} piyasası${d>=1?` • ${d.toFixed(0)} km uzakta`:""}`,`near ${cityOf(x)}, ${countryOf(x)} • ${REG[x.mreg].n} market${d>=1?` • ${d.toFixed(0)} km away`:""}`)}</small></div>`;
     html+=`<div class="status bad">${T(`Bu bölge rakip şirketin sahasına çok yakın: ${SITE_MIN_KM} km içinde yeni saha açılamaz.`,`This area is too close to a rival's site: no new site can be opened within ${SITE_MIN_KM} km.`)}</div>`;}
   else if(!o&&t.urban){
     html+=`<div class="status bad">${T(`Yerleşim alanı${t.cityKm<5?` (${t.city})`:""}: şehir ve kasabaların yapılaşmış bölgelerinde santral için arazi satın alınamaz. Kentin dışındaki tarım arazisi, mera ya da sanayi bölgelerine bak.`,
-      `Built-up area${t.cityKm<5?` (${t.city})`:""}: land for plants cannot be bought in the built-up parts of cities and towns. Look at farmland, pasture or industrial zones outside the city.`)}</div>`;
+      `Built-up area${t.cityKm<5?` (${cityOf(t)})`:""}: land for plants cannot be bought in the built-up parts of cities and towns. Look at farmland, pasture or industrial zones outside the city.`)}</div>`;
   }else if(!o&&t.shore){
     html+=`<div class="status bad">${T(`Kıyı şeridi: kıyıya 1 km'den yakın noktalarda saha açılamaz. ${t.sea?"Biraz daha açığa":"Biraz daha içeriye"} bak. (Gerçekte kıyı kenar çizgisinden itibaren 100 m'lik sahil şeridinde yapılaşma yasak; oyundaki 1 km, kıyı verisinin çözünürlüğü için pay.)`,
       `Coastal strip: no site can be opened within 1 km of the coast. Look a little further ${t.sea?"offshore":"inland"}. (In reality, building is banned in a 100 m strip from the shoreline; the game's 1 km is a margin for the resolution of the coastline data.)`)}</div>`;
@@ -324,7 +326,7 @@ function renderPanelImpl(){
     if(steepTxt(t))html+=`<div class="status wait">${steepTxt(t)}</div>`;
     if(o.permit==="rejected"){
       // ret: başvuru yolu seçilir; maliyet, süre ve tahmini onay ihtimali önceden görünür (rules.js permitOptions)
-      html+=`<div class="status bad">${T(`İzin reddedildi: ${o.why}. Nasıl devam edeceğini seç:`,`Permit rejected: ${o.why}. Choose how to proceed:`)}</div><div class="popts">`+permitOptions(t).map(x=>{
+      html+=`<div class="status bad">${T(`İzin reddedildi: ${whyText(o)}. Nasıl devam edeceğini seç:`,`Permit rejected: ${whyText(o)}. Choose how to proceed:`)}</div><div class="popts">`+permitOptions(t).map(x=>{
         const dd=x.d[0]===x.d[1]?T(`${x.d[0]} gün`,dys(x.d[0])):T(`${x.d[0]}–${x.d[1]} gün`,`${x.d[0]}–${x.d[1]} days`),pp=Math.round(x.p*100);
         return `<button class="popt" data-a="permit" data-o="${x.k}" data-c="${x.fee}" aria-label="${T(`${x.l}: ${fmt$(x.fee)}, ${dd} inceleme, tahmini onay ihtimali yüzde ${pp}`,`${x.l}: ${fmt$(x.fee)}, ${dd} review, estimated approval chance ${pp} percent`)}"><b>${x.l}</b><span>${x.sub}</span><span class="pmeta">${fmt$(x.fee)} • ${dd} • ${T(`onay ~%${pp}`,`approval ~${pp}%`)}</span></button>`;}).join("")+`</div>`;}
     else{html+=`<div class="status">${T(`Arazi senin. İzin olmadan kurulum yapılamaz: ${ministry(t)}. İzin ihtimali: <b>${oddsTxt(p)}</b>.`,`The land is yours. Nothing can be built without a permit: ${ministry(t)}. Permit odds: <b>${oddsTxt(p)}</b>.`)}</div>`;

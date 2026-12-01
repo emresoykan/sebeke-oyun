@@ -6,6 +6,7 @@ import { LOC, T } from "../i18n.js";
 import { S, D } from "../state.js";
 import { SITE_LIMIT, BLOCK } from "../config.js";
 import { LIVE } from "../sim.js";
+import { cityOf } from "../world.js";
 
 export const BND=[-900,900,-500,500]; // doğu en az/en çok, kuzey en az/en çok (metre, saha koordinatına göre)
 export function bndOf(img){
@@ -40,7 +41,7 @@ export function techMix(id){
   return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,mw])=>({k,mw}));
 }
 // işaretin altındaki kısa ad: en yakın şehir (denizde "… açıkları")
-export const shortName=o=>o.sea?T(`${o.city} açıkları`,`off ${o.city}`):o.city||"";
+export const shortName=o=>{const c=cityOf(o);return o.sea?T(`${o.city} açıkları`,`off ${c}`):c||"";};
 // Batarya şarj çubuğu (plantStatus().batt: soc 0–1, chg şarj, dis deşarj): canlı kutuda metnin altında; yoksa boş
 export function battHtml(b){
   if(!b)return "";const p=Math.round(b.soc*100),s=b.down?T("arızalı","broken down"):b.chg?T("şarj oluyor","charging"):b.dis?T("deşarj ediyor","discharging"):T("beklemede","idle");
