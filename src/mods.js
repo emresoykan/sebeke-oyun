@@ -1,12 +1,13 @@
 // --- Geçici etkiler (olay kartlarından) ---
 // S.mods: [{t:tür, m:piyasa|null, k:[teknolojiler]|null, v:değer, d:kalan gün, w:başlamadan önce beklenecek gün,
-//          h:[başlangıç,bitiş] saat aralığı|null, label: arayüzde gösterilecek ad}]
+//          h:[başlangıç,bitiş] saat aralığı|null, label: arayüzde gösterilecek ad ({tr,en} ya da eski kayıtlarda metin)}]
 //   price: fiyat çarpanı   out: üretim çarpanı   fix: sabit satış fiyatı ($/MWh, ikili anlaşma)
 //   bonus: üretime ek destek ($/MWh)   capex: kurulum maliyeti çarpanı   risk: arıza olasılığı çarpanı
 // Etkiler gün başında fiyatlara, saatlik tick'te üretim ve gelire uygulanır; her gün sonunda süreleri bir azalır.
 import { S, D } from "./state.js";
 import { EFF, REG } from "./config.js";
 import { shape } from "./utils.js";
+import { T } from "./i18n.js";
 
 const hit=(x,m,k,h)=>!(x.w>0)&&(!x.m||x.m===m)&&(!x.k||!k||x.k.includes(k))&&(!x.h||h==null||(h>=x.h[0]&&h<=x.h[1]));
 export const mods=(t,m,k,h)=>(S.mods||[]).filter(x=>x.t===t&&hit(x,m,k,h));
@@ -39,3 +40,5 @@ export function battPlan(price){
 }
 // Etkin olayların kısa listesi (arayüz için)
 export const activeMods=()=>(S.mods||[]).filter(x=>x.label&&!(x.w>0));
+// görünen etiket: iki dilli kayıt {tr,en} (events.js) ya da eski kayıtlardaki düz metin
+export const modLabel=x=>x.label&&typeof x.label==="object"?T(x.label.tr,x.label.en):x.label;

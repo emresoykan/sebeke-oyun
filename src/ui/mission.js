@@ -6,7 +6,7 @@ import { S } from "../state.js";
 import { MISSIONS, rewardOf } from "../missions.js";
 import { GOAL, REWARD_DAYS } from "../config.js";
 import { fmt$ } from "../utils.js";
-import { activeMods } from "../mods.js";
+import { activeMods, modLabel } from "../mods.js";
 import { TUT_N, ob } from "../tutorial.js";
 import { openSheet, sheetState } from "./sheet.js";
 import { focusSite } from "./map.js";
@@ -64,5 +64,5 @@ window.addEventListener("sebeke:mission",()=>{const el=document.getElementById("
 // Etkin olay etkileri: kalan gün sayısıyla küçük etiketler
 export function renderMods(){
   const el=document.getElementById("mods");if(!el)return;const a=activeMods();
-  el.hidden=!a.length;el.innerHTML=a.map(x=>`<span>${x.label} <small>${T(`${x.d} gün`,x.d===1?"1 day":`${x.d} days`)}</small></span>`).join("");
+  el.hidden=!a.length;el.innerHTML=a.map(x=>`<span>${modLabel(x)} <small>${T(`${x.d} gün`,x.d===1?"1 day":`${x.d} days`)}</small></span>`).join("");
 }

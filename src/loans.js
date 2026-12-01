@@ -17,13 +17,14 @@ import { FIN, pf, MIN_H } from "./finance.js";
 import { EQUIP, capexOf } from "./equipment.js";
 import { fmt$ } from "./utils.js";
 import { T } from "./i18n.js";
+import { cityOf, countryOf } from "./world.js";
 
 export const ECON_YEAR=365/(FIN.ges.capex*1000*BLOCK/TECH.ges.capex); // ≈ 5,8 oyun günü
 export const NEW_GEAR=0.5;
 // ödemesiz dönem (yıl): bu sürede yalnızca faiz ödenir, anapara kalan vadede eşit taksitle döner (varsayım; proje
 // kredilerinde 1–3 yıllık ödemesiz dönem yaygındır, kaynakla doğrulanmadı)
 export const GRACE=2;
-const placeOf=id=>{const o=S.sites[id];return o?o.city||o.country||T("Saha","Site"):T("Saha","Site");};
+const placeOf=id=>{const o=S.sites[id];return o?cityOf(o)||countryOf(o)||T("Saha","Site"):T("Saha","Site");};
 
 // aynı piyasa ve teknolojideki santrallerin gerçekleşen günlük CFADS'ı (5 MW blok başına, verilen ekipmanın gideriyle)
 export function histCFADS(mreg,k,q="std"){

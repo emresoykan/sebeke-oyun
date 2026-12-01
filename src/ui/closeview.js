@@ -17,10 +17,11 @@ import { addRotors, spinRotors } from "./rotors.js";
 import { fxOf } from "./wxfx.js";
 
 let el=null,cur=null,spin=[],nat=null,onFull=null,ro=null;
+const LOADING=()=>T("Saha görüntüsü hazırlanıyor…","Preparing the site image…");
 
 function build(box){
   el=document.createElement("div");el.className="cv";el.hidden=true;
-  el.innerHTML=`<div class="cvstage"><div class="cvpic"><img alt=""><div class="mk-rot"></div></div><div class="cvzoom" role="group" aria-label="${T("Yakınlaştırma","Zoom")}"><button type="button" data-z="in" aria-label="${T("Yakınlaştır","Zoom in")}" title="${T("Yakınlaştır (tekerlek ya da iki parmak)","Zoom in (wheel or two fingers)")}">+</button><button type="button" data-z="out" aria-label="${T("Uzaklaştır","Zoom out")}">−</button><button type="button" data-z="0" aria-label="${T("Sığdır","Fit")}" title="${T("Sığdır (çift tık)","Fit (double-click)")}">⤢</button></div><div class="cvfx" aria-hidden="true"><i class="cvp"></i><i class="cvflash"></i></div><div class="cvload">${T("Saha görüntüsü hazırlanıyor…","Preparing the site image…")}</div></div>
+  el.innerHTML=`<div class="cvstage"><div class="cvpic"><img alt=""><div class="mk-rot"></div></div><div class="cvzoom" role="group" aria-label="${T("Yakınlaştırma","Zoom")}"><button type="button" data-z="in" aria-label="${T("Yakınlaştır","Zoom in")}" title="${T("Yakınlaştır (tekerlek ya da iki parmak)","Zoom in (wheel or two fingers)")}">+</button><button type="button" data-z="out" aria-label="${T("Uzaklaştır","Zoom out")}">−</button><button type="button" data-z="0" aria-label="${T("Sığdır","Fit")}" title="${T("Sığdır (çift tık)","Fit (double-click)")}">⤢</button></div><div class="cvfx" aria-hidden="true"><i class="cvp"></i><i class="cvflash"></i></div><div class="cvload">${LOADING()}</div></div>
     <div class="cvinfo"><b class="cvt"></b><div class="cvlive" aria-live="polite"></div><div class="cvst"></div>
     <p class="cvnote">${T("Bu tarayıcı ekran kartını kullanmıyor (yazılımla çizim). Tam 3D görünüm bu cihazda arayüzü saniyelerce dondurur; burada sahanın hafif görünümü var.","This browser is not using the graphics card (software rendering). The full 3D view would freeze the interface for seconds on this device; here is a lightweight view of the site.")}</p>
     <button type="button" class="cvfull">${T("Tam 3D görünümü yine de aç","Open the full 3D view anyway")}</button></div>`;
@@ -66,10 +67,12 @@ export async function openClose(box,id,full){
   if(!el)build(box);cur=id;onFull=full;nat=null;el.hidden=false;
   const pic=el.querySelector(".cvpic"),img=pic.querySelector("img"),rot=pic.querySelector(".mk-rot");
   Z={z:1,x:0,y:0};pic.style.transform="";el.classList.remove("zoomed");
-  pic.style.visibility="hidden";el.querySelector(".cvload").hidden=false;rot.innerHTML="";spin=[];update();
+  // yükleme yazısı her açılışta sıfırlanır (santralsiz sahadan sonra "santral yok" yazısı kalmasın)
+  const ld=el.querySelector(".cvload");ld.textContent=LOADING();ld.hidden=false;
+  pic.style.visibility="hidden";rot.innerHTML="";spin=[];update();
   const F=await import("./siteimage.js"),im=await F.siteImage(id,true);
-  if(cur!==id)return;el.querySelector(".cvload").hidden=true;
-  if(!im){el.querySelector(".cvload").hidden=false;el.querySelector(".cvload").textContent=T("Bu sahada henüz santral yok.","No plants on this site yet.");return;}
+  if(cur!==id)return;ld.hidden=true;
+  if(!im){ld.hidden=false;ld.textContent=T("Bu sahada henüz santral yok.","No plants on this site yet.");return;}
   img.src=im.lods[0].url;await img.decode().catch(()=>{});if(cur!==id)return;
   nat=[img.naturalWidth||1,img.naturalHeight||1];fit();spin=addRotors(rot,im.hubs);pic.style.visibility="";update();
 }
