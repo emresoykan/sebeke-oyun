@@ -26,6 +26,28 @@ def alias(n, *names, a3=None):
 # şehir adları: alınmaz
 BAD = {("MAR", "Taza"), ("IND", "Pochinki"), ("SDN", "Karma"), ("MEX", "Juarez"), ("MEX", "Ciudad Madero Tamaulipas"), ("NER", "Niamey"),
        ("CHN", "Shenyeng")}
+
+# --- İngilizce arayüzde görünen şehir adı (cities.json satırında dizin 8; yalnızca Türkçe addan farklıysa yazılır) ---
+# Yalnızca şehrin gerçekten Türkçe bir adı (exonym) varsa farklıdır. NAME_TR yoksa ya da Türkçe harf farkı dışında NAME ile aynıysa
+# (Kırşehir/Kirsehir) Türkçe adın kendisi; farklıysa (Münih/Munich, Meksiko/Mexico City, Budapeşte/Budapest) NAME_EN, o
+# kullanılamazsa NAME, o da kullanılamazsa Türkçe ad. Başka adlardaki (dizin 7) ilk ad bunun için kullanılmaz: arama için üretilir,
+# Wikidata eşleştirme hataları içerir (Jinxi için "Lianshan") ve Türkçe adın başı olan İngilizce adı (Milano → Milan) içermez.
+# Kullanılamayanlar: kısaltmalar ("St.  Paul"), BAD ve EN_BAD. NAME_EN, NAME'in kesilmiş hâliyse NAME alınır ("Troll" / "Troll
+# Station"). Çin'de NAME_EN çoğunlukla Wikidata'daki idari birimin adıdır; " City" / " County" eki atılır ("Kashgar City" → Kashgar).
+# EN_BAD: görünen ad olarak alınmayan, aramada başka ad olarak kalan NAME_EN (Kumul/Hami için "Yizhou": merkez ilçesinin adı)
+EN_BAD = {("CHN", "Yizhou")}
+def city_en(p, n, a3):
+    tr, name = p.get("NAME_TR"), p["NAME"]
+    if not tr or fold(tr) == fold(name): return n
+    norm = lambda v: " ".join((v or "").replace("’", "'").split())
+    ok = lambda v: v and "." not in v and (a3, v) not in BAD and (a3, v) not in EN_BAD
+    en, name = norm(p.get("NAME_EN")), norm(name)
+    if ok(en) and ok(name) and fold(name).startswith(fold(en) + " "): en = name
+    for v in (en, name):
+        if ok(v): return re.sub(" (City|County)$", "", v) if a3 == "CHN" else v
+    return n
+# şehir satırının sonu: başka adlar (dizin 7) ve İngilizce ad (dizin 8; başka ad yoksa dizin 7 null)
+def city_row(c, al, en): return c + [al, en] if en != c[0] else c + [al] if al else c
 # 1. düzey bölgelerde Natural Earth'teki hatalı ya da eksik adların düzeltmesi: (ülke, NAME) -> (Türkçe ad, İngilizce ad)
 A1_FIX = {("RUS", "Altay"): ("Altay Krayı", "Altai Krai"),            # NE Altay Krayı'nı da "Altai Republic" diye adlandırıyor
           ("RUS", "Yevrey"): (None, "Jewish Autonomous Oblast"),       # NE: "Jewish"
@@ -116,7 +138,7 @@ def main():
         labels.append({"type": "Feature", "properties": {"n": name, "en": EN_NAME.get(p["ADM0_A3"], p["NAME_EN"]), "mz": round(max(0, p["MIN_LABEL"] - 1.5), 1), "r": p["LABELRANK"]},
                        "geometry": {"type": "Point", "coordinates": [round(p["LABEL_X"], 2), round(p["LABEL_Y"], 2)]}})
 
-    # şehir: [ad, ülke, enlem, boylam, nüfus, en küçük yakınlık, başkent, (başka adlar)]
+    # şehir: [ad, ülke, enlem, boylam, nüfus, en küçük yakınlık, başkent, (başka adlar), (İngilizce ad)]
     pfc = load("ne_50m_populated_places")
     cities = []
     for f in pfc["features"]:
@@ -124,7 +146,7 @@ def main():
         c = [n, p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0),
              round(max(0, p["MIN_ZOOM"] - 2), 1), 1 if p["FEATURECLA"].startswith("Admin-0 capital") else 0]
         al = alias(n, p.get("NAME_EN"), p["NAME"], a3=p["ADM0_A3"])
-        cities.append(c + [al] if al else c)
+        cities.append(city_row(c, al, city_en(p, n, p["ADM0_A3"])))
     have = {(c[1], c[0]) for c in cities}
     for f in load("ne_10m_populated_places")["features"]:
         p = f["properties"]; lon, lat = f["geometry"]["coordinates"]; n = p.get("NAME_TR") or p["NAME"]
@@ -132,7 +154,7 @@ def main():
         have.add((p["ADM0_A3"], n))
         c = [n, p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0), round(max(0, p["MIN_ZOOM"] - 2), 1), 0]
         al = alias(n, p.get("NAME_EN"), p["NAME"], a3=p["ADM0_A3"])
-        cities.append(c + [al] if al else c)
+        cities.append(city_row(c, al, city_en(p, n, p["ADM0_A3"])))
     cities.sort(key=lambda c: -c[4])
 
     # 1. düzey yönetim bölgeleri (eyalet, il, oblast): Natural Earth 50m'de yalnızca büyük ülkeler var (ABD, Kanada, Avustralya,

@@ -153,13 +153,12 @@ export function countryList(){
 // --- Görünen yer adları (İngilizce arayüz) ---
 // Kayıtta Türkçe ad saklanır (describe: t.city, t.country, t.a3); İngilizce seçiliyse görüntülerken çevrilir. Ülke:
 // country-labels.json "en" (Natural Earth NAME_EN, Türkiye için "Türkiye"; scripts/build_geo.py), ülke koduyla, kod yoksa
-// (rakip sahaları) Türkçe adla bulunur. Şehir: cities.json satırındaki ilk başka ad (çoğunlukla NAME_EN); yoksa Türkçe ad
-// (Türkiye'deki yerler: Kırşehir, İzmir). Türkçede adlar olduğu gibi döner.
+// (rakip sahaları) Türkçe adla bulunur. Şehir: cities.json satırının dizin 8'i; yalnızca şehrin Türkçe bir adı (exonym) varsa
+// yazılır (Münih → Munich, Milano → Milan, Meksiko → Mexico City); yoksa Türkçe ad (Kırşehir, İzmir, Jinxi). Dizin 7'deki başka
+// adlar yalnızca arama içindir (Wikidata eşleştirme hataları içerir). Türkçede adlar olduğu gibi döner.
 const LBL_EN=new Map(countryLabels.features.map(f=>[f.properties.n,f.properties.en||f.properties.n]));
 const A3_N=new Map(C.map(c=>[c.a3,c.n])),N_A3=new Map(C.map(c=>[c.n,c.a3]));
-// Başka adlar Türkçe adın başı olan adı içermez (arama zaten bulur): Budapeşte ve Milano'nun İngilizce adı orada yok
-const CITY_FIX={"HUN|Budapeşte":"Budapest","ITA|Milano":"Milan"};
-const rowEn=c=>CITY_FIX[c[1]+"|"+c[0]]||(c[7]?c[7].split("|")[0]:c[0]);
+const rowEn=c=>c[8]||c[0];
 let CITY_EN=null;
 function cityEn(){if(CITY_EN)return CITY_EN;CITY_EN=new Map();
   for(const c of cities){const en=rowEn(c),k=c[1]+"|"+c[0];if(!CITY_EN.has(k))CITY_EN.set(k,en);if(!CITY_EN.has(c[0]))CITY_EN.set(c[0],en);}
