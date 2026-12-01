@@ -7,7 +7,7 @@ import { describe, placeName } from "./world.js";
 import { landTR, coastKmTR, nearestValid, SHORE_KM } from "./coasttr.js";
 import { renderLog } from "./ui/hud.js";
 import { freshStats } from "./profile.js";
-import { dec } from "./i18n.js";
+import { dec, T } from "./i18n.js";
 
 export let S, D={};
 export function setS(v){S=v;}
@@ -21,10 +21,10 @@ export function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=
 function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.money+=START_TOPUP;o.topup1=1;}if(!o.stats)o.stats=freshStats();if(!o.ach)o.ach=[];if(!o.mods)o.mods=[];if(o.debt==null)o.debt=0;if(!o.loans)o.loans=[];if(o.tut==null)o.tut=Object.keys(o.sites).length?3:0;
   // kaynak modeli v2 (NASA POWER verisi): eski kayıtlardaki sahaların güneş/rüzgâr puanları bir kez yeniden hesaplanır
   if((o.resV||1)<2){Object.values(o.sites).forEach(t=>{const d=describe(t.lat,t.lon);if(!t.sea)t.solar=d.solar;if(d.wind!=null)t.wind=d.wind;});
-    if(Object.keys(o.sites).length)o.log=[`Gün ${o.dayNo}: Güneş ve rüzgâr kaynakları gerçek iklim verisine (NASA POWER) göre güncellendi; sahalarının puanları değişmiş olabilir.`,...(o.log||[])].slice(0,8);}
+    if(Object.keys(o.sites).length)o.log=[T(`Gün ${o.dayNo}: Güneş ve rüzgâr kaynakları gerçek iklim verisine (NASA POWER) göre güncellendi; sahalarının puanları değişmiş olabilir.`,`Day ${o.dayNo}: Solar and wind resources were updated to real climate data (NASA POWER); your sites' ratings may have changed.`),...(o.log||[])].slice(0,8);}
   // rüzgâr modeli v3 (güç eğrisi ve TEİAŞ / ENTSO-E 2025 kalibrasyonu): sahaların rüzgâr puanı bir kez yeniden hesaplanır
   if((o.resV||1)<3){const v2=(o.resV||1)===2;Object.values(o.sites).forEach(t=>{const d=describe(t.lat,t.lon);if(d.wind!=null)t.wind=d.wind;if(d.a3)t.a3=d.a3;});
-    if(v2&&Object.keys(o.sites).length)o.log=[`Gün ${o.dayNo}: Rüzgâr üretimi gerçek filo verisine (TEİAŞ, ENTSO-E 2025) göre kalibre edildi; sahalarının rüzgâr değerleri değişmiş olabilir.`,...(o.log||[])].slice(0,8);}
+    if(v2&&Object.keys(o.sites).length)o.log=[T(`Gün ${o.dayNo}: Rüzgâr üretimi gerçek filo verisine (TEİAŞ, ENTSO-E 2025) göre kalibre edildi; sahalarının rüzgâr değerleri değişmiş olabilir.`,`Day ${o.dayNo}: Wind generation was calibrated to real fleet data (TEİAŞ, ENTSO-E 2025); your sites' wind values may have changed.`),...(o.log||[])].slice(0,8);}
   // görev zinciri v2 (tutorial.js): eğitim 8 göreve çıktı. Eski görev numarası yeni zincire çevrilir; tamamlanmış
   // eğitim adımları ödülsüz işaretlenir (ödül tekrar alınmaz)
   if((o.mv||1)<2){const m=o.mi;if(m!=null)o.mi=m<=0?0:m===1?2:m<=3?3:m+4;o.ob=o.ob||{};
@@ -43,7 +43,7 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
       moved.push(`${placeName(t)} ${dec(n.km,2)} km`);});
     if(o.rivals)Object.values(o.rivals).forEach(r=>(r.sites||[]).forEach(s=>{const l=landTR(s.lon,s.lat);if(l===null)return;
       if(l&&coastKmTR(s.lon,s.lat,SHORE_KM+1)>=SHORE_KM)return;const n=nearestValid(s.lon,s.lat,false);if(n){s.lat=n.lat;s.lon=n.lon;}}));
-    if(moved.length)o.log=[`Gün ${o.dayNo}: Türkiye kıyıları ayrıntılı kıyı verisine geçti; yanlış tarafta ya da kıyı şeridinde kalan sahaların taşındı: ${moved.join(", ")}.`,...(o.log||[])].slice(0,8);
+    if(moved.length)o.log=[T(`Gün ${o.dayNo}: Türkiye kıyıları ayrıntılı kıyı verisine geçti; yanlış tarafta ya da kıyı şeridinde kalan sahaların taşındı: ${moved.join(", ")}.`,`Day ${o.dayNo}: Türkiye's coastline switched to detailed coast data; your sites on the wrong side or on the shoreline were moved: ${moved.join(", ")}.`),...(o.log||[])].slice(0,8);
     o.coastV=1;}
   // piyasa v1 (11.11.2026): İspanya ve Portekiz Avrupa'dan ayrılıp İberya piyasası (I) oldu (gerçekte de ortak fiyat bölgesi,
   // MIBEL). Bu ülkelerdeki ve kıyılarındaki sahalar, santraller ve rakip sahaları bir kez taşınır; yeni piyasanın güneş
@@ -53,7 +53,7 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
     Object.values(o.sites).forEach(t=>{if(t.mreg==="E"&&isI(t.lat,t.lon)){t.mreg="I";if(t.reg==="E")t.reg="I";n++;}});
     o.plants.forEach(p=>{const t=o.sites[p.t];if(t&&t.mreg==="I"&&p.m==="E")p.m="I";});
     if(o.rivals)Object.values(o.rivals).forEach(r=>(r.sites||[]).forEach(s=>{if(s.mreg==="E"&&isI(s.lat,s.lon))s.mreg="I";}));
-    if(n)o.log=[`Gün ${o.dayNo}: İspanya ve Portekiz ayrı bir piyasa oldu (İberya); bu ülkelerdeki ${n} sahan artık İberya fiyatından satar.`,...(o.log||[])].slice(0,8);
+    if(n)o.log=[T(`Gün ${o.dayNo}: İspanya ve Portekiz ayrı bir piyasa oldu (İberya); bu ülkelerdeki ${n} sahan artık İberya fiyatından satar.`,`Day ${o.dayNo}: Spain and Portugal became a separate market (Iberia); your ${n===1?"site":`${n} sites`} in these countries now ${n===1?"sells":"sell"} at the Iberian price.`),...(o.log||[])].slice(0,8);
     o.mktV=1;}
   // piyasa v2 (12.11.2026): Fransa (R), İtalya (L) ve İskandinavya (K) Avrupa'dan ayrıldı. Bu ülkelerdeki ve kıyılarındaki
   // sahalar, santraller ve rakip sahaları bir kez taşınır
@@ -61,20 +61,20 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
     Object.values(o.sites).forEach(t=>{if(t.mreg!=="E")return;const m=to(t.lat,t.lon);if(m){t.mreg=m;if(t.reg==="E")t.reg=m;n[m]++;}});
     o.plants.forEach(p=>{const t=o.sites[p.t];if(t&&NEW.has(t.mreg)&&p.m==="E")p.m=t.mreg;});
     if(o.rivals)Object.values(o.rivals).forEach(r=>(r.sites||[]).forEach(s=>{if(s.mreg!=="E")return;const m=to(s.lat,s.lon);if(m)s.mreg=m;}));
-    const msg=[["R","Fransa"],["L","İtalya"],["K","İskandinavya"]].filter(([k])=>n[k]).map(([k,nm])=>`${nm}'da ${n[k]}`).join(", ");
-    if(msg)o.log=[`Gün ${o.dayNo}: Fransa, İtalya ve İskandinavya ayrı piyasalar oldu; ${msg} sahan artık o piyasanın fiyatından satar.`,...(o.log||[])].slice(0,8);
+    const msg=[["R","Fransa","France"],["L","İtalya","Italy"],["K","İskandinavya","Scandinavia"]].filter(([k])=>n[k]).map(([k,nm,en])=>T(`${nm}'da ${n[k]}`,`${n[k]} in ${en}`)).join(", ");
+    if(msg)o.log=[T(`Gün ${o.dayNo}: Fransa, İtalya ve İskandinavya ayrı piyasalar oldu; ${msg} sahan artık o piyasanın fiyatından satar.`,`Day ${o.dayNo}: France, Italy and Scandinavia became separate markets; your sites (${msg}) now sell at that market's price.`),...(o.log||[])].slice(0,8);
     o.mktV=2;}
   // piyasa v3 (12.11.2026): İskandinavya'nın kara rüzgâr katsayısı İsveç filosuna göre ayarlandı (world.js LAND_K.K); bu
   // piyasadaki kara sahalarının rüzgâr puanı bir kez yeniden hesaplanır
   if(o.mktV<3){let n=0;Object.values(o.sites).forEach(t=>{if(t.mreg!=="K"||t.sea)return;const d=describe(t.lat,t.lon);if(d&&d.wind!=null&&d.wind!==t.wind){t.wind=d.wind;n++;}});
-    if(n)o.log=[`Gün ${o.dayNo}: İskandinavya'da rüzgâr üretimi gerçek filo verisine (İsveç, ENTSO-E 2025) göre ayarlandı; ${n} sahanın rüzgâr değeri arttı.`,...(o.log||[])].slice(0,8);
+    if(n)o.log=[T(`Gün ${o.dayNo}: İskandinavya'da rüzgâr üretimi gerçek filo verisine (İsveç, ENTSO-E 2025) göre ayarlandı; ${n} sahanın rüzgâr değeri arttı.`,`Day ${o.dayNo}: Wind generation in Scandinavia was adjusted to real fleet data (Sweden, ENTSO-E 2025); the wind value of ${n===1?"1 site":`${n} sites`} went up.`),...(o.log||[])].slice(0,8);
     o.mktV=3;}
   o.resV=3;return o;}
 let frozen=false;
 // Kayıt dosyası yüklenirken sayfa yenilenene kadar mevcut durum kaydın üzerine yazılmaz
 export function freezeSave(){frozen=true;}
 export function save(){if(frozen)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
-export function addLog(msg){S.log.unshift("Gün "+S.dayNo+": "+msg);S.log=S.log.slice(0,8);renderLog();}
+export function addLog(msg){S.log.unshift(T("Gün ","Day ")+S.dayNo+": "+msg);S.log=S.log.slice(0,8);renderLog();}
 
 // Seçili noktanın bilgisi: satın alınmış sahaysa kayıtlı bilgi, değilse anlık hesap (önbellekli)
 let cacheKey=null, cacheVal=null;
