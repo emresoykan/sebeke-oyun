@@ -7,6 +7,7 @@
 // gün içindeki gerçekleşmeyle aynı sistemleri izler. DOM'a bağımlı değildir (Node'da da çalışır).
 
 import { CLOUDK } from "./data/cloudk.js";
+import { EN } from "./i18n.js";
 
 const KM=111.2, RAD=Math.PI/180;
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
@@ -151,7 +152,8 @@ export const windSpeedOf=t=>4+8.5*(t.wind||0);
 // 0 <%12, 1 %12–20, 2 %20–27, 3 %27–34 (Türkiye filo ortalaması ~%33), 4 %34–41, 5 ≥%41
 export const windClass=cf=>cf<0.12?0:cf<0.2?1:cf<0.27?2:cf<0.34?3:cf<0.41?4:5;
 
-const DIRS=["K","KD","D","GD","G","GB","B","KB"];
+// yön harfleri: Türkçe K (kuzey) D (doğu) G (güney) B (batı); İngilizce N E S W
+const DIRS=EN?["N","NE","E","SE","S","SW","W","NW"]:["K","KD","D","GD","G","GB","B","KB"];
 export const dirName=d=>DIRS[Math.round(d/45)%8];
 // Kısa hava özeti: simge ve metin
 export function wxLabel(w,night){

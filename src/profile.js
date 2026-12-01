@@ -1,6 +1,7 @@
 // --- Oyuncu profili: kimlik, uzmanlık, ünvan ve rozetler ---
 // Kimlik (ad, şirket, renk, uzmanlık) ayrı anahtarda saklanır; "Yeniden başla" (varsayılan) ve iflas ekranındaki "Yeni oyun" profili de siler.
 // İstatistik ve rozetler oyunun kendisine aittir (S.stats, S.ach) ve yeni oyunla sıfırlanır.
+import { LOC } from "./i18n.js";
 import { MARKETS } from "./config.js";
 
 export const PROFILE_KEY="sebeke-profile-v1";
@@ -22,7 +23,7 @@ export function getProfile(){
 }
 export function saveProfile(o){P={...o};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(P));}catch(e){}}
 export const spec=()=>(getProfile()||{}).spec;
-export const initials=s=>s.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toLocaleUpperCase("tr-TR")||"?";
+export const initials=s=>s.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toLocaleUpperCase(LOC)||"?";
 
 // Ünvan portföy değerine göre yükselir
 export const TITLES=[[0,"Girişimci"],[3e5,"Proje geliştirici"],[1e6,"Bağımsız üretici"],[2.5e6,"Enerji yatırımcısı"],[5e6,"Enerji devi"]];

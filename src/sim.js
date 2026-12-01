@@ -6,6 +6,7 @@ import { S, D, setD, save, addLog } from "./state.js";
 import { optProb, rejectWhy, landCost } from "./rules.js";
 import { noteHour, ob } from "./tutorial.js";
 import { rnd, clamp, shape, fmt$, fmtP } from "./utils.js";
+import { num } from "./i18n.js";
 import { render, renderReport, showLose } from "./ui/hud.js";
 import { renderPanel } from "./ui/panel.js";
 import { drawMap } from "./ui/map.js";
@@ -260,7 +261,7 @@ function eegPay(){const r=eegSettle();if(!r||!r.length)return;let tot=0;
   S.money+=tot;D.st.mp+=tot;
   Object.values(PREM).forEach(s=>{const rs=r.filter(o=>(o.m||"E")===s.m&&o.p.eeg&&(s.two?o.p.eeg.two:!o.p.eeg.two));if(!rs.length)return;
     const L=S.eegLast[s.m],ks=[...new Set(rs.map(o=>o.p.k))],x=rs.reduce((a,o)=>a+o.x,0);
-    addLog(`${s.n} (${s.cn}), ${AYLAR[L.mo%12]}: ${ks.map(k=>`${k==="ges"?"güneşin":"rüzgârın"} piyasa değeri ${fmtP(L.mv[k])}, ${s.two?"tarif":"ödül değeri"} ${String(s[k].aw).replace(".",",")} $/MWh`).join("; ")}. ${x>0?`${fmt$(x)} ${s.two?"ödendi":"prim ödendi"}.`:x<0?`Piyasa değeri tarifin üstünde: ${fmt$(-x)} geri ödendi.`:"Piyasa değeri ödülün üstünde: prim yok."}`);});}
+    addLog(`${s.n} (${s.cn}), ${AYLAR[L.mo%12]}: ${ks.map(k=>`${k==="ges"?"güneşin":"rüzgârın"} piyasa değeri ${fmtP(L.mv[k])}, ${s.two?"tarif":"ödül değeri"} ${num(s[k].aw,3)} $/MWh`).join("; ")}. ${x>0?`${fmt$(x)} ${s.two?"ödendi":"prim ödendi"}.`:x<0?`Piyasa değeri tarifin üstünde: ${fmt$(-x)} geri ödendi.`:"Piyasa değeri ödülün üstünde: prim yok."}`);});}
 
 // Günün net kazancı: satış gelirleri (destek primleri dahil) − dengesizlik + batarya ve pompaj − işletme − tahmin servisi
 // − yakıt + hidrojen geliri − elektrolizörün elektriği + kapasite ödemesi + hidrojen desteği

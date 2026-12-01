@@ -1,4 +1,5 @@
 // --- Oyuncu profili arayüzü: başlıktaki rozet, ilk açılışta şirket kurma formu ve profil penceresi ---
+import { LOC } from "../i18n.js";
 import { RIVALS, rivalValue, rivalMW } from "../rivals.js";
 import { S } from "../state.js";
 import { TECH } from "../config.js";
@@ -68,7 +69,7 @@ function openView(){
     <div class="pstats">
       <div><small>Portföy değeri</small><b>${fmt$(nw)}</b></div><div><small>Gün</small><b>${S.dayNo}</b></div>
       <div><small>Kurulu güç</small><b>${mw} MW</b></div><div><small>Saha / piyasa</small><b>${Object.keys(S.sites).length} / ${marketCount(S)}</b></div>
-      <div><small>Toplam üretim</small><b>${Math.round(st.mwh).toLocaleString("tr-TR")} MWh</b></div><div><small>Toplam net gelir</small><b class="${st.net<0?"neg":"pos"}">${fmt$(st.net)}</b></div>
+      <div><small>Toplam üretim</small><b>${Math.round(st.mwh).toLocaleString(LOC)} MWh</b></div><div><small>Toplam net gelir</small><b class="${st.net<0?"neg":"pos"}">${fmt$(st.net)}</b></div>
       <div><small>En iyi gün</small><b>${st.best?`${fmt$(st.best.net)} (Gün ${st.best.day})`:"–"}</b></div><div><small>Arıza</small><b>${st.outages}</b></div>
     </div>
     ${S.rivals?`<h4>Sıralama <span class="pmuted">portföy değerine göre</span></h4><ol class="prank">${[{n:P.company,c:P.color,v:nw,mw,me:true},...RIVALS.map(r=>({n:r.n,c:r.c,v:rivalValue(r.id),mw:rivalMW(r.id)}))]

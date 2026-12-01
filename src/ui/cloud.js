@@ -1,10 +1,11 @@
 // --- Ayarlar: bulut kayıt bölümü (aç / kapat, kurtarma kodu, kodla yükle) ---
+import { LOC } from "../i18n.js";
 import { CL, cloudAvailable, enableCloud, disableCloud, pushCloud, fetchByCode, applyFetched, fmtCode } from "../cloud.js";
 import { confirmBox } from "./sheet.js";
 import { toast } from "./fx.js";
 
 let show=false;
-const when=t=>t?new Date(t).toLocaleString("tr-TR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"henüz yok";
+const when=t=>t?new Date(t).toLocaleString(LOC,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"henüz yok";
 
 function render(){
   const el=document.getElementById("cloudBox");if(!el)return;

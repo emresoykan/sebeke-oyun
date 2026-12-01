@@ -5,6 +5,7 @@
 // gerçek 3D arazi, binalar ve yüksek çözünürlüklü görüntü. Anahtar yoksa ya da yüklenemezse gömülü
 // NASA Blue Marble (gündüz) ve Black Marble (gece) görüntüleriyle küre çizilir.
 // Sınırlar, şehirler ve coğrafi bölgeler: Natural Earth.
+import { LOC } from "../i18n.js";
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import countries from "../data/countries.json";
@@ -95,7 +96,7 @@ function addBorders(){
 function addLabels(){
   const labels=scene.primitives.add(new Cesium.LabelCollection({scene})),dots=scene.primitives.add(new Cesium.PointPrimitiveCollection());
   const ground={heightReference:Cesium.HeightReference.CLAMP_TO_GROUND,disableDepthTestDistance:1.5e5};
-  countryLabels.features.forEach(f=>{const [lon,lat]=f.geometry.coordinates,b=Math.min(7,Math.floor(f.properties.mz)),text=f.properties.n.toLocaleUpperCase("tr-TR");
+  countryLabels.features.forEach(f=>{const [lon,lat]=f.geometry.coordinates,b=Math.min(7,Math.floor(f.properties.mz)),text=f.properties.n.toLocaleUpperCase(LOC);
     decl.push({prio:f.properties.r,far:H(b),center:true,w:text.length*8.2+6,label:labels.add({...ground,position:Cesium.Cartesian3.fromDegrees(lon,lat),text,font:`600 12px ${FONT}`,
       fillColor:Cesium.Color.WHITE.withAlpha(0.9),outlineColor:Cesium.Color.BLACK.withAlpha(0.75),outlineWidth:3,style:Cesium.LabelStyle.FILL_AND_OUTLINE,
       horizontalOrigin:Cesium.HorizontalOrigin.CENTER,verticalOrigin:Cesium.VerticalOrigin.CENTER,distanceDisplayCondition:new Cesium.DistanceDisplayCondition(4e5,H(b)),

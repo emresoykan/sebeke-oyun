@@ -17,11 +17,12 @@ import { describe, km } from "./world.js";
 import { rivalSites } from "./rivals.js";
 import { fullOn } from "./tutorial.js";
 import { rnd, fmt$ } from "./utils.js";
+import { dec } from "./i18n.js";
 import { news } from "./news.js";
 import { showEvent } from "./ui/eventcard.js";
 import { hasMkt } from "./country.js";
 
-const trn=(x,d=1)=>x.toFixed(d).replace(".",",");
+const trn=(x,d=1)=>dec(x,d); // dilin ondalık ayırıcısıyla
 export const yekaPrice=k=>YEKA[k].p; // $/MWh (config.js)
 export const yekaCap=mw=>Math.max(10,Math.round(mw/3/5)*5);
 const feeGame=(kEur,mw)=>Math.round(kEur*1000*YEKA.eur*mw*ECON_YEAR/365); // oyun $

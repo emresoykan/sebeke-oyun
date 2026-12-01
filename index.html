@@ -22,42 +22,42 @@
 <body>
 <main>
   <header>
-    <div><h1><img class="logo" src="/icons/logo-64.png" alt="" width="32" height="32">Wattlas</h1><div class="sub">Dünya • <span id="dayLbl"></span><span class="calwrap"><button type="button" id="calX" class="calx" aria-expanded="false" aria-controls="calTip" title="Takvim neden hızlı?">×3</button><span id="calTip" class="caltip" role="note" hidden>Takvim oyun gününden 3 kat hızlı akar: her oyun günü takvimi 3 gün ilerletir, böylece mevsimler 120 oyun gününde döner. Üretim ve gelir her oyun gününde bir günlüktür.</span></span> • <span id="dayNo">Gün 1</span> • <span id="clockTop">00:00</span></div>
-      <button class="pchip" id="profileBtn" aria-haspopup="dialog" aria-label="Oyuncu profili"></button></div>
-    <div class="hright"><div class="clockbtns"><button id="pauseBtn" aria-pressed="false" aria-label="Duraklat">⏸</button><div class="speedgrp" role="group" aria-label="Oyun hızı"><button data-sp="1" aria-pressed="true" aria-label="Oyun hızı 1x" title="Normal hız (klavye: 1)">1x</button><button data-sp="3" aria-pressed="false" aria-label="Oyun hızı 3x" title="3 kat hızlı (klavye: 3)">3x</button><button data-sp="8" aria-pressed="false" aria-label="Oyun hızı 8x" title="8 kat hızlı (klavye: 8)">8x</button></div></div>
-      <div class="cash"><b id="cash">–</b><span>Nakit</span></div></div>
+    <div><h1><img class="logo" src="/icons/logo-64.png" alt="" width="32" height="32">Wattlas</h1><div class="sub"><span data-en="World">Dünya</span> • <span id="dayLbl"></span><span class="calwrap"><button type="button" id="calX" class="calx" aria-expanded="false" aria-controls="calTip" title="Takvim neden hızlı?" data-en-title="Why is the calendar fast?">×3</button><span id="calTip" class="caltip" role="note" hidden data-en="The calendar runs 3 times faster than game days: each game day moves the calendar 3 days ahead, so the seasons turn in 120 game days. Generation and revenue are for one day per game day.">Takvim oyun gününden 3 kat hızlı akar: her oyun günü takvimi 3 gün ilerletir, böylece mevsimler 120 oyun gününde döner. Üretim ve gelir her oyun gününde bir günlüktür.</span></span> • <span id="dayNo">Gün 1</span> • <span id="clockTop">00:00</span></div>
+      <button class="pchip" id="profileBtn" aria-haspopup="dialog" aria-label="Oyuncu profili" data-en-aria="Player profile"></button></div>
+    <div class="hright"><div class="clockbtns"><button id="pauseBtn" aria-pressed="false" aria-label="Duraklat" data-en-aria="Pause">⏸</button><div class="speedgrp" role="group" aria-label="Oyun hızı" data-en-aria="Game speed"><button data-sp="1" aria-pressed="true" aria-label="Oyun hızı 1x" title="Normal hız (klavye: 1)" data-en-aria="Game speed 1x" data-en-title="Normal speed (key: 1)">1x</button><button data-sp="3" aria-pressed="false" aria-label="Oyun hızı 3x" title="3 kat hızlı (klavye: 3)" data-en-aria="Game speed 3x" data-en-title="3 times faster (key: 3)">3x</button><button data-sp="8" aria-pressed="false" aria-label="Oyun hızı 8x" title="8 kat hızlı (klavye: 8)" data-en-aria="Game speed 8x" data-en-title="8 times faster (key: 8)">8x</button></div></div>
+      <div class="cash" title="b$ = bin dolar (1.000 $), M$ = milyon dolar" data-en-title="k$ = thousand dollars, M$ = million dollars"><b id="cash">–</b><span data-en="Cash">Nakit</span></div></div>
   </header>
 
-  <div class="ticker" id="ticker" hidden><button class="tk-btn" aria-expanded="false" aria-controls="tkPop" aria-label="Haberler: tamamını ve son haberleri göster" aria-describedby="tkItem"><span class="tk-tag">Haberler</span><span class="tk-item" id="tkItem"></span></button><div class="tk-pop" id="tkPop" hidden><div class="tk-head"><b id="tkTitle">Son haberler</b><button type="button" class="tk-x" aria-label="Haberleri kapat">✕</button></div><ul class="tk-list" id="tkList" tabindex="0" aria-labelledby="tkTitle"></ul></div></div>
+  <div class="ticker" id="ticker" hidden><button class="tk-btn" aria-expanded="false" aria-controls="tkPop" aria-label="Haberler: tamamını ve son haberleri göster" data-en-aria="News: show in full and recent news" aria-describedby="tkItem"><span class="tk-tag" data-en="News">Haberler</span><span class="tk-item" id="tkItem"></span></button><div class="tk-pop" id="tkPop" hidden><div class="tk-head"><b id="tkTitle" data-en="Recent news">Son haberler</b><button type="button" class="tk-x" aria-label="Haberleri kapat" data-en-aria="Close news">✕</button></div><ul class="tk-list" id="tkList" tabindex="0" aria-labelledby="tkTitle"></ul></div></div>
   <div class="mission" id="mission" aria-live="polite"></div>
   <div class="stage">
-    <div class="mapwrap" id="mapwrap"><div id="map" role="application" tabindex="0" aria-label="Dünya haritası. Klavye: oklarla kaydır, artı ve eksiyle yakınlaştır, Enter ile ortadaki noktayı seç. Fare ya da dokunmatik: sürükle, yakınlaştır, seçmek için dokun." aria-describedby="mapStatus"></div>
+    <div class="mapwrap" id="mapwrap"><div id="map" role="application" tabindex="0" aria-label="Dünya haritası. Klavye: oklarla kaydır, artı ve eksiyle yakınlaştır, Enter ile ortadaki noktayı seç. Fare ya da dokunmatik: sürükle, yakınlaştır, seçmek için dokun." data-en-aria="World map. Keyboard: arrows to pan, plus and minus to zoom, Enter to select the centre point. Mouse or touch: drag, zoom, tap to select." aria-describedby="mapStatus"></div>
       <div class="kbdcross" aria-hidden="true"></div>
-      <div class="kbdhint" aria-hidden="true">Oklar: kaydır (Shift: hızlı) • + / −: yakınlaştır • Enter: ortadaki noktayı seç • Boşluk: duraklat</div>
+      <div class="kbdhint" aria-hidden="true" data-en="Arrows: pan (Shift: fast) • + / −: zoom • Enter: select centre point • Space: pause">Oklar: kaydır (Shift: hızlı) • + / −: yakınlaştır • Enter: ortadaki noktayı seç • Boşluk: duraklat</div>
       <div id="mapStatus" class="sr-only" aria-live="polite"></div>
-      <div class="mapbtns" role="toolbar" aria-label="Harita düğmeleri">
-        <button id="searchBtn" aria-label="Yer ara" aria-expanded="false" aria-controls="mapSearch" title="Yer ara (/)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></svg></button>
+      <div class="mapbtns" role="toolbar" aria-label="Harita düğmeleri" data-en-aria="Map buttons">
+        <button id="searchBtn" aria-label="Yer ara" aria-expanded="false" aria-controls="mapSearch" title="Yer ara (/)" data-en-aria="Search places" data-en-title="Search places (/)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></g></svg></button>
         <button id="potBtn" aria-pressed="false" aria-label="Potansiyel haritası"></button>
-        <button id="realBtn" aria-pressed="false" aria-label="Gerçek santraller (OpenStreetMap)" title="Gerçek santraller"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V11l5 3V9l5 3V7l5 3v11z"/><path d="M13 3v4M17 2v5" stroke-linecap="round"/></g></svg></button>
-        <button id="zoomIn" aria-label="Yakınlaştır">+</button><button id="zoomOut" aria-label="Uzaklaştır">−</button>
-        <button id="nextSite" aria-label="Sıradaki sahama git" title="Sahalarım">◎</button>
-        <button id="legendBtn" aria-label="Lejant" aria-expanded="false" aria-controls="mapLegend">ⓘ</button>
-        <button id="fsBtn" aria-label="Tam ekran" hidden>⛶</button>
+        <button id="realBtn" aria-pressed="false" aria-label="Gerçek santraller (OpenStreetMap)" title="Gerçek santraller" data-en-aria="Real power plants (OpenStreetMap)" data-en-title="Real power plants"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V11l5 3V9l5 3V7l5 3v11z"/><path d="M13 3v4M17 2v5" stroke-linecap="round"/></g></svg></button>
+        <button id="zoomIn" aria-label="Yakınlaştır" data-en-aria="Zoom in">+</button><button id="zoomOut" aria-label="Uzaklaştır" data-en-aria="Zoom out">−</button>
+        <button id="nextSite" aria-label="Sıradaki sahama git" title="Sahalarım" data-en-aria="Go to my next site" data-en-title="My sites">◎</button>
+        <button id="legendBtn" aria-label="Lejant" data-en-aria="Legend" aria-expanded="false" aria-controls="mapLegend">ⓘ</button>
+        <button id="fsBtn" aria-label="Tam ekran" data-en-aria="Full screen" hidden>⛶</button>
       </div>
-      <div class="mapsearch" id="mapSearch" hidden><input id="searchIn" type="search" placeholder="Şehir, ülke, bölge ya da enlem, boylam" aria-label="Yer ara" autocomplete="off" enterkeyhint="search" role="combobox" aria-controls="searchRes" aria-expanded="true"><ul id="searchRes" role="listbox" aria-label="Arama sonuçları"></ul></div>
+      <div class="mapsearch" id="mapSearch" hidden><input id="searchIn" type="search" placeholder="Şehir, ülke, bölge ya da enlem, boylam" aria-label="Yer ara" data-en-ph="City, country, region or latitude, longitude" data-en-aria="Search places" autocomplete="off" enterkeyhint="search" role="combobox" aria-controls="searchRes" aria-expanded="true"><ul id="searchRes" role="listbox" aria-label="Arama sonuçları" data-en-aria="Search results"></ul></div>
       <div class="potlegend" id="potLegend" hidden></div>
       <div class="maplegend" id="mapLegend" hidden>
-    <span><i class="lg" data-g="flag" style="background:rgba(255,255,255,.25)"></i>Senin sahan (boş)</span><span><i style="background:#F2C94C;border-radius:50%"></i>İzin bekliyor</span><span><i style="background:#F06A7D;border-radius:50%"></i>İzin reddedildi</span>
-    <span><i class="lg" data-g="sun" data-c="--solar"></i>GES</span><span><i class="lg" data-g="wind" data-c="--wind"></i>RES</span><span><i class="lg" data-g="windsea" data-c="--wind"></i>Offshore</span><span><i class="lg" data-g="drop" data-c="--hydro"></i>HES</span><span><i class="lg" data-g="steam" data-c="--geo"></i>JES</span><span><i class="lg" data-g="leaf" data-c="--bio"></i>Biyokütle</span><span><i class="lg" data-g="wave" data-c="--marine"></i>Deniz</span><span><i class="lg" data-g="batt" data-c="--batt"></i>Batarya (BESS)</span><span><i class="lg" data-g="sun" data-c="--solar"><b class="lgb" data-g="batt" data-c="--batt"></b></i>&nbsp;Hibrit saha (köşede ikinci teknoloji)</span><span><i style="background:#FF7A45;transform:rotate(45deg) scale(.8)"></i>Rakip saha</span><span><i style="background:rgba(194,54,74,.35);outline:1px dashed #F06A7D;outline-offset:-1px"></i>Korunan alan</span>
-    <span class="lgnote"><b class="lgpill">12 MW</b> sahanın şu anki gücü • <b>6/8</b> çalışan/toplam ünite (5 MW'lık blok)</span>
+    <span><i class="lg" data-g="flag" style="background:rgba(255,255,255,.25)"></i><span data-en="Your site (empty)">Senin sahan (boş)</span></span><span><i style="background:#F2C94C;border-radius:50%"></i><span data-en="Permit pending">İzin bekliyor</span></span><span><i style="background:#F06A7D;border-radius:50%"></i><span data-en="Permit rejected">İzin reddedildi</span></span>
+    <span><i class="lg" data-g="sun" data-c="--solar"></i><span data-en="Solar PV">GES</span></span><span><i class="lg" data-g="wind" data-c="--wind"></i><span data-en="Wind">RES</span></span><span><i class="lg" data-g="windsea" data-c="--wind"></i><span data-en="Offshore wind">Offshore</span></span><span><i class="lg" data-g="drop" data-c="--hydro"></i><span data-en="Hydro">HES</span></span><span><i class="lg" data-g="steam" data-c="--geo"></i><span data-en="Geothermal">JES</span></span><span><i class="lg" data-g="leaf" data-c="--bio"></i><span data-en="Biomass">Biyokütle</span></span><span><i class="lg" data-g="wave" data-c="--marine"></i><span data-en="Marine">Deniz</span></span><span><i class="lg" data-g="batt" data-c="--batt"></i><span data-en="Battery (BESS)">Batarya (BESS)</span></span><span><i class="lg" data-g="sun" data-c="--solar"><b class="lgb" data-g="batt" data-c="--batt"></b></i>&nbsp;<span data-en="Hybrid site (second technology in the corner)">Hibrit saha (köşede ikinci teknoloji)</span></span><span><i style="background:#FF7A45;transform:rotate(45deg) scale(.8)"></i><span data-en="Rival site">Rakip saha</span></span><span><i style="background:rgba(194,54,74,.35);outline:1px dashed #F06A7D;outline-offset:-1px"></i><span data-en="Protected area">Korunan alan</span></span>
+    <span class="lgnote" data-en-html="<b class=&quot;lgpill&quot;>12 MW</b> current output of the site • <b>6/8</b> running/total units (5 MW blocks)"><b class="lgpill">12 MW</b> sahanın şu anki gücü • <b>6/8</b> çalışan/toplam ünite (5 MW'lık blok)</span>
   </div>
-      <div id="map3d" class="map3d" hidden role="region" aria-label="3D yakın görünüm"><div class="map3d-view"></div><button class="close3d">← Haritaya dön</button><div class="map3d-load">3D görünüm yükleniyor…</div></div>
+      <div id="map3d" class="map3d" hidden role="region" aria-label="3D yakın görünüm" data-en-aria="3D close-up view"><div class="map3d-view"></div><button class="close3d" data-en="← Back to map">← Haritaya dön</button><div class="map3d-load" data-en="Loading 3D view…">3D görünüm yükleniyor…</div></div>
     </div>
-    <aside class="side" id="side" data-state="peek" aria-label="Oyun paneli">
-      <button class="grip" id="grip" aria-label="Paneli büyüt veya küçült"><i></i><span id="peekSum"></span></button>
+    <aside class="side" id="side" data-state="peek" aria-label="Oyun paneli" data-en-aria="Game panel">
+      <button class="grip" id="grip" aria-label="Paneli büyüt veya küçült" data-en-aria="Expand or collapse the panel"><i></i><span id="peekSum"></span></button>
       <div class="tabs" role="tablist">
-        <button role="tab" data-tab="saha" aria-selected="true">Saha</button><button role="tab" data-tab="piyasa" aria-selected="false">Piyasa</button>
-        <button role="tab" data-tab="rapor" aria-selected="false">Rapor</button><button role="tab" data-tab="ayar" aria-selected="false">Ayarlar</button>
+        <button role="tab" data-tab="saha" aria-selected="true" data-en="Site">Saha</button><button role="tab" data-tab="piyasa" aria-selected="false" data-en="Market">Piyasa</button>
+        <button role="tab" data-tab="rapor" aria-selected="false" data-en="Report">Rapor</button><button role="tab" data-tab="ayar" aria-selected="false" data-en="Settings">Ayarlar</button>
       </div>
       <section class="tabp" data-tab="saha">
         <div class="mysites" id="mySites" hidden></div>
@@ -67,35 +67,35 @@
       <section class="tabp" data-tab="piyasa" hidden>
   <div class="sky" id="sky">
     <div class="clock" id="clock">Türkiye piyasası</div>
-    <div class="legend"><span><i style="background:#fff"></i>Fiyat</span><span><i style="background:var(--solar)"></i>GES</span><span><i style="background:var(--wind)"></i>RES</span><span><i style="background:var(--hydro)"></i>HES</span><span><i style="background:var(--geo)"></i>JES</span><span><i style="background:var(--bio)"></i>Biyokütle</span><span><i style="background:var(--marine)"></i>Deniz</span><span><i style="background:var(--batt)"></i>Batarya</span></div>
-    <canvas id="chart" aria-label="Seçili piyasanın 24 saatlik fiyatı ve senin üretimin" role="img"></canvas>
+    <div class="legend"><span><i style="background:#fff"></i><span data-en="Price">Fiyat</span></span><span><i style="background:var(--solar)"></i><span data-en="Solar">GES</span></span><span><i style="background:var(--wind)"></i><span data-en="Wind">RES</span></span><span><i style="background:var(--hydro)"></i><span data-en="Hydro">HES</span></span><span><i style="background:var(--geo)"></i><span data-en="Geothermal">JES</span></span><span><i style="background:var(--bio)"></i><span data-en="Biomass">Biyokütle</span></span><span><i style="background:var(--marine)"></i><span data-en="Marine">Deniz</span></span><span><i style="background:var(--batt)"></i><span data-en="Battery">Batarya</span></span></div>
+    <canvas id="chart" aria-label="Seçili piyasanın 24 saatlik fiyatı ve senin üretimin" data-en-aria="24-hour price of the selected market and your generation" role="img"></canvas>
   </div>
   <div class="readouts">
-    <div class="ro"><small>Anlık fiyat (seçili piyasa)</small><b id="roPrice">–</b></div>
-    <div class="ro"><small>Toplam anlık üretim</small><b id="roGen">–</b></div>
-    <div class="ro"><small>Bugünkü net gelir</small><b id="roRev">–</b></div>
-    <div class="ro"><small>Kurulu güç</small><b id="roCap">–</b></div>
+    <div class="ro"><small data-en="Current price (selected market)">Anlık fiyat (seçili piyasa)</small><b id="roPrice">–</b></div>
+    <div class="ro"><small data-en="Total current generation">Toplam anlık üretim</small><b id="roGen">–</b></div>
+    <div class="ro"><small data-en="Net income today">Bugünkü net gelir</small><b id="roRev">–</b></div>
+    <div class="ro"><small data-en="Installed capacity">Kurulu güç</small><b id="roCap">–</b></div>
   </div>
-        <div class="ctl-row"><button id="deskBtn" disabled>Gün öncesi masası</button><button id="leagueBtn" hidden>🏆 Lig</button></div>
-        <h2>Hedef</h2>
+        <div class="ctl-row"><button id="deskBtn" disabled>Gün öncesi masası</button><button id="leagueBtn" hidden data-en="🏆 League">🏆 Lig</button></div>
+        <h2 data-en="Goal">Hedef</h2>
         <div class="report">
-          <div><span id="goalText">Sıradaki hedef: –</span> Şu an: <b id="nw">–</b></div>
+          <div><span id="goalText">Sıradaki hedef: –</span> <span data-en="Now:">Şu an:</span> <b id="nw">–</b></div>
           <div class="goal"><div id="goalBar"></div></div>
-          <ol class="goalsteps" id="goalSteps" aria-label="Kademeli hedefler"></ol>
+          <ol class="goalsteps" id="goalSteps" aria-label="Kademeli hedefler" data-en-aria="Milestones"></ol>
         </div>
-        <div id="captureBox" hidden><h2>Güneş capture oranı trendi</h2>
+        <div id="captureBox" hidden><h2 data-en="Solar capture rate trend">Güneş capture oranı trendi</h2>
         <div class="report">
-          <div style="font-size:.85rem;color:var(--muted)">Son 14 gün. Her piyasada güneş kapasitesi arttıkça öğle fiyatları düşer.</div>
+          <div style="font-size:.85rem;color:var(--muted)" data-en="Last 14 days. In every market, midday prices fall as solar capacity grows.">Son 14 gün. Her piyasada güneş kapasitesi arttıkça öğle fiyatları düşer.</div>
           <div class="trend" id="trend"></div>
         </div></div>
       </section>
       <section class="tabp" data-tab="rapor" hidden>
-        <h2>Dünün raporu <button type="button" class="hlink" data-gloss="">Terimler: Sözlük</button></h2>
-        <div class="report" id="report"><p style="margin:0;color:var(--muted)">İlk gün bitince burada santrallerinin üretimini, gelirini ve giderlerini göreceksin.</p></div>
-        <h2>Proje ekonomisi <small class="mut">gerçek dünya karşılığı</small></h2>
+        <h2><span data-en="Yesterday's report">Dünün raporu</span> <button type="button" class="hlink" data-gloss="" data-en="Terms: Glossary">Terimler: Sözlük</button></h2>
+        <div class="report" id="report"><p style="margin:0;color:var(--muted)" data-en="When the first day ends, you will see your plants' generation, revenue and costs here.">İlk gün bitince burada santrallerinin üretimini, gelirini ve giderlerini göreceksin.</p></div>
+        <h2><span data-en="Project economics">Proje ekonomisi</span> <small class="mut" data-en="real-world equivalent">gerçek dünya karşılığı</small></h2>
         <div class="report" id="fin"></div>
-        <h2>Bildirimler</h2>
-        <div class="report"><ul class="log" id="log"><li style="color:var(--muted)">Haritayı kaydır, yakınlaştır ve bir noktaya dokun; araziyi satın al ve izin başvurusu yap.</li></ul></div>
+        <h2 data-en="Notifications">Bildirimler</h2>
+        <div class="report"><ul class="log" id="log"><li style="color:var(--muted)" data-en="Pan and zoom the map and tap a point; buy the land and apply for a permit.">Haritayı kaydır, yakınlaştır ve bir noktaya dokun; araziyi satın al ve izin başvurusu yap.</li></ul></div>
       </section>
       <section class="tabp" data-tab="ayar" hidden>
         <div class="controls">
@@ -104,26 +104,26 @@
           <button id="mapBtn" hidden>Harita: Düz (akıcı)</button>
           <button id="soundBtn" aria-pressed="false">Ses: kapalı</button>
         </div>
-        <div class="controls"><button id="saveExport">Kaydı indir</button><button id="saveImport">Kayıt yükle</button><button id="guideBtn">Rehberi göster</button><button id="installBtn" aria-haspopup="dialog">Ana ekrana ekle</button></div>
-        <div class="controls"><button id="glossBtn" aria-haspopup="dialog">Sözlük</button><button id="notesBtn" aria-haspopup="dialog">Sürüm notları</button></div>
-        <div class="controls"><button id="fbBtn" aria-haspopup="dialog">Geri bildirim ver</button><a class="btnlink" href="vaka/">Vaka çalışması: yöntem ve bulgular</a><a class="btnlink" id="privacyLink" href="gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></div>
-        <p class="kbd">Kayıt dosyası oyunu ve profilini içerir; başka bir cihazda ya da tarayıcı verisi silindikten sonra geri yükleyebilirsin.</p>
-        <section class="cloud" id="cloudBox" aria-label="Bulut kayıt"></section>
-        <p class="kbd">Klavye: boşluk = duraklat/devam, 1 / 3 / 8 = hız, / = yer ara, Esc = paneli küçült. Haritaya Tab ile gel: oklar kaydırır, + / − yakınlaştırır, Enter ortadaki noktayı seçer.</p>
-        <div class="danger"><button id="resetBtn" class="dangerbtn">Yeniden başla</button><small>Tüm ilerleme silinir.</small></div>
+        <div class="controls"><button id="saveExport" data-en="Download save">Kaydı indir</button><button id="saveImport" data-en="Load save">Kayıt yükle</button><button id="guideBtn" data-en="Show guide">Rehberi göster</button><button id="installBtn" aria-haspopup="dialog" data-en="Add to home screen">Ana ekrana ekle</button></div>
+        <div class="controls"><button id="langBtn">Dil / Language: Türkçe</button><button id="glossBtn" aria-haspopup="dialog" data-en="Glossary">Sözlük</button><button id="notesBtn" aria-haspopup="dialog" data-en="Release notes">Sürüm notları</button></div>
+        <div class="controls"><button id="fbBtn" aria-haspopup="dialog" data-en="Send feedback">Geri bildirim ver</button><a class="btnlink" href="vaka/" data-en="Case study: method and findings">Vaka çalışması: yöntem ve bulgular</a><a class="btnlink" id="privacyLink" href="gizlilik.html" target="_blank" rel="noopener" data-en="Privacy policy">Gizlilik politikası</a></div>
+        <p class="kbd" data-en="The save file holds your game and profile; you can restore it on another device or after clearing browser data.">Kayıt dosyası oyunu ve profilini içerir; başka bir cihazda ya da tarayıcı verisi silindikten sonra geri yükleyebilirsin.</p>
+        <section class="cloud" id="cloudBox" aria-label="Bulut kayıt" data-en-aria="Cloud save"></section>
+        <p class="kbd" data-en="Keyboard: space = pause/resume, 1 / 3 / 8 = speed, / = search places, Esc = collapse panel. Tab to the map: arrows pan, + / − zoom, Enter selects the centre point.">Klavye: boşluk = duraklat/devam, 1 / 3 / 8 = hız, / = yer ara, Esc = paneli küçült. Haritaya Tab ile gel: oklar kaydırır, + / − yakınlaştırır, Enter ortadaki noktayı seçer.</p>
+        <div class="danger"><button id="resetBtn" class="dangerbtn" data-en="Restart">Yeniden başla</button><small data-en="All progress is deleted.">Tüm ilerleme silinir.</small></div>
         <footer>Prototip. Ana harita (yapılandırıldıysa): Apple Haritalar (MapKit JS); harita verileri ve görüntüler © Apple ve veri sağlayıcıları. Düz yedek harita: kabartma zemini AWS Terrain Tiles yükseklik verisinden (3DEP, GMTED2010 ve SRTM: U.S. Geological Survey; ETOPO1: NOAA) üretildi; vektör harita OpenFreeMap © OpenMapTiles, veriler © OpenStreetMap katkıcıları. 3D görünüm: NASA Blue Marble; Türkiye ve çevresi: Contains modified Copernicus Sentinel data 2024–2025. Ülke sınırları, şehirler ve coğrafi bölgeler: Natural Earth. Yazı tipi: Noto Sans (SIL OFL). Korunan alanlar ve arazi tipleri oyun için yaklaşık çizilmiştir. Fiyat modeli 2025 piyasa verisiyle (EPİAŞ, ENTSO-E) yaklaşık kalibre edilmiştir; oyundaki fiyatlar gerçek piyasa fiyatı değildir. Oyun içi maliyetler, kaynak potansiyelleri, ekipman performansları ve izin olasılıkları oyun dengesi için temsilidir; gerçek veri veya yatırım varsayımı değildir. Ekipman markaları, modelleri ve rakip şirketler kurgusaldır. Hava durumu simülasyondur. Güneş ve rüzgâr kaynak verisi: NASA Langley Research Center POWER Projesi (CC BY 4.0), uzun dönem yıllık ortalamalar. Gerçek santraller katmanı (dünya): © OpenStreetMap katkıcıları, ODbL 1.0; kapsama karşılaştırması TEİAŞ 2025 kurulu gücü.</footer>
       </section>
     </aside>
   </div>
 </main>
 
-<dialog id="profileDlg" aria-label="Oyuncu profili"></dialog>
-<dialog id="eventDlg" aria-label="Olay kartı"></dialog>
-<dialog id="deskDlg" aria-label="Gün öncesi masası"></dialog>
-<dialog id="leagueDlg" aria-label="Arkadaş ligi"></dialog>
-<dialog id="confirmDlg" class="confirm" aria-label="Onay"></dialog>
-<dialog id="winDlg" class="windlg" aria-label="Hedefe ulaştın"></dialog>
-<dialog id="fbDlg" aria-label="Geri bildirim"></dialog>
+<dialog id="profileDlg" aria-label="Oyuncu profili" data-en-aria="Player profile"></dialog>
+<dialog id="eventDlg" aria-label="Olay kartı" data-en-aria="Event card"></dialog>
+<dialog id="deskDlg" aria-label="Gün öncesi masası" data-en-aria="Day-ahead desk"></dialog>
+<dialog id="leagueDlg" aria-label="Arkadaş ligi" data-en-aria="Friends league"></dialog>
+<dialog id="confirmDlg" class="confirm" aria-label="Onay" data-en-aria="Confirm"></dialog>
+<dialog id="winDlg" class="windlg" aria-label="Hedefe ulaştın" data-en-aria="Goal reached"></dialog>
+<dialog id="fbDlg" aria-label="Geri bildirim" data-en-aria="Feedback"></dialog>
 <dialog id="firstDlg" class="firstdlg" aria-labelledby="firstTitle"></dialog>
 <dialog id="glossDlg" class="helpdlg" aria-labelledby="glossTitle"></dialog>
 <dialog id="notesDlg" class="helpdlg" aria-labelledby="notesTitle"></dialog>

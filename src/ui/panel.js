@@ -1,4 +1,5 @@
 // --- Panel ---
+import { LOC, EN, dec, num } from "../i18n.js";
 import { wp } from "../perfmark.js";
 import { EU, BLOCK, SITE_MIN_KM, REG, TECH, TER_N, MAR_UNLOCK, MAR_PREMIUM, FLO_UNLOCK, FLOAT_KM, PHS_H, H2, CSP, FPV_COOL, SPV_GAIN, SPV_KM, YEKDEM, GRID, capexMul } from "../config.js";
 import { S, selSite, save } from "../state.js";
@@ -30,7 +31,7 @@ import { yekaStatus } from "../yeka.js";
 import { gridWay, gridLeft, gridStore, gridOpen, gridScope } from "../grid.js";
 import { saleTxt, deskName } from "../country.js";
 
-const coord=(v,p,n)=>Math.abs(v).toFixed(2).replace(".",",")+"°"+(v>=0?p:n);
+const coord=(v,p,n)=>dec(Math.abs(v),2)+"°"+(v>=0?p:n);
 const near=t=>t.cityKm<5?`${t.city}`:`${t.city} (${t.cityKm} km)`;
 let tab=null; // ekipman kartlarında seçili teknoloji
 
@@ -40,10 +41,10 @@ function wxHtml(t){
   const fc=siteForecast(t,Math.min(S.hour,23)).map(({h,w})=>{const x=wxLabel(w,shape(h)===0);return `<div title="${String(h).padStart(2,"0")}:00 ${x.t}, rüzgâr ${w.hub.toFixed(0)} m/s"><small>${String(h).padStart(2,"0")}</small><span>${x.i}</span><small>${w.hub.toFixed(0)} m/s</small></div>`;}).join("");
   return `<div class="wx"><div class="wxnow"><span class="wxi">${l.i}</span><span><b>${l.t}</b> • Rüzgâr ${w.hub.toFixed(0)} m/s ${dirName(w.dir)} (türbin yüksekliği)${rain}</span></div><div class="wxfc" aria-label="Hava tahmini">${fc}</div></div>`;
 }
-const pctTxt=v=>"%"+(Math.round(v*1000)/10).toLocaleString("tr-TR");
+const pctTxt=v=>"%"+(Math.round(v*1000)/10).toLocaleString(LOC);
 
 // Banka kredisi açıklaması (standart kademe için): borç oranı, onu sınırlayan kural, faiz, vade ve taksit
-const pc=v=>v.toLocaleString("tr-TR",{maximumFractionDigits:2});
+const pc=v=>v.toLocaleString(LOC,{maximumFractionDigits:2});
 function loanNote(t,k){
   const L=loanTerms(S.sel.id,k,"std");if(!L||L.debt<=0)return "";
   const why=L.bind==="new"?`ilk projede gerçekleşmiş üretim verisi yok, banka en çok %${Math.round(NEW_GEAR*100)} verir; bu piyasada bu teknolojide 3 günlük üretimden sonra nakit akışına göre boyutlandırılır`
@@ -99,7 +100,7 @@ function supportNote(t,k){
   if(DERATE[k]){const c=CAP[m];
     return `<div class="eqnote support"><b>Kapasite ödemesi:</b> ${c?`${nm} piyasasında 5 MW bloğa günde ${fmt$(capDay(m,k,BLOCK))} (${c.src}; gücün %${Math.round(DERATE[k]*100)}'i sayılır${k==="batt"?": 2 saatlik depo zirveyi kısa süre karşılar":""}). Tesis arızalıyken${k==="batt"?` ve batarya ${deskName()}nda boştayken`:""} ödenmez.`:`${nm} piyasasında depolamaya kapasite ödemesi yok${m==="T"?" (Türkiye'nin kapasite mekanizmasında depolamaya ilişkin hüküm bulunamadı)":""}. Avrupa ve Kuzey Amerika'da var.`}</div>`;}
   if(k==="h2"){const s=H2SUB[m],g=h2Grant(m);
-    return `<div class="eqnote support"><b>Hidrojen desteği:</b> ${g?`${s.src}: kg başına ${g.kg.toFixed(2).replace(".",",")} $, ${s.years} ekonomik yıl. Yalnızca sahadaki rüzgâr ve güneşin o saatteki üretimiyle karşılanan elektrikten üretilen (yeşil) hidrojene ödenir: elektrolizörü güneş ya da rüzgârla aynı sahaya kur.`:s?`${s.src}; süresi geçti, yeni kurulum almaz.`:`${nm} piyasasında yürürlükte bir hidrojen üretim desteği yok${m==="T"?" (hidrojen stratejisinde hedefler var, destek mekanizması henüz yok)":""}. Avrupa ve Kuzey Amerika'da var.`}</div>`;}
+    return `<div class="eqnote support"><b>Hidrojen desteği:</b> ${g?`${s.src}: kg başına ${dec(g.kg,2)} $, ${s.years} ekonomik yıl. Yalnızca sahadaki rüzgâr ve güneşin o saatteki üretimiyle karşılanan elektrikten üretilen (yeşil) hidrojene ödenir: elektrolizörü güneş ya da rüzgârla aynı sahaya kur.`:s?`${s.src}; süresi geçti, yeni kurulum almaz.`:`${nm} piyasasında yürürlükte bir hidrojen üretim desteği yok${m==="T"?" (hidrojen stratejisinde hedefler var, destek mekanizması henüz yok)":""}. Avrupa ve Kuzey Amerika'da var.`}</div>`;}
   if(k==="off"){const g=cfdGrant(m,k),s=CFD[m];
     return `<div class="eqnote support"><b>Fark sözleşmesi:</b> ${g?`${s.src}: ${dec(g.p)} $/MWh, ${s.years} ekonomik yıl (~${g.until-S.dayNo+1} gün), ilk blokla başlar. Piyasa fiyatı altındaysa fark ödenir, üstündeyse sen geri ödersin. Gerçekte ihaleyle kazanılır; oyunda ihale fiyatıyla kazanılmış sayılır.`:`${nm} piyasasında deniz üstü RES'e destek yok; Avrupa'da Britanya'nın fark sözleşmesi fiyatı var.${m==="T"?" Türkiye'nin ilk deniz üstü YEKA'sı 2027'nin ilk çeyreğine planlandı.":""}`}</div>`;}
   const sc=supScheme(t,k);if(sc&&sc.s.opt)return optNote(t,k,sc);
@@ -139,10 +140,10 @@ let sellOpen=null;
 const pct=v=>Math.round(v*100);
 const HOW={income:"gelir yöntemi",young:`işletme geçmişi ${SALE.track} günden kısa: yatırım bedelinin %${pct(SALE.young)}'ı`,
   batt:`arbitraj geliri kaydı yok (dengeleme ya da kapalı mod): yatırım bedelinin %${pct(SALE.young)}'ı`,
-  cap:`gelir yöntemi, üst sınır: yatırım bedelinin ${String(SALE.cap).replace(".",",")} katı`,floor:`nakit akışı zayıf, alt sınır: yatırım bedelinin %${pct(SALE.floor)}'si`};
+  cap:`gelir yöntemi, üst sınır: yatırım bedelinin ${num(SALE.cap,2)} katı`,floor:`nakit akışı zayıf, alt sınır: yatırım bedelinin %${pct(SALE.floor)}'si`};
 function sellHtml(id,o){
   const f=saleOffer(id);if(!f)return "";
-  const landNote=f.items.length?"":o.permit==="ok"?`izinli, inşaata hazır proje: arazi bedelinin ${String(SALE.rtb).replace(".",",")} katı`:`izinsiz arazi: bedelin %${pct(SALE.raw)}'i`;
+  const landNote=f.items.length?"":o.permit==="ok"?`izinli, inşaata hazır proje: arazi bedelinin ${num(SALE.rtb,2)} katı`:`izinsiz arazi: bedelin %${pct(SALE.raw)}'i`;
   const rows=f.items.map(x=>`<tr><th scope="row">${TECH[x.p.k].n} ${x.p.mw} MW<small>${HOW[x.how]}${x.cf!=null?`; günlük nakit akışı ${fmt$(x.cf)}`:""}</small></th><td>${fmt$(x.book)}</td><td>${fmt$(x.v)}</td></tr>`).join("");
   const g=f.gain,gl=Math.abs(g)<1?"Defter değeriyle aynı: portföy değeri değişmez.":`Defter değerine göre <b class="${g>0?"pos":"neg"}">${g>0?"kâr":"zarar"} ${fmt$(Math.abs(g))}</b>: portföy değeri bu kadar ${g>0?"artar":"azalır"}.`;
   return `<details class="sell"${sellOpen===id?" open":""}><summary>Sahayı sat</summary>
@@ -172,14 +173,14 @@ function slopeRow(t){
   if(s===undefined)return `<span class="muted">ölçülüyor…</span>`;
   if(s===null)return `<span class="muted">ölçülemedi (yükseklik verisine ulaşılamadı; eğim kuralı uygulanmıyor)</span>`;
   const d=s.mean<=5?"düz":s.mean<=SLOPE.flat?"hafif eğimli":s.mean<=SLOPE.res?"eğimli":"sarp";
-  return `%${s.mean.toLocaleString("tr-TR")} • ${d}${s.south&&s.mean>5?", güneye bakan yamaç":""} <small class="rv">250 m çevrenin ortalaması</small>`;
+  return `%${s.mean.toLocaleString(LOC)} • ${d}${s.south&&s.mean>5?", güneye bakan yamaç":""} <small class="rv">250 m çevrenin ortalaması</small>`;
 }
 function steepTxt(t){
   const s=slopeOfSite(t),ks=baseAllowed(t).filter(k=>tooSteep(k,t));if(!s||!ks.length)return "";
   const lim={ges:`GES en çok %${SLOPE.flat}, güneye bakan yamaçta %${SLOPE.south}`,res:`rüzgâr türbini yolu ve platformu en çok %${SLOPE.res}`,
     batt:`batarya en çok %${SLOPE.flat}`,bes:`biyokütle santrali en çok %${SLOPE.flat}`,jes:`jeotermal santral en çok %${SLOPE.flat}`,
     h2:`elektrolizör en çok %${SLOPE.flat}`,csp:`CSP ayna alanı en çok %${SLOPE.flat}`};
-  return `Arazi eğimi %${s.mean.toLocaleString("tr-TR")}: ${ks.map(k=>TECH[k].n).join(", ")} için fazla eğimli (${ks.map(k=>lim[k]).join("; ")}).`;
+  return `Arazi eğimi %${s.mean.toLocaleString(LOC)}: ${ks.map(k=>TECH[k].n).join(", ")} için fazla eğimli (${ks.map(k=>lim[k]).join("; ")}).`;
 }
 // seçili noktanın eğimi henüz ölçülmediyse ölç; satın alınmış sahaya kaydet
 function measureSlope(t,id){
@@ -189,7 +190,6 @@ function measureSlope(t,id){
 }
 
 // YEKDEM (Türkiye, yekdem.js): bu yılın durumu, ertesi yıl başvurusu; karar için sahanın piyasadaki ortalama satış fiyatı
-const dec=x=>x.toFixed(1).replace(".",",");
 function yekHtml(id){
   const s=yekStatus(id);let h=`<div class="status${s.on?" ok":""}"><b>YEKDEM ${s.y}:</b> `;
   h+=s.on?`katılıyor; üretim ${dec(YEKDEM.p)} $/MWh sabit fiyattan satılıyor, yıl içinde çıkılamaz.`:`katılmıyor; üretim piyasa fiyatından satılıyor.`;
@@ -221,7 +221,7 @@ function hydHtml(y,next){
 export function renderPanel(){const t=performance.now();renderPanelImpl();wp("renderPanel (saha paneli)",t);}
 function renderPanelImpl(){
   const t=selSite(),id=S.sel.id,o=id?S.sites[id]:null,el=document.getElementById("panel");
-  const latS=coord(t.lat,"K","G"),lonS=coord(t.lon,"D","B");
+  const latS=coord(t.lat,EN?"N":"K",EN?"S":"G"),lonS=coord(t.lon,EN?"E":"D",EN?"W":"B");
   let title,html="";
   // mobilde kapalı kartın tutamağında görünen kısa özet
   const ps=document.getElementById("peekSum");
@@ -238,9 +238,9 @@ function renderPanelImpl(){
   fillRes(t);
   // noktaların yanında değer: yıllık ortalama ışınım (NASA POWER) ve rüzgârda göbek yüksekliğinde (100 m) yıllık ortalama hız
   // ile beklenen kapasite faktörü (KF). Rüzgâr noktaları KF sınıfıdır: ●●●○○ Türkiye filo ortalaması (~%33) düzeyidir.
-  const ghi=`<small class="rv">${ghiAt(t.lat,t.lon).toFixed(1).replace(".",",")} kWh/m²/gün</small>`,wv=windSpeedOf(t),cf=expectedCF(wv),wc=windClass(cf),
+  const ghi=`<small class="rv">${dec(ghiAt(t.lat,t.lon))} kWh/m²/gün</small>`,wv=windSpeedOf(t),cf=expectedCF(wv),wc=windClass(cf),
     wd="●".repeat(wc)+"○".repeat(5-wc),
-    ws=`<small class="rv" title="Kapasite faktörü (KF): yıllık üretimin, santral tam güçte çalışsaydı üreteceğine oranı. Türkiye filo ortalaması ~%33 (TEİAŞ 2025).">${wv.toFixed(1).replace(".",",")} m/s • KF ≈%${Math.round(cf*100)}</small>`;
+    ws=`<small class="rv" title="Kapasite faktörü (KF): yıllık üretimin, santral tam güçte çalışsaydı üreteceğine oranı. Türkiye filo ortalaması ~%33 (TEİAŞ 2025).">${dec(wv)} m/s • KF ≈%${Math.round(cf*100)}</small>`;
   // yerleşim alanı (kıyı kentinde kaba kıyı çizgisi yüzünden deniz de sayılabilir): yalnızca güneş ve rüzgâr; gelgit ve eğim yok
   if(t.urban&&!o)html+=`<div class="res"><span>Güneş</span><span class="dots">${dots(t.solar||0)} ${ghi}</span><span>Rüzgâr</span><span class="dots">${wd} ${ws}</span></div>`;
   else html+=`<div class="res">`+(t.sea?`<span>Rüzgâr</span><span class="dots">${wd} ${ws}</span>`+(t.deep?`<span>Temel</span><span>derin su: yalnızca yüzer platform</span>`:`<span>Güneş</span><span class="dots">${dots(t.solar||0)} ${ghi}</span><span>Gelgit</span><span class="dots">${dots(t.tide)}</span>`+

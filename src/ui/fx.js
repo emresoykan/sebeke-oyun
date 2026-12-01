@@ -1,5 +1,6 @@
 // --- Geri bildirim: bildirim balonları, kutlama, gün sonu kazancı ve isteğe bağlı ses ---
 import { fmt$ } from "../utils.js";
+import { T } from "../i18n.js";
 
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 const SOUND_KEY="sebeke-sound";
@@ -74,6 +75,6 @@ export function sfx(type){
 }
 export const isSoundOn=()=>soundOn;
 export function initSound(btn){
-  const lbl=()=>{btn.textContent=soundOn?"Ses: açık":"Ses: kapalı";btn.setAttribute("aria-pressed",soundOn);};
+  const lbl=()=>{btn.textContent=soundOn?T("Ses: açık","Sound: on"):T("Ses: kapalı","Sound: off");btn.setAttribute("aria-pressed",soundOn);};
   lbl();btn.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem(SOUND_KEY,soundOn?"1":"0");}catch(e){}lbl();sfx("coin");window.dispatchEvent(new CustomEvent("sebeke:sound"));};
 }

@@ -2,6 +2,7 @@
 // Sınır, 40 MW'lık bir sahanın kabaca kapladığı alandır: sitemodel.js'te tam dolu RES dizilimi (8 türbin, iki sıra)
 // ~1,6 × 0,7 km, 40 MW GES ~0,7 km kare tutar. Boş sahada bu varsayılan dikdörtgen çizilir; tesis görüntüsü daha
 // genişse sınır onu içine alacak kadar büyür.
+import { LOC } from "../i18n.js";
 import { S, D } from "../state.js";
 import { SITE_LIMIT, BLOCK } from "../config.js";
 import { LIVE } from "../sim.js";
@@ -12,7 +13,7 @@ export function bndOf(img){
   return [Math.min(e0,img.east[0]-40),Math.max(e1,img.east[1]+40),Math.min(n0,img.north[0]-40),Math.max(n1,img.north[1]+40)];
 }
 export const occText=(mw,cap=SITE_LIMIT)=>`${mw}/${cap} MW • ${mw?(mw<cap?`${cap-mw} MW boş`:"dolu"):"boş saha"}`;
-const f1=v=>v.toLocaleString("tr-TR",{maximumFractionDigits:1,minimumFractionDigits:v>0&&v<10?1:0});
+const f1=v=>v.toLocaleString(LOC,{maximumFractionDigits:1,minimumFractionDigits:v>0&&v<10?1:0});
 // Son oyun saatinde sahanın ürettiği güç ve ortalama satış fiyatı (sim.js LIVE); santral yoksa boş metin
 export function liveText(id){
   if(!S.plants.some(p=>p.t===id))return "";
