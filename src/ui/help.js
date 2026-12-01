@@ -4,7 +4,7 @@
 // Sürüm notları (changelog.js): en yeni sürüm açık, eskiler katlanmış. Oyuncunun gördüğü son sürüm localStorage'da tutulur;
 // yeni sürüm varsa Ayarlar sekmesinde nokta ve düğmede "Yeni" etiketi çıkar, pencere açılınca kalkar. İlk kez oynayan
 // (sahası olmayan) oyuncuya işaret gösterilmez.
-import { LOC } from "../i18n.js";
+import { LOC, T } from "../i18n.js";
 import { S } from "../state.js";
 import { CATS, TERMS } from "../glossary.js";
 import { NOTES, LATEST } from "../changelog.js";
@@ -17,13 +17,13 @@ const getSeen=()=>{try{return localStorage.getItem(SEEN)||"";}catch(e){return ""
 const setSeen=v=>{try{localStorage.setItem(SEEN,v);}catch(e){}};
 
 function glossHtml(){
-  return `<div class="hhead"><h3 id="glossTitle">Sözlük</h3><button type="button" class="hclose" aria-label="Kapat">✕</button></div>
-    <p class="hsub">Oyunda geçen terimler. "Oyunda" satırı oyunun basitleştirmesini söyler; oyundaki değerler temsilidir.</p>
-    <input type="search" class="gsearch" placeholder="Terim ara (ör. DSCR, dengesizlik)" aria-label="Sözlükte ara" autocomplete="off">
+  return `<div class="hhead"><h3 id="glossTitle">${T("Sözlük","Glossary")}</h3><button type="button" class="hclose" aria-label="${T("Kapat","Close")}">✕</button></div>
+    <p class="hsub">${T('Oyunda geçen terimler. "Oyunda" satırı oyunun basitleştirmesini söyler; oyundaki değerler temsilidir.','Terms used in the game. The "In game" line explains how the game simplifies it; in-game values are illustrative.')}</p>
+    <input type="search" class="gsearch" placeholder="${T("Terim ara (ör. DSCR, dengesizlik)","Search terms (e.g. DSCR, imbalance)")}" aria-label="${T("Sözlükte ara","Search the glossary")}" autocomplete="off">
     <div class="glist">${CATS.map(([c,n])=>`<section data-cat="${c}"><h4>${n}</h4><dl>${TERMS.filter(x=>x.c===c).map(x=>
       `<div class="gterm" id="g-${x.k}" data-q="${esc(fold(x.t+" "+(x.e||"")+" "+x.d))}"><dt>${esc(x.t)}${x.e?` <small>${esc(x.e)}</small>`:""}</dt>
-        <dd>${esc(x.d)}${x.g?`<span class="gin"><b>Oyunda:</b> ${esc(x.g)}</span>`:""}</dd></div>`).join("")}</dl></section>`).join("")}
-      <p class="gnone" hidden>Bu aramayla eşleşen terim yok.</p></div>`;
+        <dd>${esc(x.d)}${x.g?`<span class="gin"><b>${T("Oyunda:","In game:")}</b> ${esc(x.g)}</span>`:""}</dd></div>`).join("")}</dl></section>`).join("")}
+      <p class="gnone" hidden>${T("Bu aramayla eşleşen terim yok.","No terms match this search.")}</p></div>`;
 }
 function filter(d,q){
   const f=fold(q.trim());let any=false;
@@ -44,8 +44,8 @@ export function openGlossary(k){
 }
 
 function notesHtml(){
-  return `<div class="hhead"><h3 id="notesTitle">Sürüm notları</h3><button type="button" class="hclose" aria-label="Kapat">✕</button></div>
-    <p class="hsub">Oyunda neler değişti; en yenisi üstte.</p>
+  return `<div class="hhead"><h3 id="notesTitle">${T("Sürüm notları","Release notes")}</h3><button type="button" class="hclose" aria-label="${T("Kapat","Close")}">✕</button></div>
+    <p class="hsub">${T("Oyunda neler değişti; en yenisi üstte.","What changed in the game; newest first.")}</p>
     ${NOTES.map((n,i)=>`<details class="rel"${i===0?" open":""}><summary><b>${esc(n.t)}</b> <time datetime="${n.id.slice(0,10)}">${dateTR(n.id)}</time></summary>
       <ul>${n.items.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}`;
 }
@@ -57,7 +57,7 @@ export function openNotes(){
 }
 function mark(){
   const fresh=getSeen()<LATEST,b=document.getElementById("notesBtn"),tab=document.querySelector('[role="tab"][data-tab="ayar"]');
-  if(b){b.classList.toggle("isnew",fresh);b.setAttribute("aria-label",fresh?"Sürüm notları (yeni)":"Sürüm notları");}
+  if(b){b.classList.toggle("isnew",fresh);b.setAttribute("aria-label",fresh?T("Sürüm notları (yeni)","Release notes (new)"):T("Sürüm notları","Release notes"));}
   if(tab)tab.classList.toggle("hasnew",fresh);
 }
 
