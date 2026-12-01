@@ -17,7 +17,7 @@ import { describe, km } from "./world.js";
 import { rivalSites } from "./rivals.js";
 import { fullOn } from "./tutorial.js";
 import { rnd, fmt$ } from "./utils.js";
-import { dec } from "./i18n.js";
+import { dec, T as TL } from "./i18n.js";
 import { news } from "./news.js";
 import { showEvent } from "./ui/eventcard.js";
 import { hasMkt } from "./country.js";
@@ -60,17 +60,20 @@ export function yekaCard(k=rnd()<0.5?"res":"ges"){
   const y=CAL.date.getUTCFullYear(),s=pickSite(k);if(!s)return false;
   const [nm,mw]=s,cap=yekaCap(mw),P=yekaPrice(k),T=YEKA[k],merchD=Math.round(T.merch*ECON_YEAR),fixD=Math.round(YEKA.years*ECON_YEAR);
   const real=T.ec*10*YEKA.eur,avg=D.T?D.T.avg:null,title=`YEKA ${T.n}-${y}: ${nm}`;
-  const text=`Bakanlık ${nm} için ${mw} MWe'lık bir ${k==="res"?"rüzgâr":"güneş"} sahası ve şebeke bağlantı kapasitesi tahsis ediyor (oyunda ${cap} MW). Teklifler 5,50 €c/kWh tavandan iner; 2026'da bütün yarışmalar taban fiyatta (${trn(T.ec,2)} €c/kWh) kapandı, kazananı MW başına katkı payı belirledi. Kazanırsan izni hazır sahayı alırsın (bağlantı kontenjanına sayılmaz): ${T.merch} ekonomik yıl (~${merchD} gün) serbest piyasada satarsın, sonra ${YEKA.years} yıl (~${fixD} gün) ${trn(P)} $/MWh sabit fiyat${avg!=null?`; bugün Türkiye ortalaması ${trn(avg)} $/MWh`:""}.${y>2026?" Koşullar 2026 yarışmalarındaki gibi varsayıldı.":""}`;
-  const learn=`YEKA'da devlet sahayı ve bağlantı kapasitesini hazırlar, yatırımcılar yarışır. 2026'da RES (1.500 MWe) ve GES (785 MWe) yarışmalarının hepsi taban fiyatta kapandı; rekabet MW başına katkı payına kaydı (RES 0–154, GES 16–91 bin €/MW). Kazananlar şebeke kapasitesi ve 20 yıllık avro geliri için ödedi. Gerçek fiyat ${trn(real)} $/MWh, 2026 piyasa ortalamasının %${Math.round(real/YEKA.ref*100)}'i; oyunda kur olmadığı ve şebeke kıtlığı yalnızca oyuncunun bağlantı kontenjanıyla sınırlı olduğu için sabit fiyat aynı oranla oyunun fiyat düzeyine taşındı.`;
-  const opts=YEKA.bids.map((b,i)=>{const fee=feeGame(b,cap);return {l:`${["Düşük","Orta","Yüksek"][i]} teklif: ${b} bin €/MW (${fmt$(fee)})`,c:fee,
-    e:`2026'nın kazanan tekliflerine göre kazanma ihtimali ~%${Math.round(winOdds(k,b)*100)}. Katkı payı yalnızca kazanırsan ödenir.`,
+  const text=TL(`Bakanlık ${nm} için ${mw} MWe'lık bir ${k==="res"?"rüzgâr":"güneş"} sahası ve şebeke bağlantı kapasitesi tahsis ediyor (oyunda ${cap} MW). Teklifler 5,50 €c/kWh tavandan iner; 2026'da bütün yarışmalar taban fiyatta (${trn(T.ec,2)} €c/kWh) kapandı, kazananı MW başına katkı payı belirledi. Kazanırsan izni hazır sahayı alırsın (bağlantı kontenjanına sayılmaz): ${T.merch} ekonomik yıl (~${merchD} gün) serbest piyasada satarsın, sonra ${YEKA.years} yıl (~${fixD} gün) ${trn(P)} $/MWh sabit fiyat${avg!=null?`; bugün Türkiye ortalaması ${trn(avg)} $/MWh`:""}.${y>2026?" Koşullar 2026 yarışmalarındaki gibi varsayıldı.":""}`,
+    `The Ministry is allocating a ${mw} MWe ${k==="res"?"wind":"solar"} site and grid connection capacity in ${nm} (${cap} MW in the game). Bids go down from a ceiling of 5.50 €c/kWh; in 2026 every tender closed at the floor price (${trn(T.ec,2)} €c/kWh) and the contribution fee per MW decided the winner. If you win, you get the site with its permit ready (it does not count toward your grid connection quota): you sell on the open market for ${T.merch} economic years (~${merchD} days), then at a fixed price of ${trn(P)} $/MWh for ${YEKA.years} years (~${fixD} days)${avg!=null?`; today's Türkiye average is ${trn(avg)} $/MWh`:""}.${y>2026?" Conditions are assumed to be the same as in the 2026 tenders.":""}`);
+  const learn=TL(`YEKA'da devlet sahayı ve bağlantı kapasitesini hazırlar, yatırımcılar yarışır. 2026'da RES (1.500 MWe) ve GES (785 MWe) yarışmalarının hepsi taban fiyatta kapandı; rekabet MW başına katkı payına kaydı (RES 0–154, GES 16–91 bin €/MW). Kazananlar şebeke kapasitesi ve 20 yıllık avro geliri için ödedi. Gerçek fiyat ${trn(real)} $/MWh, 2026 piyasa ortalamasının %${Math.round(real/YEKA.ref*100)}'i; oyunda kur olmadığı ve şebeke kıtlığı yalnızca oyuncunun bağlantı kontenjanıyla sınırlı olduğu için sabit fiyat aynı oranla oyunun fiyat düzeyine taşındı.`,
+    `In YEKA the state prepares the site and the grid connection capacity, and investors compete. In 2026 all the wind (1,500 MWe) and solar (785 MWe) tenders closed at the floor price; competition shifted to the contribution fee per MW (wind 0–154, solar 16–91 thousand €/MW). The winners paid for grid capacity and 20 years of euro revenue. The real price is ${trn(real)} $/MWh, ${Math.round(real/YEKA.ref*100)}% of the 2026 market average; since the game has no exchange rate and grid scarcity is limited only by the player's connection quota, the fixed price was carried over to the game's price level at the same ratio.`);
+  const opts=YEKA.bids.map((b,i)=>{const fee=feeGame(b,cap);return {l:TL(`${["Düşük","Orta","Yüksek"][i]} teklif: ${b} bin €/MW (${fmt$(fee)})`,`${["Low","Medium","High"][i]} bid: ${b} thousand €/MW (${fmt$(fee)})`),c:fee,
+    e:TL(`2026'nın kazanan tekliflerine göre kazanma ihtimali ~%${Math.round(winOdds(k,b)*100)}. Katkı payı yalnızca kazanırsan ödenir.`,`Chance of winning based on the 2026 winning bids: ~${Math.round(winOdds(k,b)*100)}%. The contribution fee is paid only if you win.`),
     run:()=>{const r=T.fees[Math.floor(rnd()*T.fees.length)];
-      if(b>r){const a=award(k,s,b,y);news("🏆",`${title}: yarışmayı kazandın (${b} bin €/MW). ${a.cap} MW'lık sahanın izni hazır.`,"event");
-        return `Kazandın: rakibin en iyi teklifi ${r} bin €/MW'tı. ${fmt$(a.fee)} katkı payı ödendi; ${nm} sahası haritada, izni hazır (${a.cap} MW). ${T.merch} yıl serbest piyasa, sonra ${trn(P)} $/MWh.`;}
-      news("📰",`${title}: yarışmayı ${r} bin €/MW katkı payıyla bir rakip kazandı.`,"event");
-      return `Kaybettin: rakip ${r} bin €/MW teklif etti. Katkı payı ödenmedi.`;}};});
-  opts.push({l:"Katılma",e:"Değişiklik yok.",run:()=>"Bu yılki YEKA yarışmasına girmedin."});
-  showEvent({tag:"Yarışma",title,text,learn,opts},i=>{const r=opts[i].run();addLog(`${title}: ${opts[i].l}. ${r}`);save();
+      if(b>r){const a=award(k,s,b,y);news("🏆",TL(`${title}: yarışmayı kazandın (${b} bin €/MW). ${a.cap} MW'lık sahanın izni hazır.`,`${title}: you won the tender (${b} thousand €/MW). The permit for the ${a.cap} MW site is ready.`),"event");
+        return TL(`Kazandın: rakibin en iyi teklifi ${r} bin €/MW'tı. ${fmt$(a.fee)} katkı payı ödendi; ${nm} sahası haritada, izni hazır (${a.cap} MW). ${T.merch} yıl serbest piyasa, sonra ${trn(P)} $/MWh.`,
+          `You won: the best rival bid was ${r} thousand €/MW. ${fmt$(a.fee)} contribution fee paid; the ${nm} site is on the map with its permit ready (${a.cap} MW). ${T.merch} years on the open market, then ${trn(P)} $/MWh.`);}
+      news("📰",TL(`${title}: yarışmayı ${r} bin €/MW katkı payıyla bir rakip kazandı.`,`${title}: a rival won the tender with a contribution fee of ${r} thousand €/MW.`),"event");
+      return TL(`Kaybettin: rakip ${r} bin €/MW teklif etti. Katkı payı ödenmedi.`,`You lost: the rival bid ${r} thousand €/MW. No contribution fee was paid.`);}};});
+  opts.push({l:TL("Katılma","Don't take part"),e:TL("Değişiklik yok.","No change."),run:()=>TL("Bu yılki YEKA yarışmasına girmedin.","You did not enter this year's YEKA tender.")});
+  showEvent({tag:TL("Yarışma","Tender"),title,text,learn,opts},i=>{const r=opts[i].run();addLog(`${title}: ${opts[i].l}. ${r}`);save();
     window.dispatchEvent(new CustomEvent("sebeke:yeka"));return r;});
   return true;
 }

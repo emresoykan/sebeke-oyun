@@ -16,7 +16,7 @@ import { CAL, CAL_STEP, fmtDate } from "./calendar.js";
 import { YEKDEM } from "./config.js";
 import { placeName } from "./world.js";
 import { news } from "./news.js";
-import { num } from "./i18n.js";
+import { num, T } from "./i18n.js";
 
 const DAY=864e5;
 export const yekYear=()=>CAL.date.getUTCFullYear();
@@ -44,13 +44,13 @@ export function yekStatus(id){
 export function yekApplyNext(id){
   if(!yekEligible(id))return false;const s=yekStatus(id);if(!s.open)return false;
   const o=S.sites[id];o.yek=o.yek||{};if(o.yek[s.y+1])delete o.yek[s.y+1];else o.yek[s.y+1]=1;
-  addLog(`${placeName(o)}: ${s.y+1} YEKDEM başvurusu ${o.yek[s.y+1]?"yapıldı":"geri çekildi"}.`);return true;
+  addLog(T(`${placeName(o)}: ${s.y+1} YEKDEM başvurusu ${o.yek[s.y+1]?"yapıldı":"geri çekildi"}.`,`${placeName(o)}: ${s.y+1} YEKDEM application ${o.yek[s.y+1]?"submitted":"withdrawn"}.`));return true;
 }
 // yeni saha: ilk uygun santralin işletmeye girdiği yıl için hemen katıl (yıl sonuna kadar çıkılamaz)
 export function yekJoinNow(id){
   if(!yekEligible(id))return false;const s=yekStatus(id);if(!s.canNow)return false;
   const o=S.sites[id];o.yek=o.yek||{};o.yek[s.y]=1;
-  addLog(`${placeName(o)}: ${s.y} yılının kalanı için YEKDEM'e katıldı; üretim ${trn(YEKDEM.p)} $/MWh sabit fiyattan satılır.`);return true;
+  addLog(T(`${placeName(o)}: ${s.y} yılının kalanı için YEKDEM'e katıldı; üretim ${trn(YEKDEM.p)} $/MWh sabit fiyattan satılır.`,`${placeName(o)}: joined YEKDEM for the rest of ${s.y}; generation is sold at a fixed ${trn(YEKDEM.p)} $/MWh.`));return true;
 }
 // santral kurulunca (actions.js build): sahanın ilk uygun santralinin işletmeye girdiği tarih
 export function yekBuilt(id,k){const o=S.sites[id];if(o&&o.mreg==="T"&&kindOk(k)&&o.yekNew==null)o.yekNew=CAL.date.getTime();}
@@ -77,9 +77,9 @@ export function yekDay(){
   if(S.yekY==null)S.yekY=y;
   else if(y>S.yekY){S.yekY=y;
     const on=Object.keys(S.sites).filter(id=>yekOn(id,y)&&yekEligible(id));
-    on.forEach(id=>{const o=S.sites[id];if(fitOn(o)){o.fit.until=S.dayNo-1;addLog(`${placeName(o)}: YEKDEM'e geçtiği için başlangıç desteği (alım garantisi) sona erdi.`);}});
-    if(on.length)news("🧾",`YEKDEM ${y}: Türkiye'deki ${on.length} sahan yıl boyunca ${trn(YEKDEM.p)} $/MWh sabit fiyattan satıyor.`);}
+    on.forEach(id=>{const o=S.sites[id];if(fitOn(o)){o.fit.until=S.dayNo-1;addLog(T(`${placeName(o)}: YEKDEM'e geçtiği için başlangıç desteği (alım garantisi) sona erdi.`,`${placeName(o)}: starter support (purchase guarantee) ended because the site moved to YEKDEM.`));}});
+    if(on.length)news("🧾",T(`YEKDEM ${y}: Türkiye'deki ${on.length} sahan yıl boyunca ${trn(YEKDEM.p)} $/MWh sabit fiyattan satıyor.`,`YEKDEM ${y}: ${on.length===1?"your site in Türkiye sells":`your ${on.length} sites in Türkiye sell`} at a fixed ${trn(YEKDEM.p)} $/MWh all year.`));}
   if(now>=Date.UTC(y,10,1)&&now<=deadlineOf(y)&&S.yekRem!==y){
     const ids=Object.keys(S.sites).filter(id=>yekEligible(id)&&!yekOn(id,y+1));
-    if(ids.length){S.yekRem=y;news("🗓️",`YEKDEM ${y+1} başvuruları 30 Kasım'a kadar: Türkiye'deki ${ids.length} sahan için saha panelinden karar ver (sabit ${trn(YEKDEM.p)} $/MWh ya da piyasa fiyatı).`);}}
+    if(ids.length){S.yekRem=y;news("🗓️",T(`YEKDEM ${y+1} başvuruları 30 Kasım'a kadar: Türkiye'deki ${ids.length} sahan için saha panelinden karar ver (sabit ${trn(YEKDEM.p)} $/MWh ya da piyasa fiyatı).`,`YEKDEM ${y+1} applications are open until 30 November: decide for your ${ids.length===1?"site":`${ids.length} sites`} in Türkiye in the site panel (fixed ${trn(YEKDEM.p)} $/MWh or the market price).`));}}
 }

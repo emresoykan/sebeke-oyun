@@ -78,21 +78,22 @@
 import { S } from "./state.js";
 import { CAL } from "./calendar.js";
 import { ECON_YEAR } from "./loans.js";
+import { T } from "./i18n.js";
 
 export const FX={gbp:1.3375,eur:1.1199};
 export const CAP={
-  E:{kw:60*FX.gbp,src:"Büyük Britanya kapasite piyasası T-4 (2028/29 teslim) £60/kW-yıl"},
-  N:{kw:329.17*365/1000,src:"PJM 2026/27 kapasite açık artırması 329,17 $/MW-gün"}
+  E:{kw:60*FX.gbp,src:T("Büyük Britanya kapasite piyasası T-4 (2028/29 teslim) £60/kW-yıl","Great Britain capacity market T-4 (2028/29 delivery) £60/kW-year")},
+  N:{kw:329.17*365/1000,src:T("PJM 2026/27 kapasite açık artırması 329,17 $/MW-gün","PJM 2026/27 capacity auction $329.17/MW-day")}
 };
 export const DERATE={batt:0.2094,phs:0.9};
-export const CFD={E:{k:"off",p:Math.round(91.20*FX.gbp*10)/10,years:20,src:"Britanya CfD 7. tur (Ocak 2026), sabit tabanlı offshore £91,20/MWh"}};
+export const CFD={E:{k:"off",p:Math.round(91.20*FX.gbp*10)/10,years:20,src:T("Britanya CfD 7. tur (Ocak 2026), sabit tabanlı offshore £91,20/MWh","British CfD Allocation Round 7 (January 2026), fixed-bottom offshore £91.20/MWh")}};
 export const H2SUB={
-  E:{kg:0.40*FX.eur,years:10,src:"Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim"},
-  I:{kg:0.40*FX.eur,years:10,src:"Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim"},
-  R:{kg:0.40*FX.eur,years:10,src:"Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim"},
-  L:{kg:0.40*FX.eur,years:10,src:"Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim"},
-  K:{kg:0.40*FX.eur,years:10,src:"Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim (kazananlar arasında İskandinav projeler var)"},
-  N:{kg:3,years:10,until:Date.UTC(2028,0,1),src:"ABD 45V vergi kredisi, en çok 3 $/kg (inşaata 2028'den önce başlanmalı)"}
+  E:{kg:0.40*FX.eur,years:10,src:T("Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim","European Hydrogen Bank first auction, average premium ~€0.40/kg")},
+  I:{kg:0.40*FX.eur,years:10,src:T("Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim","European Hydrogen Bank first auction, average premium ~€0.40/kg")},
+  R:{kg:0.40*FX.eur,years:10,src:T("Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim","European Hydrogen Bank first auction, average premium ~€0.40/kg")},
+  L:{kg:0.40*FX.eur,years:10,src:T("Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim","European Hydrogen Bank first auction, average premium ~€0.40/kg")},
+  K:{kg:0.40*FX.eur,years:10,src:T("Avrupa Hidrojen Bankası ilk ihalesi, ortalama ~€0,40/kg prim (kazananlar arasında İskandinav projeler var)","European Hydrogen Bank first auction, average premium ~€0.40/kg (winners include Nordic projects)")},
+  N:{kg:3,years:10,until:Date.UTC(2028,0,1),src:T("ABD 45V vergi kredisi, en çok 3 $/kg (inşaata 2028'den önce başlanmalı)","US 45V tax credit, up to $3/kg (construction must start before 2028)")}
 };
 // bir depolama santralinin günlük kapasite ödemesi ($); bu piyasada mekanizma yoksa 0
 export const capDay=(m,k,mw)=>CAP[m]&&DERATE[k]?CAP[m].kw*DERATE[k]*mw*1000/365:0;
@@ -111,19 +112,19 @@ export const cfdRate=p=>p.cfd&&S.dayNo<=p.cfd.until?p.cfd.p:null;
 export function cfdMigrate(){S.plants.forEach(p=>{if(p.cfd===undefined&&p.k==="off"&&S.sites[p.t])p.cfd=cfdGrant(S.sites[p.t].mreg,p.k);});}
 
 export const EEG={years:20,
-  ges:{aw:Math.round(47.9*FX.eur*10)/10,src:"BNetzA güneş ihalesi (1 Temmuz 2026), ortalama ödül 4,79 ct/kWh"},
-  res:{aw:Math.round(47.9*FX.eur*10)/10,src:"BNetzA kara rüzgârı ihalesi (1 Ağustos 2026), ortalama ödül 4,79 ct/kWh"}};
+  ges:{aw:Math.round(47.9*FX.eur*10)/10,src:T("BNetzA güneş ihalesi (1 Temmuz 2026), ortalama ödül 4,79 ct/kWh","BNetzA solar auction (1 July 2026), average award 4.79 ct/kWh")},
+  res:{aw:Math.round(47.9*FX.eur*10)/10,src:T("BNetzA kara rüzgârı ihalesi (1 Ağustos 2026), ortalama ödül 4,79 ct/kWh","BNetzA onshore wind auction (1 August 2026), average award 4.79 ct/kWh")}};
 // aylık piyasa primi olan ülkeler (saha ülkesi → piyasa, ad, yön, katılım). two: iki yönlü (piyasa değeri üstteyse geri ödeme);
 // opt: katılım oyuncunun seçimi (sahada ilk bloktan önce)
 export const PREM={
-  DEU:{m:"E",n:"Piyasa primi",cn:"Almanya",years:EEG.years,ges:EEG.ges,res:EEG.res},
-  FRA:{m:"R",n:"Tamamlayıcı ödeme",cn:"Fransa",two:true,opt:true,years:20,
-    ges:{aw:Math.round(79.3*FX.eur*10)/10,src:"CRE PPE2 arazi GES ihaleleri, 2025 turları ortalaması ~79,3 €/MWh"},
-    res:{aw:Math.round(77.08*FX.eur*10)/10,src:"CRE PPE2 kara rüzgârı 11. tur (Haziran 2026), ortalama 77,08 €/MWh"}}};
+  DEU:{m:"E",n:T("Piyasa primi","Market premium"),cn:T("Almanya","Germany"),years:EEG.years,ges:EEG.ges,res:EEG.res},
+  FRA:{m:"R",n:T("Tamamlayıcı ödeme","Top-up payment"),cn:T("Fransa","France"),two:true,opt:true,years:20,
+    ges:{aw:Math.round(79.3*FX.eur*10)/10,src:T("CRE PPE2 arazi GES ihaleleri, 2025 turları ortalaması ~79,3 €/MWh","CRE PPE2 ground-mounted solar auctions, 2025 rounds average ~€79.3/MWh")},
+    res:{aw:Math.round(77.08*FX.eur*10)/10,src:T("CRE PPE2 kara rüzgârı 11. tur (Haziran 2026), ortalama 77,08 €/MWh","CRE PPE2 onshore wind round 11 (June 2026), average €77.08/MWh")}}};
 // İtalya FER X: iki yönlü saatlik fark sözleşmesi (offshore CfD ile aynı uzlaştırma; z: referans sıfırın altına inmez)
-export const FERX={a3:"ITA",m:"L",cn:"İtalya",years:20,opt:true,
-  ges:{p:Math.round(56.825*FX.eur*10)/10,src:"GSE FER X ilk ihalesi (Aralık 2025), güneş ortalama 56,825 €/MWh"},
-  res:{p:Math.round(72.851*FX.eur*10)/10,src:"GSE FER X ilk ihalesi (Aralık 2025), rüzgâr ortalama 72,851 €/MWh"}};
+export const FERX={a3:"ITA",m:"L",cn:T("İtalya","Italy"),years:20,opt:true,
+  ges:{p:Math.round(56.825*FX.eur*10)/10,src:T("GSE FER X ilk ihalesi (Aralık 2025), güneş ortalama 56,825 €/MWh","GSE FER X first auction (December 2025), solar average €56.825/MWh")},
+  res:{p:Math.round(72.851*FX.eur*10)/10,src:T("GSE FER X ilk ihalesi (Aralık 2025), rüzgâr ortalama 72,851 €/MWh","GSE FER X first auction (December 2025), wind average €72.851/MWh")}};
 // sahanın bu teknoloji için destek sözleşmesine katılımı (Fransa, İtalya; sim dışı: panel düğmesi). İlk bloktan sonra değişmez
 export const supJoined=(t,k)=>!!(t&&t.supJ&&t.supJ[k]);
 export function supToggle(id,k){const o=S.sites[id];if(!o||S.plants.some(p=>p.t===id&&p.k===k))return false;
