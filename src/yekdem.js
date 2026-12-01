@@ -77,7 +77,7 @@ export function yekDay(){
   if(S.yekY==null)S.yekY=y;
   else if(y>S.yekY){S.yekY=y;
     const on=Object.keys(S.sites).filter(id=>yekOn(id,y)&&yekEligible(id));
-    on.forEach(id=>{const o=S.sites[id];if(fitOn(o)){o.fit.until=S.dayNo-1;addLog(T(`${placeName(o)}: YEKDEM'e geçtiği için başlangıç desteği (alım garantisi) sona erdi.`,`${placeName(o)}: starter support (purchase guarantee) ended because the site moved to YEKDEM.`));}});
+    on.forEach(id=>{const o=S.sites[id];if(fitOn(o)){o.fit.until=S.dayNo-1;addLog(T(`${placeName(o)}: YEKDEM'e geçtiği için başlangıç desteği (alım garantisi) sona erdi.`,`${placeName(o)}: starter support (feed-in tariff) ended because the site moved to YEKDEM.`));}});
     if(on.length)news("🧾",T(`YEKDEM ${y}: Türkiye'deki ${on.length} sahan yıl boyunca ${trn(YEKDEM.p)} $/MWh sabit fiyattan satıyor.`,`YEKDEM ${y}: ${on.length===1?"your site in Türkiye sells":`your ${on.length} sites in Türkiye sell`} at a fixed ${trn(YEKDEM.p)} $/MWh all year.`));}
   if(now>=Date.UTC(y,10,1)&&now<=deadlineOf(y)&&S.yekRem!==y){
     const ids=Object.keys(S.sites).filter(id=>yekEligible(id)&&!yekOn(id,y+1));

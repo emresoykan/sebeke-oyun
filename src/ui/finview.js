@@ -130,7 +130,7 @@ function assumptions(){
   <p><b>Abbreviations</b> <button type="button" class="hlink" data-gloss="">All terms: Glossary</button></p>
   <ul>
     <li><b>CF</b>: Capacity Factor.</li>
-    <li><b>LCOE</b> (Levelized Cost of Energy): the average cost of each MWh over the lifetime.</li>
+    <li><b>LCOE</b> (Levelised Cost of Energy): the average cost of each MWh over the lifetime.</li>
     <li><b>NPV</b> (Net Present Value): if positive, the project earns more than the required return.</li>
     <li><b>IRR</b> (Internal Rate of Return): the project's annual return.</li>
     <li><b>WACC</b> (Weighted Average Cost of Capital): used here as the discount rate.</li>

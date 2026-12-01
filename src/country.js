@@ -38,7 +38,7 @@ const PERMIT={
   // ÇED kararı Çevre, Şehircilik ve İklim Değişikliği Bakanlığı'nın (ÇED Yönetmeliği, tanımlar; RG 29.07.2022/31907): https://www.lexpera.com.tr/resmi-gazete/metin/cevresel-etki-degerlendirmesi-yonetmeligi-31907
   // orman izni Tarım ve Orman Bakanlığı'nın (Orman Kanunu md. 17/3 yönetmeliği): https://www.tarimorman.gov.tr/DKMP/Belgeler/MEVZUAT/2873%20Say%C4%B1l%C4%B1%20Milli%20Parklar%20Kanunu/4-)%20Orman%20Kanununun%2017%20Nci%20Maddesinin%20%C3%9C%C3%A7%C3%BCnc%C3%BC%20F%C4%B1kras%C4%B1n%C4%B1n%20Uygulanmas%C4%B1%20Hakk%C4%B1nda%20Y%C3%B6netmelik.pdf
   TUR:t=>T(`Çevre, Şehircilik ve İklim Değişikliği Bakanlığı (ÇED kararı)${t.ter==="f"?" ve Tarım ve Orman Bakanlığı (orman izni)":""}`,
-    `EIA (ÇED) decision from the Ministry of Environment, Urbanization and Climate Change${t.ter==="f"?" and a forest permit from the Ministry of Agriculture and Forestry":""}`),
+    `EIA (ÇED) decision from the Ministry of Environment, Urbanisation and Climate Change${t.ter==="f"?" and a forest permit from the Ministry of Agriculture and Forestry":""}`),
   // rüzgâr: 50 m'den yüksek türbin BImSchG izni ister (4. BImSchV Ek 1, 1.6): https://igsvtu.lanuk.nrw.de/VTUP=6/dokus/601026.pdf
   // yetkili makam eyalet hukukuna göre (ör. Bavyera: Landratsamt ya da kreisfreie Stadt, Art. 1 BayImSchG): https://www.umweltpakt.bayern.de/luft/fachwissen/373/genehmigungsverfahren-nach-bimschg
   // güneş parkı: imar planı (Bebauungsplan) gerekir: https://www.ml.niedersachsen.de/download/189442 ; deniz (MEB): BSH https://www.bsh.de/DE/THEMEN/Offshore/Offshore-Vorhaben/Windparks/windparks.html
