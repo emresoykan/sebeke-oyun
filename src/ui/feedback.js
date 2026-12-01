@@ -3,6 +3,7 @@
 // İsteğe bağlı olarak oyunun özeti (oyun günü, santral sayısı ve türleri, piyasalar, cihaz tipi) eklenir; profil adı eklenmez.
 // Firebase yapılandırıldıysa yanıt feedback/{anonim uid} belgesine yazılır (yalnızca proje sahibi konsoldan okur);
 // yoksa ya da gönderim başarısız olursa yanıt kopyalanır veya dosya olarak indirilir.
+import { LOC } from "../i18n.js";
 import { S } from "../state.js";
 import { TECH } from "../config.js";
 import { fbSetup } from "../league.js";
@@ -75,7 +76,7 @@ function form(){
 
 function render(){
   const d=dlg(),cloud=!!fbSetup(),prev=sentAt();
-  d.innerHTML=`<h3>Geri bildirim</h3>${prev?`<p class="pmuted">Bu tarayıcıdan ${new Date(prev).toLocaleDateString("tr-TR")} tarihinde yanıt gönderdin; yeniden gönderirsen önceki yanıtın yerine geçer.</p>`:""}
+  d.innerHTML=`<h3>Geri bildirim</h3>${prev?`<p class="pmuted">Bu tarayıcıdan ${new Date(prev).toLocaleDateString(LOC)} tarihinde yanıt gönderdin; yeniden gönderirsen önceki yanıtın yerine geçer.</p>`:""}
     ${form()}<p class="fbmsg" role="status" aria-live="polite"></p>
     <div class="pact">${cloud?"":'<span class="pmuted fbnote">Sunucu bağlı değil: yanıtı kopyalayıp ya da dosya olarak indirip oyunu sana gönderen kişiye ilet.</span>'}
       <button type="button" data-a="close">Kapat</button><button type="button" data-a="copy">Kopyala</button><button type="button" data-a="file">Dosya indir</button>${cloud?'<button type="button" class="pri" data-a="send">Gönder</button>':""}</div>`;

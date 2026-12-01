@@ -2,6 +2,7 @@
 // Üretilen enerji, satış fiyatı, gelir ve havanın üretime etkisi (tutorial.js ob().first) ile ilk iki üretim görevinin
 // ödülü gösterilir; kısa bir konfeti ve (ses açıksa) ses çalar. Ardından üç seçenek: kapasiteyi artır, yeni arazi ara,
 // piyasa ekranını incele. Kart gösterilince ob().card işaretlenir; sayfa kart görünmeden yenilenirse açılışta gelir.
+import { LOC } from "../i18n.js";
 import { S, save } from "../state.js";
 import { TECH } from "../config.js";
 import { fmt$ } from "../utils.js";
@@ -14,7 +15,7 @@ import { openSheet } from "./sheet.js";
 import { focusSite } from "./map.js";
 
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-const nf=(v,d=1)=>v.toLocaleString("tr-TR",{maximumFractionDigits:d});
+const nf=(v,d=1)=>v.toLocaleString(LOC,{maximumFractionDigits:d});
 
 function show(done){
   const d=document.getElementById("firstDlg"),f=ob().first;if(!d||!f){done();return;}

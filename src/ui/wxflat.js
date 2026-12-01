@@ -8,6 +8,7 @@ import { snap, frac } from "../wxsite.js";
 import { CAL } from "../calendar.js";
 import { FONT, MAXLAT } from "./mapstyle.js";
 import { gfxKey } from "./quality.js";
+import { T } from "../i18n.js";
 
 // dokunmatik cihazda (telefon, tablet) doku 256 px: çizim 4 kat az piksel (iPhone'da 512 px çizim 40 ms'ye çıkıyordu);
 // bulutlar yumuşak olduğu için fark gözle zor seçilir
@@ -106,7 +107,7 @@ export function initWeatherLayer(m){
 }
 
 export function initWeatherToggle(btn){
-  const lbl=()=>{btn.textContent=on?"Hava katmanı: açık":"Hava katmanı: kapalı";btn.setAttribute("aria-pressed",on);};
+  const lbl=()=>{btn.textContent=on?T("Hava katmanı: açık","Weather layer: on"):T("Hava katmanı: kapalı","Weather layer: off");btn.setAttribute("aria-pressed",on);};
   lbl();btn.onclick=()=>{on=!on;try{localStorage.setItem(PREF,on?"1":"0");}catch(e){}lbl();
     if(map){map.setLayoutProperty("clouds","visibility",on?"visible":"none");update(true);}
     window.dispatchEvent(new CustomEvent("sebeke:wx",{detail:on}));};

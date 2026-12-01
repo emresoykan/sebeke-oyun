@@ -23,6 +23,7 @@ import { buildStyle, ONLINE, HD, FALLBACK, VECTOR, FONT, MAXLAT } from "./mapsty
 import { initWeatherLayer } from "./wxflat.js";
 import { initPotButton, onPotChange, potMode, tilePNG } from "./potential.js";
 import { initSearch } from "./search.js";
+import { T } from "../i18n.js";
 import { bndOf, occText, liveText, battText, powerText, unitsOf, shortName, techMix } from "./sitelive.js";
 import { GLYPHS, glyphOf, secondOf, glyphCanvas, glyphSVG, inkOn, INK, DARK, IDLE } from "./siteicons.js";
 import { siteCap, capMW } from "../rules.js";
@@ -405,11 +406,11 @@ function initMapKeys(){
 // Ayarlar ▸ Harita: düz harita ile Apple Haritalar arasında geçiş (sayfa yenilenir, oyun önce kaydedilir)
 export function initMapEngine(btn){
   if(!btn)return;btn.hidden=!HAS_MK;if(!HAS_MK)return;
-  const cur=MAPKIT?"apple":"flat";btn.textContent=cur==="apple"?"Harita: Apple":"Harita: Düz (akıcı)";
+  const cur=MAPKIT?"apple":"flat";btn.textContent=cur==="apple"?T("Harita: Apple","Map: Apple"):T("Harita: Düz (akıcı)","Map: Flat (smooth)");
   btn.onclick=async()=>{const next=cur==="apple"?"flat":"apple";
-    const ok=await confirmBox("Haritayı değiştir",next==="apple"
-      ?"Apple Haritalar'a geçilsin mi? Sayfa yenilenir, oyunun kaydedilir. Apple haritasında yer değiştirince görüntü birkaç saniye gelmeyebilir."
-      :"Düz haritaya geçilsin mi? Sayfa yenilenir, oyunun kaydedilir.","Geç");
+    const ok=await confirmBox(T("Haritayı değiştir","Change map"),next==="apple"
+      ?T("Apple Haritalar'a geçilsin mi? Sayfa yenilenir, oyunun kaydedilir. Apple haritasında yer değiştirince görüntü birkaç saniye gelmeyebilir.","Switch to Apple Maps? The page reloads; your game is saved. After moving on the Apple map, the view may take a few seconds to appear.")
+      :T("Düz haritaya geçilsin mi? Sayfa yenilenir, oyunun kaydedilir.","Switch to the flat map? The page reloads; your game is saved."),T("Geç","Switch"));
     if(!ok)return;try{localStorage.setItem(ENGINE_KEY,next);}catch(e){}save();location.reload();};
 }
 export async function initMap(){

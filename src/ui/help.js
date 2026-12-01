@@ -4,6 +4,7 @@
 // Sürüm notları (changelog.js): en yeni sürüm açık, eskiler katlanmış. Oyuncunun gördüğü son sürüm localStorage'da tutulur;
 // yeni sürüm varsa Ayarlar sekmesinde nokta ve düğmede "Yeni" etiketi çıkar, pencere açılınca kalkar. İlk kez oynayan
 // (sahası olmayan) oyuncuya işaret gösterilmez.
+import { LOC } from "../i18n.js";
 import { S } from "../state.js";
 import { CATS, TERMS } from "../glossary.js";
 import { NOTES, LATEST } from "../changelog.js";
@@ -11,7 +12,7 @@ import { NOTES, LATEST } from "../changelog.js";
 const SEEN="sebeke-notes-seen",coarse=matchMedia("(pointer:coarse)");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const fold=s=>s.toLocaleLowerCase("tr-TR").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ı/g,"i");
-const dateTR=id=>new Date(id.slice(0,10)+"T12:00:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long",year:"numeric"});
+const dateTR=id=>new Date(id.slice(0,10)+"T12:00:00").toLocaleDateString(LOC,{day:"numeric",month:"long",year:"numeric"});
 const getSeen=()=>{try{return localStorage.getItem(SEEN)||"";}catch(e){return "";}};
 const setSeen=v=>{try{localStorage.setItem(SEEN,v);}catch(e){}};
 

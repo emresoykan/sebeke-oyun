@@ -1,4 +1,5 @@
 // --- Grafik ve göstergeler ---
+import { LOC, T } from "../i18n.js";
 import { wp } from "../perfmark.js";
 import { GOAL, MILESTONES, REG, MARKETS, BANKRUPT_DAYS, H2, priceCap } from "../config.js";
 import { dayType } from "../daytype.js";
@@ -43,11 +44,11 @@ function renderImpl(){
   const sn=seasonOf(CAL.date);const dl=document.getElementById("dayLbl");const dty=dayType(CAL.date);dl.textContent=`${sn.i} ${fmtDate(CAL.date)} ${dty.g3}${dty.n&&mktOn("T")?" · "+dty.n:""}`; // Türkiye tatili yalnızca Türkiye'de sahası olana (country.js)
   document.getElementById("dayNo").textContent=`Gün ${S.dayNo}`;
   document.getElementById("clockTop").textContent=String(S.hour%24).padStart(2,"0")+":00";
-  document.getElementById("clock").textContent=REG[k].n+" piyasası • "+String(S.hour%24).padStart(2,"0")+":00";
+  document.getElementById("clock").textContent=T(REG[k].n+" piyasası",REG[k].n+" market")+" • "+String(S.hour%24).padStart(2,"0")+":00";
   document.getElementById("sky").style.background=skyColor(S.hour);
   document.getElementById("roPrice").textContent=fmtP(M.price[h]);
   let g=0;if(S.hour>0)MARKETS.forEach(q=>{const x=D[q].gen[S.hour-1];g+=x.s+x.w+x.h+(x.j||0)+(x.o||0)+(x.m||0)+(x.c||0)+Math.max(0,x.b);});
-  document.getElementById("roGen").textContent=g.toLocaleString("tr-TR",{minimumFractionDigits:1,maximumFractionDigits:1})+" MW";
+  document.getElementById("roGen").textContent=g.toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})+" MW";
   const net=dayNet(st),r=document.getElementById("roRev");r.textContent=fmt$(net);r.className=net<0?"neg":"pos";
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
   const nw=netWorth();renderGoal(nw);
@@ -79,7 +80,7 @@ function showWin(nw,mid=null){
   const nx=mid&&MILESTONES[MILESTONES.indexOf(mid)+1];
   d.innerHTML=(mid?`<h3>${mid.n} oldun</h3><p>Portföy değerin ${fmt$(nw)} oldu: ${fmt$(mid.v)} basamağını geçtin. Sıradaki hedef ${nx.n}, ${fmt$(nx.v)} portföy${nx.v>=GOAL?" (oyunun hedefi)":""}; yeni piyasalar ve kredili büyüme seni oraya taşır.</p>`
     :`<h3>Tebrikler, ${MILESTONES[MILESTONES.length-1].n} oldun</h3><p>Portföy değerin ${fmt$(nw)} oldu: oyunun hedefine (${fmt$(GOAL)}) ulaştın. Oynamaya devam edebilir ya da yeni bir oyuna başlayabilirsin.</p>`)+`
-    <div class="winstats">${cell("Süre",`${S.dayNo} gün`)}${cell("Kurulu güç",`${mw} MW`)}${cell("Toplam üretim",`${Math.round(S.stats.mwh).toLocaleString("tr-TR")} MWh`)}${cell("Toplam net kazanç",fmt$(S.stats.net))}${cell("Saha",Object.keys(S.sites).length)}${cell("Rozet",S.ach.length)}</div>
+    <div class="winstats">${cell("Süre",`${S.dayNo} gün`)}${cell("Kurulu güç",`${mw} MW`)}${cell("Toplam üretim",`${Math.round(S.stats.mwh).toLocaleString(LOC)} MWh`)}${cell("Toplam net kazanç",fmt$(S.stats.net))}${cell("Saha",Object.keys(S.sites).length)}${cell("Rozet",S.ach.length)}</div>
     <div class="dlgbtns">${mid?"":`<button data-v="new">Yeni oyun</button>`}<button data-v="go" class="pri">${mid?`Devam et: ${fmt$(nx.v)} hedefi`:"Devam et"}</button></div>`;
   d.querySelector('[data-v="go"]').onclick=()=>d.close();
   d.querySelector('[data-v="new"]')?.addEventListener("click",()=>{d.close();window.dispatchEvent(new CustomEvent("sebeke:reset"));});
@@ -91,7 +92,7 @@ export function showLose(){
   const d=document.getElementById("winDlg");if(!d)return;if(d.open)d.close();
   const mw=S.plants.reduce((a,p)=>a+p.mw,0),cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
   d.innerHTML=`<h3>Şirket iflas etti</h3><p>Nakit ${BANKRUPT_DAYS} gün üst üste eksi kaldı (son durum ${fmt$(S.money)}). Kayıtlı bir oyunu yükleyebilir ya da yeni bir oyuna başlayabilirsin. Yeni oyun şirket profilini de siler; kurulum ekranı yeniden açılır.</p>
-    <div class="winstats">${cell("Süre",`${S.dayNo} gün`)}${cell("Kurulu güç",`${mw} MW`)}${cell("Toplam üretim",`${Math.round(S.stats.mwh).toLocaleString("tr-TR")} MWh`)}${cell("Toplam net kazanç",fmt$(S.stats.net))}</div>
+    <div class="winstats">${cell("Süre",`${S.dayNo} gün`)}${cell("Kurulu güç",`${mw} MW`)}${cell("Toplam üretim",`${Math.round(S.stats.mwh).toLocaleString(LOC)} MWh`)}${cell("Toplam net kazanç",fmt$(S.stats.net))}</div>
     <div class="dlgbtns"><button data-v="load">Kayıt yükle</button><button data-v="new" class="pri">Yeni oyun</button></div>`;
   d.querySelector('[data-v="load"]').onclick=()=>window.dispatchEvent(new CustomEvent("sebeke:import"));
   d.querySelector('[data-v="new"]').onclick=()=>window.dispatchEvent(new CustomEvent("sebeke:reset",{detail:{force:true}}));
@@ -135,8 +136,8 @@ export function renderReport(){
   ${L.bNet||S.plants.some(p=>p.k==="batt")?`<tr><td>Batarya (BESS) arbitrajı</td><td></td><td>${fmt$(L.bNet)}</td><td></td></tr>`:""}
   ${L.pNet||S.plants.some(p=>p.k==="phs")?`<tr><td>Pompaj HES arbitrajı</td><td></td><td>${fmt$(L.pNet||0)}</td><td></td></tr>`:""}
   ${L.cap>0?`<tr><td>Kapasite ödemesi <small class="mut">depolama, zirveye hazır güç</small></td><td></td><td class="pos">+${fmt$(L.cap)}</td><td></td></tr>`:""}
-  ${H.kg>0?`<tr><td>Hidrojen <small class="mut">${Math.round(H.kg).toLocaleString("tr-TR")} kg × ${H2.price} $</small></td><td></td><td class="pos">+${fmt$(H.r)}</td><td></td></tr><tr><td>Elektrolizörün elektriği</td><td></td><td class="neg">−${fmt$(H.c)}</td><td></td></tr>`:""}
-  ${H.s>0?`<tr><td>Hidrojen desteği <small class="mut">yeşil ${Math.round(H.g).toLocaleString("tr-TR")} kg</small></td><td></td><td class="pos">+${fmt$(H.s)}</td><td></td></tr>`:""}
+  ${H.kg>0?`<tr><td>Hidrojen <small class="mut">${Math.round(H.kg).toLocaleString(LOC)} kg × ${H2.price} $</small></td><td></td><td class="pos">+${fmt$(H.r)}</td><td></td></tr><tr><td>Elektrolizörün elektriği</td><td></td><td class="neg">−${fmt$(H.c)}</td><td></td></tr>`:""}
+  ${H.s>0?`<tr><td>Hidrojen desteği <small class="mut">yeşil ${Math.round(H.g).toLocaleString(LOC)} kg</small></td><td></td><td class="pos">+${fmt$(H.s)}</td><td></td></tr>`:""}
   <tr><td>Tahmin ve dengesizlik</td><td></td><td class="neg">−${fmt$(L.imb+(L.fee||0))}</td><td></td></tr>
   <tr><td>İşletme gideri</td><td></td><td class="neg">−${fmt$(L.opex)}</td><td></td></tr>
   ${L.loan&&L.loan.paid>0?`<tr><td>Kredi taksiti <small class="mut">faiz ${fmt$(L.loan.int)}</small></td><td></td><td class="neg">−${fmt$(L.loan.paid)}</td><td></td></tr>`:""}</table></div><div class="note">${note}</div>

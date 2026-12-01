@@ -2,6 +2,9 @@
 // id: yayın tarihi (YYYY-MM-DD; aynı gün ikinci yayın YYYY-MM-DD.2; "yeni" işareti en üstteki id'ye göre). Yeni bir yayında en üste bir kayıt eklenir;
 // yalnızca oyuncunun fark edeceği değişiklikler yazılır (iç düzenlemeler, testler ve betikler yazılmaz).
 export const NOTES=[
+  {id:"2026-12-01",t:"Dil seçimi (İngilizce beta)",items:[
+    "Ayarlar'a \"Dil / Language\" düğmesi eklendi: oyunu İngilizceye geçirebilirsin (beta). Oyunun kaydedilir, seçimin hatırlanır. Çeviri sürüyor; İngilizcede bazı metinler bir süre Türkçe kalabilir.",
+    "Tutar kısaltmaları açıklandı: b$ bin dolar, M$ milyon dolar (Nakit kutusunun ipucu ve Sözlük'te yeni \"b$ / M$\" terimi). İngilizcede sayılar, tutarlar (bin dolar k$), koordinatlar ve rüzgâr yönleri o dilin biçimiyle görünür."]},
   {id:"2026-11-30.7",t:"Ekran kartı olmayan tarayıcıda akıcılık",items:[
     "Ekran kartı olmayan (yazılımla çizen) tarayıcıda harita daha az yeniden çiziliyor: hızlı oyunda (3x, 8x) saat başı güncellemeler seyrekleşti, değişmeyen katmanlar yeniden yazılmıyor, üreten sahanın halkası sabit ve Düşük grafik kalitesinde harita 1x çözünürlükte. Ölçümde 2x ekranda bir harita karesi ~115 ms'den ~55 ms'ye indi, tıklamalar yaklaşık iki kat daha çabuk yanıt veriyor. Daha keskin harita isteyen Ayarlar ▸ Grafik'ten Dengeli ya da Yüksek seçebilir."]},
   {id:"2026-11-30.6",t:"Gizlilik politikası",items:[

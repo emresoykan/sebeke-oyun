@@ -16,13 +16,14 @@ import { CAL, CAL_STEP, fmtDate } from "./calendar.js";
 import { YEKDEM } from "./config.js";
 import { placeName } from "./world.js";
 import { news } from "./news.js";
+import { num } from "./i18n.js";
 
 const DAY=864e5;
 export const yekYear=()=>CAL.date.getUTCFullYear();
 const deadlineOf=y=>Date.UTC(y,10,30); // 30 Kasım (o gün dahil)
 const fitOn=o=>!!(o&&o.fit&&S.dayNo<=o.fit.until);
 const kindOk=k=>YEKDEM.kinds.includes(k);
-const trn=x=>String(x).replace(".",","); // Türkçe ondalık
+const trn=x=>num(x,3); // dilin ondalık ayırıcısıyla
 
 // sahada YEKDEM'e uygun, işletmede santral var mı (Türkiye, izinli saha)
 export function yekEligible(id){const o=S.sites[id];return !!(o&&o.mreg==="T"&&o.permit==="ok"&&!o.yeka&&S.plants.some(p=>p.t===id&&kindOk(p.k)));}

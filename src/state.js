@@ -7,6 +7,7 @@ import { describe, placeName } from "./world.js";
 import { landTR, coastKmTR, nearestValid, SHORE_KM } from "./coasttr.js";
 import { renderLog } from "./ui/hud.js";
 import { freshStats } from "./profile.js";
+import { dec } from "./i18n.js";
 
 export let S, D={};
 export function setS(v){S=v;}
@@ -39,7 +40,7 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
     Object.values(o.sites).forEach(t=>{const l=landTR(t.lon,t.lat);if(l===null)return;
       if(l===!t.sea&&coastKmTR(t.lon,t.lat,SHORE_KM+1)>=SHORE_KM)return;const n=nearestValid(t.lon,t.lat,!!t.sea);if(!n)return;
       t.lat=n.lat;t.lon=n.lon;delete t.slope;if(t.sea){const k=coastKmTR(n.lon,n.lat);if(k!=null&&k!==Infinity)t.coastKm=+k.toFixed(1);}
-      moved.push(`${placeName(t)} ${n.km.toFixed(2).replace(".",",")} km`);});
+      moved.push(`${placeName(t)} ${dec(n.km,2)} km`);});
     if(o.rivals)Object.values(o.rivals).forEach(r=>(r.sites||[]).forEach(s=>{const l=landTR(s.lon,s.lat);if(l===null)return;
       if(l&&coastKmTR(s.lon,s.lat,SHORE_KM+1)>=SHORE_KM)return;const n=nearestValid(s.lon,s.lat,false);if(n){s.lat=n.lat;s.lon=n.lon;}}));
     if(moved.length)o.log=[`Gün ${o.dayNo}: Türkiye kıyıları ayrıntılı kıyı verisine geçti; yanlış tarafta ya da kıyı şeridinde kalan sahaların taşındı: ${moved.join(", ")}.`,...(o.log||[])].slice(0,8);

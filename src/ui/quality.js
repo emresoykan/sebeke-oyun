@@ -4,14 +4,15 @@
 // Dengeli ile başlanır; yazılımla çizimde Düşük.
 // Oyun açıldıktan sonra kare hızı uzun süre 20'nin altında kalırsa bir kademe düşülür.
 import { toast } from "./fx.js";
+import { T } from "../i18n.js";
 
 const KEY="sebeke-gfx";
 // msaa: kenar yumuşatma örnek sayısı; px: en fazla piksel oranı (1 = CSS pikseli); sse: Google 3D ayrıntı eşiği
 // (büyüdükçe daha az ayrıntı yüklenir); idle: kamera dururken kare hızı
 export const LEVELS={
-  high:{n:"Yüksek",msaa:4,px:2,fxaa:false,shadows:true,sse:16,idle:30},
-  med:{n:"Dengeli",msaa:1,px:1,fxaa:true,shadows:true,sse:24,idle:30},
-  low:{n:"Düşük",msaa:1,px:0.8,fxaa:true,shadows:false,sse:40,idle:24}
+  high:{n:T("Yüksek","High"),msaa:4,px:2,fxaa:false,shadows:true,sse:16,idle:30},
+  med:{n:T("Dengeli","Balanced"),msaa:1,px:1,fxaa:true,shadows:true,sse:24,idle:30},
+  low:{n:T("Düşük","Low"),msaa:1,px:0.8,fxaa:true,shadows:false,sse:40,idle:24}
 };
 const ORDER=["high","med","low"];
 const read=()=>{try{return localStorage.getItem(KEY)||"auto";}catch(e){return "auto";}};
@@ -33,7 +34,7 @@ export const onGfx=fn=>listeners.push(fn);
 const emit=()=>{listeners.forEach(f=>f(gfx()));label();};
 
 let btn=null;
-function label(){if(!btn)return;btn.textContent=`Grafik: ${mode==="auto"?"Otomatik ("+gfx().n+")":LEVELS[mode].n}`;}
+function label(){if(!btn)return;btn.textContent=`${T("Grafik","Graphics")}: ${mode==="auto"?T("Otomatik","Auto")+" ("+gfx().n+")":LEVELS[mode].n}`;}
 export function initGfxToggle(b){
   btn=b;label();
   b.onclick=()=>{const seq=["auto",...ORDER],i=seq.indexOf(mode);mode=seq[(i+1)%seq.length];if(mode==="auto")autoLevel=detect();

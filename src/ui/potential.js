@@ -4,6 +4,7 @@
 // Puanlar ayrı bir işçide (potential.worker.js) karo karo hesaplanır ve önbelleğe alınır; iki harita da
 // (MapLibre özel protokolle, Apple TileOverlay ile) aynı karo görüntülerini kullanır.
 import { expectedCF, windClass } from "../weather.js";
+import { T } from "../i18n.js";
 const KEY="sebeke-pot", N=24, MAXZ=13;
 // tek renk tonu, beş kademe (paneldeki nokta sayısı): saydamlık arttıkça koyu harita üstünde ton parlaklaşır
 // rüzgâr için açık camgöbeği: lacivert deniz ve uydu görüntüsü üstünde mavi kaybolur
@@ -92,7 +93,7 @@ function legend(){
 }
 function label(btn){
   btn.innerHTML=ICON[mode];btn.setAttribute("aria-pressed",String(mode!=="off"));
-  btn.setAttribute("aria-label",mode==="off"?"Potansiyel haritası: kapalı (güneşi göster)":mode==="s"?"Potansiyel haritası: güneş (rüzgârı göster)":"Potansiyel haritası: rüzgâr (kapat)");
+  btn.setAttribute("aria-label",mode==="off"?T("Potansiyel haritası: kapalı (güneşi göster)","Resource map: off (show solar)"):mode==="s"?T("Potansiyel haritası: güneş (rüzgârı göster)","Resource map: solar (show wind)"):T("Potansiyel haritası: rüzgâr (kapat)","Resource map: wind (turn off)"));
   btn.title=mode==="off"?"Güneş / rüzgâr potansiyeli":`${NAME[mode]} potansiyeli`;
 }
 export function setPotMode(m){

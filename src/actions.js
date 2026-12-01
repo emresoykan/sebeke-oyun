@@ -1,4 +1,5 @@
 // --- Aksiyonlar ---
+import { LOC } from "./i18n.js";
 import { BLOCK, REG, TECH, UNDO_MS, FIT } from "./config.js";
 import { describe, placeName } from "./world.js";
 import { S, save, addLog } from "./state.js";
@@ -91,7 +92,7 @@ export function build(id,k,q="std",loan=false){const lt=loan?loanTerms(id,k,q):n
   if(k==="h2")planH2(p,S.hour);
   if(k==="csp")planCSP(p,S.hour);
   sfx("build");
-  addLog(`${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} kuruldu (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase("tr-TR")})${L?`; ${fmt$(L.P)} banka kredisi (%${Math.round(lt.gear*100)} borç, ${L.n} gün vade, ilk ${L.g} gün yalnızca faiz, sonra günlük taksit ${fmt$(L.ds)})`:""}${wd}.`);
+  addLog(`${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} kuruldu (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} banka kredisi (%${Math.round(lt.gear*100)} borç, ${L.n} gün vade, ilk ${L.g} gün yalnızca faiz, sonra günlük taksit ${fmt$(L.ds)})`:""}${wd}.`);
   if(drill){U=null;clearTimeout(uT);}else markUndo({kind:"build",id,k,q,c:pay,cost:c,loan:L?L.id:null,grid:gw});
   refresh();window.dispatchEvent(new CustomEvent("sebeke:build"));}
 

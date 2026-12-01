@@ -8,6 +8,7 @@
 // özetini gösterir; Türkiye'de kayıtlı gücü Bakanlığın (ETKB) Eylül 2026 sonu kurulu gücüyle karşılaştırır. GEM ile birleştirilen ülkelerde
 // (scripts/merge_gem.py) satırın sonunda kaynak bilgisi bulunur (ülke dosyasında 7., dünya dosyasında 8. öğe). Lejanttaki satırlara
 // dokununca o tür gizlenir/gösterilir; seçim tarayıcıda saklanır.
+import { LOC } from "../i18n.js";
 import { wp } from "../perfmark.js";
 import { countryAt } from "../world.js";
 import countries from "../data/countries.json";
@@ -100,7 +101,7 @@ export const kindOf=k=>KINDS[k]||KINDS.x;
 export function infoText(p){
   const [,,k,mw,name,t]=p,[n]=kindOf(k),x=[p[6],p[7]].find(v=>v&&typeof v==="object"); // GEM ile birleştirilmiş satırın kaynak bilgisi
   const src=!x?"OpenStreetMap":x.s==="g"?"Global Energy Monitor":"OpenStreetMap; güç: Global Energy Monitor";
-  return `${name||`Adı yazılmamış ${n.toLowerCase()} santrali`} • ${n}${mw?` • ${mw>=10?Math.round(mw).toLocaleString("tr-TR"):mw.toLocaleString("tr-TR",{maximumFractionDigits:1})} MW`:" • gücü yazılmamış"}${t?` • ${t} türbin`:""}${x&&x.y?` • işletmeye giriş ${x.y}`:""}${x&&x.ow?` • Sahibi: ${x.ow}`:""} (${src})`;
+  return `${name||`Adı yazılmamış ${n.toLowerCase()} santrali`} • ${n}${mw?` • ${mw>=10?Math.round(mw).toLocaleString(LOC):mw.toLocaleString(LOC,{maximumFractionDigits:1})} MW`:" • gücü yazılmamış"}${t?` • ${t} türbin`:""}${x&&x.y?` • işletmeye giriş ${x.y}`:""}${x&&x.ow?` • Sahibi: ${x.ow}`:""} (${src})`;
 }
 // sayfa koordinatına en yakın santral (pagePoint: (lat,lon) → {x,y}); en çok maxPx uzaklıkta. lat/lon verilirse yalnızca
 // çevresindeki ızgara hücrelerine bakılır (Apple haritasında her nokta için dönüşüm pahalı)
@@ -177,7 +178,7 @@ async function draw({z,x,y,pts}){
 
 // --- Düğme ve lejant ---
 function label(){const b=document.getElementById("realBtn");if(!b)return;b.setAttribute("aria-pressed",String(on));b.classList.toggle("on",on);}
-const fmtN=v=>Math.round(v||0).toLocaleString("tr-TR");
+const fmtN=v=>Math.round(v||0).toLocaleString(LOC);
 function legend(){
   const mw=document.getElementById("mapwrap");if(!mw)return;let el=document.getElementById("realLegend");
   if(!on){if(el)el.hidden=true;return;}
@@ -194,9 +195,9 @@ function legend(){
   const sc=c||tot,tr=focusA3==="TUR",gem=c&&c.gem&&index.meta.gem,rows=Object.keys(KINDS).filter(k=>sc.counts[k]).sort((a,b)=>(sc.mw[b]||0)-(sc.mw[a]||0));
   const where=c?NAME[focusA3]||focusA3:`Dünya, ${Object.keys(index.c).length} ülke`,busy=pend.size?" • yükleniyor…":"";
   const note=view.z<DETAIL_Z?`Bu uzaklıkta yalnızca ${index.meta.worldMW} MW ve üstü santraller çizilir; yaklaşınca ülkenin tüm santralleri yüklenir.`:"";
-  el.innerHTML=`<summary>Gerçek santraller, ${where} <small>${sc.n.toLocaleString("tr-TR")} santral${busy}</small></summary><table><thead><tr><th></th><th>Santral</th><th title="${gem?"Gücü yazılı santrallerin toplamı (OSM ve GEM birleşik)":"OSM'de gücü yazılı santrallerin toplamı"}">${gem?"MW":"OSM MW"}</th>${tr?`<th title="Gücü yazılı santrallerin ${KURULU_ADI} kurulu gücüne oranı">Kapsama</th>`:""}</tr></thead><tbody>${rows.map(k=>{
+  el.innerHTML=`<summary>Gerçek santraller, ${where} <small>${sc.n.toLocaleString(LOC)} santral${busy}</small></summary><table><thead><tr><th></th><th>Santral</th><th title="${gem?"Gücü yazılı santrallerin toplamı (OSM ve GEM birleşik)":"OSM'de gücü yazılı santrallerin toplamı"}">${gem?"MW":"OSM MW"}</th>${tr?`<th title="Gücü yazılı santrallerin ${KURULU_ADI} kurulu gücüne oranı">Kapsama</th>`:""}</tr></thead><tbody>${rows.map(k=>{
     const [n,col]=KINDS[k],t=KURULU[k],cov=tr&&t&&sc.mw[k]?Math.round(sc.mw[k]/t*100):null;
-    return `<tr class="${hidden.has(k)?"off":""}"><td><button type="button" data-k="${k}" aria-pressed="${!hidden.has(k)}" title="Göster / gizle"><i style="background:${col}"></i>${n}</button></td><td>${sc.counts[k].toLocaleString("tr-TR")}</td><td>${fmtN(sc.mw[k])}</td>${tr?`<td>${cov==null?"—":"%"+cov}</td>`:""}</tr>`;}).join("")}</tbody></table>
+    return `<tr class="${hidden.has(k)?"off":""}"><td><button type="button" data-k="${k}" aria-pressed="${!hidden.has(k)}" title="Göster / gizle"><i style="background:${col}"></i>${n}</button></td><td>${sc.counts[k].toLocaleString(LOC)}</td><td>${fmtN(sc.mw[k])}</td>${tr?`<td>${cov==null?"—":"%"+cov}</td>`:""}</tr>`;}).join("")}</tbody></table>
     <div class="rlf"><button type="button" data-f="renew" aria-pressed="${[...hidden].sort().join()===NONRENEW.slice().sort().join()}">Yalnızca yenilenebilir</button><button type="button" data-f="all" aria-pressed="${hidden.size===0}">Hepsi</button></div>
     <small>${note?note+" ":""}Satıra dokununca o tür gizlenir ya da gösterilir. Gönüllü verisi: bazı santraller eksik ya da gücü yazılmamış; 1 MW altı tesisler ve adı yazılmamış küçük güneş alanları gösterilmez.${gem?" Büyük santrallerin gücü ve OSM'de olmayan santraller Global Energy Monitor'dan.":""}${tr?` Kapsama, gücü yazılı santrallerin ${KURULU_ADI} kurulu gücüne oranıdır${gem?"; GEM verisi de Eylül 2026 sürümü. %100'ün üstü çift kayıt ya da sınıflandırma farkından gelebilir":""}.`:""} Deniz santralleri en yakın ülkeye atanır. © OpenStreetMap katkıcıları (ODbL), ${index.meta.fetched||""}.${gem?` Global Integrated Power Tracker, Global Energy Monitor, ${gem.release} (CC BY 4.0).`:""}</small>`;
 }

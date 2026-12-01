@@ -1,4 +1,5 @@
 // Giriş noktası: oyun döngüsü, kontroller ve ilk yükleme
+import { applyStatic, T } from "./i18n.js";
 import { wp } from "./perfmark.js";
 import { S, setS, fresh, load, save, clearSelCache, selSite } from "./state.js";
 import { newDay, tick } from "./sim.js";
@@ -30,6 +31,9 @@ import { loadUrban } from "./urban.js";
 import { initGuide, restartGuide } from "./ui/guide.js";
 import { showLose } from "./ui/hud.js";
 import { initHelp } from "./ui/help.js";
+import { initLang } from "./ui/lang.js";
+
+applyStatic(); // sayfa dili ve index.html sabit metinleri (İngilizce seçiliyse)
 
 let timer=null, speed=1, paused=false, held=0; // held: açık bekletici pencere sayısı (olay kartı, GÖP masası, oyun sonu)
 
@@ -40,11 +44,11 @@ window.addEventListener("sebeke:land",loop);
 // held bir sayaçtır: pencere sırası ve kazanma/kaybetme ekranı ayrı ayrı bekletebilir; biri kapanınca diğeri açıkken oyun sürmesin
 window.addEventListener("sebeke:hold",()=>{held++;loop();});
 window.addEventListener("sebeke:release",()=>{held=Math.max(0,held-1);loop();});
-initSound(document.getElementById("soundBtn"));initAmbient();initGfxToggle(document.getElementById("gfxBtn"));initMapEngine(document.getElementById("mapBtn"));initLeagueUI(document.getElementById("leagueBtn"));initWeatherToggle(document.getElementById("wxBtn"));initMap3DUI();
+initSound(document.getElementById("soundBtn"));initAmbient();initGfxToggle(document.getElementById("gfxBtn"));initMapEngine(document.getElementById("mapBtn"));initLeagueUI(document.getElementById("leagueBtn"));initWeatherToggle(document.getElementById("wxBtn"));initMap3DUI();initLang(document.getElementById("langBtn"));
 const pauseBtn=document.getElementById("pauseBtn"),speedBtns=[...document.querySelectorAll(".speedgrp [data-sp]")];
 const ICON={pause:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>',
   play:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>'};
-function setPaused(v){paused=v;pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.setAttribute("aria-label",paused?"Devam et":"Duraklat");loop();}
+function setPaused(v){paused=v;pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.setAttribute("aria-label",paused?T("Devam et","Resume"):T("Duraklat","Pause"));loop();}
 // hız: üç ayrı düğme (1x, 3x, 8x); seçili olan basılı görünür (aria-pressed)
 function setSpeed(v){speed=v;speedBtns.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sp===v)));loop();}
 pauseBtn.onclick=()=>setPaused(!paused);pauseBtn.innerHTML=ICON.pause;
