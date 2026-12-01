@@ -15,6 +15,7 @@ import { CAL } from "./calendar.js";
 import { GRID, BLOCK } from "./config.js";
 import { news } from "./news.js";
 import { mktOn } from "./country.js";
+import { T } from "./i18n.js";
 
 const yearNow=()=>CAL.date.getUTCFullYear();
 // yılın kaydı: yeni takvim yılında kullanılan kontenjan sıfırlanır
@@ -47,6 +48,6 @@ export function gridUse(id,k,mw=BLOCK){
 // yalnızca Türkiye'de sahası olana (ya da henüz hiç sahası olmayana) çıkar
 export function gridDay(){
   const y=yearNow(),g=gy();if(!mktOn("T"))return;
-  if(S.gridNewsY!==y){S.gridNewsY=y;if(gridOpen())news("🔌",`Bağlantı kapasitesi ${y}: Türkiye'de yeni RES ve GES için ${GRID.quota} MW serbest kontenjanın var (${GRID.close[1]} Eylül'e kadar). Fazlası için sahaya aynı güçte batarya kur ya da YEKA'ya gir.`);}
-  if(!gridOpen()&&S.gridCloseY!==y){S.gridCloseY=y;news("🔌",`Bağlantı kapasitesi ${y}: serbest kontenjan kapandı (${g.used} MW kullandın). Yıl sonuna kadar Türkiye'de yeni RES ve GES ancak depolamalı ya da YEKA ile kurulur.`);}
+  if(S.gridNewsY!==y){S.gridNewsY=y;if(gridOpen())news("🔌",T(`Bağlantı kapasitesi ${y}: Türkiye'de yeni RES ve GES için ${GRID.quota} MW serbest kontenjanın var (${GRID.close[1]} Eylül'e kadar). Fazlası için sahaya aynı güçte batarya kur ya da YEKA'ya gir.`,`Grid connection capacity ${y}: you have a free connection quota of ${GRID.quota} MW for new wind and solar in Türkiye (until ${GRID.close[1]} September). For more, build a battery of the same capacity on the site or enter YEKA.`));}
+  if(!gridOpen()&&S.gridCloseY!==y){S.gridCloseY=y;news("🔌",T(`Bağlantı kapasitesi ${y}: serbest kontenjan kapandı (${g.used} MW kullandın). Yıl sonuna kadar Türkiye'de yeni RES ve GES ancak depolamalı ya da YEKA ile kurulur.`,`Grid connection capacity ${y}: the free quota has closed (you used ${g.used} MW). Until the end of the year, new wind and solar in Türkiye can only be built with storage or through YEKA.`));}
 }
