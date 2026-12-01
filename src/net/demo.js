@@ -1,10 +1,11 @@
 // --- Önizleme ligi: sunucusuz, tarayıcı içinde çalışan örnek lig ---
 // Yalnızca önizleme derlemesinde (VITE_LEAGUE_DEMO=1) kullanılır. fb.js ile aynı arayüzü sunar; üç örnek oyuncu
 // zamanla büyür ve eşik geçince duyuru yazar. Gerçek oyuncu veya sunucu yoktur; arayüzü denemek içindir.
+import { T } from "../i18n.js";
 const BOTS=[
-  {id:"demo-1",co:"Örnek: Kuzey Rüzgârı",c:"#2F7FC1",v:180000,mw:5,rate:1.6},
-  {id:"demo-2",co:"Örnek: Güneşli Ova",c:"#E59E00",v:220000,mw:10,rate:1.2},
-  {id:"demo-3",co:"Örnek: Dere Enerji",c:"#C2364A",v:150000,mw:0,rate:0.9}
+  {id:"demo-1",co:T("Örnek: Kuzey Rüzgârı","Sample: North Wind"),c:"#2F7FC1",v:180000,mw:5,rate:1.6},
+  {id:"demo-2",co:T("Örnek: Güneşli Ova","Sample: Sunny Plain"),c:"#E59E00",v:220000,mw:10,rate:1.2},
+  {id:"demo-3",co:T("Örnek: Dere Enerji","Sample: Brook Energy"),c:"#C2364A",v:150000,mw:0,rate:0.9}
 ];
 const MW=[10,25,50,100,200,300,500], VAL=[2.5e5,5e5,1e6,2.5e6], TI=[0,3e5,1e6,2.5e6,5e6];
 let api=null;

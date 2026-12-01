@@ -1,6 +1,6 @@
 // --- Arkadaş ligi: oyuncular arası sıralama ve duyurular ---
 // Lig bir davet koduyla kurulur veya katılınır. Her oyun günü sonunda oyuncunun şirket adı, rengi, portföy değeri,
-// kurulu gücü, oyun günü ve ünvanı paylaşılır (kişi adı paylaşılmaz). Yeni bir eşik aşılınca (ör. 50 MW, 1 M$)
+// kurulu gücü, oyun günü ve unvanı paylaşılır (kişi adı paylaşılmaz). Yeni bir eşik aşılınca (ör. 50 MW, 1 M$)
 // lige duyuru düşer; diğer oyuncuların duyuruları haber bandında ve bildirim balonunda görünür.
 // Sunucu: Firebase (Firestore + anonim giriş). Yapılandırma VITE_FIREBASE_CONFIG ile gelir; yoksa lig gizlenir.
 // Skorlar oyuncunun tarayıcısında hesaplanır; sunucu kuralları biçimi ve sıklığı denetler ama hileyi tamamen önleyemez.
