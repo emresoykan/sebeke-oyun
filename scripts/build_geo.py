@@ -32,6 +32,10 @@ A1_FIX = {("RUS", "Altay"): ("Altay Krayı", "Altai Krai"),            # NE Alta
           ("RUS", "Leningrad"): ("Leningrad Oblastı", None),            # NE: "Leningrad eyaleti" (diğerleri "… Oblastı")
           ("BRA", "Distrito Federal"): (None, "Federal District")}     # NE: "Federal"
 
+# İngilizce arayüzde görünen ülke adı (country-labels.json "en"): Natural Earth NAME_EN; Türkiye resmî İngilizce adıyla.
+# countries.json'daki "en" yalnızca arama için başka adlardır (Türkçe adla aynı ya da onun başı olan ad alınmaz: İtalya, İran).
+EN_NAME = {"TUR": "Türkiye"}
+
 # --- Ülke -> oyun piyasası (REG kodları, src/config.js) ---
 def market(p):
     a3, cont, sub = p["ADM0_A3"], p["CONTINENT"], p["SUBREGION"]
@@ -109,7 +113,7 @@ def main():
         props = {"a3": p["ADM0_A3"], "n": name, "m": m}; al = alias(name, p["NAME_EN"], p["NAME"], p["NAME_LONG"], p["ADMIN"])
         if al: props["en"] = al
         countries.append({"type": "Feature", "properties": props, "geometry": {"type": "MultiPolygon", "coordinates": ps}})
-        labels.append({"type": "Feature", "properties": {"n": name, "mz": round(max(0, p["MIN_LABEL"] - 1.5), 1), "r": p["LABELRANK"]},
+        labels.append({"type": "Feature", "properties": {"n": name, "en": EN_NAME.get(p["ADM0_A3"], p["NAME_EN"]), "mz": round(max(0, p["MIN_LABEL"] - 1.5), 1), "r": p["LABELRANK"]},
                        "geometry": {"type": "Point", "coordinates": [round(p["LABEL_X"], 2), round(p["LABEL_Y"], 2)]}})
 
     # şehir: [ad, ülke, enlem, boylam, nüfus, en küçük yakınlık, başkent, (başka adlar)]
