@@ -58,7 +58,7 @@ export function dayFx(L){
   if(!L)return;
   const pos=L.net>=0;
   // henüz gelir/gider yokken her gün "Net +0 $" balonu çıkmasın
-  if(Math.abs(L.net)>=1)toast(`Gün ${L.dayNo} kapandı`,`Net ${pos?"+":""}${fmt$(L.net)}`,pos?"pos":"neg");
+  if(Math.abs(L.net)>=1)toast(T(`Gün ${L.dayNo} kapandı`,`Day ${L.dayNo} closed`),`Net ${pos?"+":""}${fmt$(L.net)}`,pos?"pos":"neg");
   const c=document.getElementById("cash");if(c){c.classList.remove("flash-pos","flash-neg");void c.offsetWidth;c.classList.add(pos?"flash-pos":"flash-neg");}
   if(pos&&L.net>0)sfx("coin");
 }

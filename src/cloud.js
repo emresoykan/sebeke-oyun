@@ -8,6 +8,7 @@ import { SAVE_KEY } from "./config.js";
 import { S, save, freezeSave } from "./state.js";
 import { PROFILE_KEY, getProfile } from "./profile.js";
 import { fbSetup } from "./league.js";
+import { T } from "./i18n.js";
 
 const KEY="sebeke-cloud-v1", VER=1, PUSH_MS=90000, MIN_GAP=21000;
 const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -24,10 +25,10 @@ export const fmtCode=c=>c?c.match(/.{1,4}/g).join("-"):"";
 function newSaveCode(){const r=crypto.getRandomValues(new Uint32Array(16));let s="";for(const x of r)s+=A[x%A.length];return s;}
 // hata mesajlarını oyuncunun anlayacağı dile çevir
 function why(e){const c=e&&e.code||"";
-  if(c.includes("permission-denied"))return "Sunucu isteği reddetti (kurallar güncel değil ya da çok sık kayıt).";
-  if(c.includes("unavailable")||!navigator.onLine)return "Bağlantı yok; internet gelince tekrar denenecek.";
-  if(c.includes("auth"))return "Anonim giriş yapılamadı (Firebase'de Anonymous açık olmalı).";
-  return "Bulut kaydı yapılamadı.";}
+  if(c.includes("permission-denied"))return T("Sunucu isteği reddetti (kurallar güncel değil ya da çok sık kayıt).","The server rejected the request (rules out of date or saving too often).");
+  if(c.includes("unavailable")||!navigator.onLine)return T("Bağlantı yok; internet gelince tekrar denenecek.","No connection; it will retry when you are back online.");
+  if(c.includes("auth"))return T("Anonim giriş yapılamadı (Firebase'de Anonymous açık olmalı).","Anonymous sign-in failed (Anonymous must be enabled in Firebase).");
+  return T("Bulut kaydı yapılamadı.","Cloud save failed.");}
 
 async function conn(){if(api)return api;const f=fbSetup();if(!f)throw new Error("Firebase yapılandırılmamış");const m=await import("./net/fb.js");api=await m.connect(f.cfg,f.emu);return api;}
 function payload(){
@@ -44,7 +45,7 @@ export async function pushCloud(force=false){
   if(!force&&sig()===lastSig)return "same";
   lastPush=now;lastSig=sig();CL.status="syncing";emit();
   pushing=(async()=>{try{const a=await conn();await a.savePut(CL.code,payload());CL.status="ok";CL.err=null;CL.last=Date.now();CL.lastDay=S.dayNo;store();}
-    catch(e){CL.status="error";CL.err=e.code==="too-big"?"Kayıt bulut sınırını aşıyor.":why(e);console.warn("Bulut kayıt:",e);}
+    catch(e){CL.status="error";CL.err=e.code==="too-big"?T("Kayıt bulut sınırını aşıyor.","The save exceeds the cloud limit."):why(e);console.warn("Bulut kayıt:",e);}
     finally{pushing=null;emit();}})();
   return pushing;
 }
@@ -61,10 +62,10 @@ export async function disableCloud(remove){
 }
 // Kodla buluttaki kaydı getir (yüklemeden önce oyuncuya gösterilir)
 export async function fetchByCode(raw){
-  const code=normSave(raw);if(!saveCodeOk(code))return {err:"Kod 16 karakter olmalı (ör. ABCD-EFGH-JKLM-NPQR)."};
-  try{const d=await (await conn()).saveGet(code);if(!d)return {err:"Bu koda ait bulut kaydı bulunamadı."};
+  const code=normSave(raw);if(!saveCodeOk(code))return {err:T("Kod 16 karakter olmalı (ör. ABCD-EFGH-JKLM-NPQR).","The code must be 16 characters (e.g. ABCD-EFGH-JKLM-NPQR).")};
+  try{const d=await (await conn()).saveGet(code);if(!d)return {err:T("Bu koda ait bulut kaydı bulunamadı.","No cloud save found for this code.")};
     let st=null;try{st=JSON.parse(d.s);}catch(e){}
-    if(!st||typeof st.money!=="number"||!Array.isArray(st.plants)||!st.sites||typeof st.dayNo!=="number")return {err:"Buluttaki kayıt bozuk."};
+    if(!st||typeof st.money!=="number"||!Array.isArray(st.plants)||!st.sites||typeof st.dayNo!=="number")return {err:T("Buluttaki kayıt bozuk.","The cloud save is corrupted.")};
     let prof=null;try{prof=d.p?JSON.parse(d.p):null;}catch(e){}
     return {code,state:st,profile:prof,at:d.at,day:d.day};
   }catch(e){return {err:why(e)};}

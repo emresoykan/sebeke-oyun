@@ -99,7 +99,7 @@ export function initWeatherLayer(m){
   ["storm-rings","storm-labels","lightning"].forEach(id=>map.addSource(id,{type:"geojson",data:fc([])}));
   map.addLayer({id:"lightning",type:"circle",source:"lightning",paint:{"circle-radius":16,"circle-color":"#EAF0FF","circle-blur":0.9,"circle-opacity":0}},before);
   map.addLayer({id:"storm-rings",type:"line",source:"storm-rings",paint:{"line-color":"#FF6B6B","line-width":2.2,"line-dasharray":[3,2]}},before);
-  map.addLayer({id:"storm-labels",type:"symbol",source:"storm-labels",maxzoom:9,layout:{"text-field":"Fırtına","text-font":FONT.m,"text-size":13,"text-anchor":"bottom","text-offset":[0,-0.3],"text-allow-overlap":true},
+  map.addLayer({id:"storm-labels",type:"symbol",source:"storm-labels",maxzoom:9,layout:{"text-field":T("Fırtına","Storm"),"text-font":FONT.m,"text-size":13,"text-anchor":"bottom","text-offset":[0,-0.3],"text-allow-overlap":true},
     paint:{"text-color":"#FFFFFF","text-halo-color":"#5A0A12","text-halo-width":1.6}},before);
   update(true);
   // düşük kalitede (yazılımla çizim) 1,2 sn'de bir: her bulut güncellemesi haritayı iki kare çizdiriyor
