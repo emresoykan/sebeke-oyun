@@ -8,10 +8,12 @@
 // özetini gösterir; Türkiye'de kayıtlı gücü Bakanlığın (ETKB) Eylül 2026 sonu kurulu gücüyle karşılaştırır. GEM ile birleştirilen ülkelerde
 // (scripts/merge_gem.py) satırın sonunda kaynak bilgisi bulunur (ülke dosyasında 7., dünya dosyasında 8. öğe). Lejanttaki satırlara
 // dokununca o tür gizlenir/gösterilir; seçim tarayıcıda saklanır.
-import { LOC, T } from "../i18n.js";
+import { LOC, T, EN } from "../i18n.js";
 import { wp } from "../perfmark.js";
 import { countryAt, countryName } from "../world.js";
 import countries from "../data/countries.json";
+// santral adı: düz metin ya da [Türkçe, İngilizce] (scripts/build_osm_plants.py; OSM name:tr / name:en)
+const plantName=v=>Array.isArray(v)?(EN?v[1]:v[0])||v[0]||"":v||"";
 
 const KEY="sebeke-realpl",HKEY="sebeke-realpl-hide",DIR=`${import.meta.env.BASE_URL}data/plants/`;
 export const DETAIL_Z=4.5; // bu yakınlıktan sonra ülke dosyaları yüklenir (altında yalnızca büyük santraller)
@@ -99,7 +101,7 @@ function inBox(s,w,n,e){const out=[];
 export const radiusOf=mw=>mw?Math.min(14,2.5+0.55*Math.sqrt(mw)):2.5;
 export const kindOf=k=>KINDS[k]||KINDS.x;
 export function infoText(p){
-  const [,,k,mw,name,t]=p,[n]=kindOf(k),x=[p[6],p[7]].find(v=>v&&typeof v==="object"); // GEM ile birleştirilmiş satırın kaynak bilgisi
+  const [,,k,mw,,t]=p,name=plantName(p[4]),[n]=kindOf(k),x=[p[6],p[7]].find(v=>v&&typeof v==="object"); // GEM ile birleştirilmiş satırın kaynak bilgisi
   const src=!x?"OpenStreetMap":x.s==="g"?"Global Energy Monitor":T("OpenStreetMap; güç: Global Energy Monitor","OpenStreetMap; capacity: Global Energy Monitor");
   const mwt=mw?` • ${mw>=10?Math.round(mw).toLocaleString(LOC):mw.toLocaleString(LOC,{maximumFractionDigits:1})} MW`:"";
   return T(`${name||`Adı yazılmamış ${n.toLowerCase()} santrali`} • ${n}${mw?mwt:" • gücü yazılmamış"}${t?` • ${t} türbin`:""}${x&&x.y?` • işletmeye giriş ${x.y}`:""}${x&&x.ow?` • Sahibi: ${x.ow}`:""} (${src})`,
@@ -116,7 +118,7 @@ export function realAt(x,y,pagePoint,maxPx=12,lat=null,lon=null){
 // MapLibre için GeoJSON
 export function realGeoJSON(){
   return {type:"FeatureCollection",features:active.map((p,i)=>({type:"Feature",id:i,geometry:{type:"Point",coordinates:[p[1],p[0]]},
-    properties:{k:p[2],mw:p[3]||0,r:radiusOf(p[3]),c:kindOf(p[2])[1],n:p[4]||"",i}}))};
+    properties:{k:p[2],mw:p[3]||0,r:radiusOf(p[3]),c:kindOf(p[2])[1],n:plantName(p[4]),i}}))};
 }
 
 // Apple haritası için karo görüntüsü (256 px, Web Mercator). Çizim ana iş parçacığını kilitlemesin diye kuyrukta, parça

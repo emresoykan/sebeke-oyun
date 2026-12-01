@@ -21,6 +21,7 @@ için. GitHub Actions'ta çalışır (.github/workflows/osm-plants.yml); bu otur
    santralleri en yakın ülkeye (en çok ~300 km).
 5. Çıktı (public/data/plants/):
    - {ISO3}.json: {"a3", "meta": {...}, "p": [[enlem, boylam, kaynak, MW ya da null, ad, türbin sayısı ya da 0], ...]}
+     ad: düz metin ya da Türkçe ve İngilizce adı farklıysa [Türkçe, İngilizce]
    - world.json: dünya görünümü için 100 MW ve üstü santraller (satır sonunda ISO3)
    - index.json: ülke başına santral sayısı, kaynak bazında MW, sınır kutusu; başarısız karolar
    kaynak: w rüzgâr, s güneş, h hidro, g doğalgaz, c kömür, o petrol, j jeotermal, b biyokütle/atık, n nükleer,
@@ -168,13 +169,16 @@ def process(els):
         st["plants_raw"] += 1
         if "bounds" in e: st["areas_with_bounds"] += 1
         k, cap = src(t, "plant:source"), mw(t.get("plant:output:electricity"))
+        # ad: Türkçe arayüz için name:tr → name → name:en; İngilizce için name:en → name → name:tr. İkisi farklıysa satırda
+        # [Türkçe, İngilizce], aynıysa düz metin (src/ui/realplants.js plantName)
         name = (t.get("name:tr") or t.get("name") or t.get("name:en") or "").strip()[:80]
+        en = (t.get("name:en") or t.get("name") or t.get("name:tr") or "").strip()[:80]
         if cap is not None and cap < MIN_MW: st["small"] += 1; continue
         if k == "s" and cap is None and not name:
             # nokta olarak işli ya da alanı küçük; alanın sınır kutusu gelmediyse (sunucu desteklemiyor) elenmez
             a = area_m2(e)
             if (e["type"] == "node" or (a is not None and a < MIN_SOLAR_M2)): st["solar_small"] += 1; continue
-        plants.append({"lat": lat, "lon": lon, "s": k, "mw": cap, "n": name, "t": 0})
+        plants.append({"lat": lat, "lon": lon, "s": k, "mw": cap, "n": [name, en] if en and en != name else name, "t": 0})
     st["turbines"] = len(tur)
     # rüzgâr türbini kümeleri: en yakın rüzgâr santraline (≤ 3 km) bağla, ızgara ile ara
     G = 0.05; wg = {}
