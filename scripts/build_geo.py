@@ -25,7 +25,8 @@ def alias(n, *names, a3=None):
 # Natural Earth'te başka bir yerin adı (Wikidata eşleştirme hatası: Oujda için "Taza", Maradi için "Niamey" …) ya da yazım hatası olan
 # şehir adları: alınmaz
 BAD = {("MAR", "Taza"), ("IND", "Pochinki"), ("SDN", "Karma"), ("MEX", "Juarez"), ("MEX", "Ciudad Madero Tamaulipas"), ("NER", "Niamey"),
-       ("CHN", "Shenyeng")}
+       ("CHN", "Shenyeng"),
+       ("CHN", "Baicheng")}
 
 # --- İngilizce arayüzde görünen şehir adı (cities.json satırında dizin 8; yalnızca Türkçe addan farklıysa yazılır) ---
 # Yalnızca şehrin gerçekten Türkçe bir adı (exonym) varsa farklıdır. NAME_TR yoksa ya da Türkçe harf farkı dışında NAME ile aynıysa
@@ -36,7 +37,17 @@ BAD = {("MAR", "Taza"), ("IND", "Pochinki"), ("SDN", "Karma"), ("MEX", "Juarez")
 # Station"). Çin'de NAME_EN çoğunlukla Wikidata'daki idari birimin adıdır; " City" / " County" eki atılır ("Kashgar City" → Kashgar).
 # EN_BAD: görünen ad olarak alınmayan, aramada başka ad olarak kalan NAME_EN (Kumul/Hami için "Yizhou": merkez ilçesinin adı)
 EN_BAD = {("CHN", "Yizhou")}
+# Türkçe şehir adı düzeltmeleri. TR_FIX: Wikidata eşleme hatasıyla başka bir yerin adını taşıyan satırlar, (ülke, NAME, NAME_TR) ->
+# (Türkçe ad, İngilizce ad). 23,9°K 106,6°D Guangxi'deki Baise (NE NAME "Bose", eski yazımı); NAME_TR/NAME_EN "Baicheng" Jilin'deki
+# başka bir şehrin adı. 31,3°K 120,6°D Jiangsu'daki Suzhou; NAME_TR "Wuzhong" onun bir ilçesi. Rumence ș/Ș (U+0219/U+0218) yerine
+# Türkçe ş/Ş (Bükreş, Yaş). Eski kayıtlardaki adlar src/state.js'te taşınır (CITY_RENAME).
+TR_FIX = {("CHN", "Bose", "Baicheng"): ("Baise", "Baise"), ("CHN", "Suzhou", "Wuzhong"): ("Suzhou", "Suzhou")}
+def tr_name(p):
+    fx = TR_FIX.get((p["ADM0_A3"], p["NAME"], p.get("NAME_TR")))
+    return fx[0] if fx else (p.get("NAME_TR") or p["NAME"]).replace("ș", "ş").replace("Ș", "Ş")
 def city_en(p, n, a3):
+    fx = TR_FIX.get((a3, p["NAME"], p.get("NAME_TR")))
+    if fx: return fx[1]
     tr, name = p.get("NAME_TR"), p["NAME"]
     if not tr or fold(tr) == fold(name): return n
     norm = lambda v: " ".join((v or "").replace("’", "'").split())
@@ -142,14 +153,14 @@ def main():
     pfc = load("ne_50m_populated_places")
     cities = []
     for f in pfc["features"]:
-        p = f["properties"]; lon, lat = f["geometry"]["coordinates"]; n = p.get("NAME_TR") or p["NAME"]
+        p = f["properties"]; lon, lat = f["geometry"]["coordinates"]; n = tr_name(p)
         c = [n, p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0),
              round(max(0, p["MIN_ZOOM"] - 2), 1), 1 if p["FEATURECLA"].startswith("Admin-0 capital") else 0]
         al = alias(n, p.get("NAME_EN"), p["NAME"], a3=p["ADM0_A3"])
         cities.append(city_row(c, al, city_en(p, n, p["ADM0_A3"])))
     have = {(c[1], c[0]) for c in cities}
     for f in load("ne_10m_populated_places")["features"]:
-        p = f["properties"]; lon, lat = f["geometry"]["coordinates"]; n = p.get("NAME_TR") or p["NAME"]
+        p = f["properties"]; lon, lat = f["geometry"]["coordinates"]; n = tr_name(p)
         if p["ADM0_A3"] not in DETAIL_COUNTRIES or (p["ADM0_A3"], n) in have: continue
         have.add((p["ADM0_A3"], n))
         c = [n, p["ADM0_A3"], round(lat, 3), round(lon, 3), int(p["POP_MAX"] or 0), round(max(0, p["MIN_ZOOM"] - 2), 1), 0]

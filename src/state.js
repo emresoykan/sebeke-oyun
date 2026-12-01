@@ -13,6 +13,8 @@ export let S, D={};
 export function setS(v){S=v;}
 export function setD(v){D=v;}
 
+// Türkçe şehir adı düzeltmeleri: eski ad -> yeni ad (Baicheng satırı aslında Baise, Wuzhong satırı Suzhou)
+const CITY_RENAME={"Bükreș":"Bükreş","Yaș":"Yaş","Baicheng":"Baise","Wuzhong":"Suzhou"};
 export function fresh(){const m={};MARKETS.forEach(k=>m[k]=REG[k].s0);return{mktV:3,money:START_MONEY,topup1:1,dayNo:1,hour:0,sites:{},nextId:1,plants:[],mSolar:m,hist:[],last:null,log:[],won:false,sel:{id:null,lat:38.6,lon:33.3},stats:freshStats(),ach:[],mi:0,evDone:0,evCool:0,evHist:[],mods:[],debt:0,tut:3,resV:3,coastV:1,loans:[],mv:4,ms:0,ob:{}};}
 export function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);if(o&&o.plants&&o.sites)return migrate(o);}}catch(e){}return fresh();}
 // Ekipman ve profil öncesi kayıtlar: santraller standart kademe sayılır, istatistikler sıfırdan başlar
@@ -25,6 +27,8 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
   // rüzgâr modeli v3 (güç eğrisi ve TEİAŞ / ENTSO-E 2025 kalibrasyonu): sahaların rüzgâr puanı bir kez yeniden hesaplanır
   if((o.resV||1)<3){const v2=(o.resV||1)===2;Object.values(o.sites).forEach(t=>{const d=describe(t.lat,t.lon);if(d.wind!=null)t.wind=d.wind;if(d.a3)t.a3=d.a3;});
     if(v2&&Object.keys(o.sites).length)o.log=[T(`Gün ${o.dayNo}: Rüzgâr üretimi gerçek filo verisine (TEİAŞ, ENTSO-E 2025) göre kalibre edildi; sahalarının rüzgâr değerleri değişmiş olabilir.`,`Day ${o.dayNo}: Wind generation was calibrated to real fleet data (TEİAŞ, ENTSO-E 2025); your sites' wind values may have changed.`),...(o.log||[])].slice(0,8);}
+  // şehir adı düzeltmesi (scripts/build_geo.py TR_FIX): eski kayıtlarda yanlış ya da Rumence ș'li Türkçe ad; ad değişmeyince bir şey yapmaz
+  Object.values(o.sites).forEach(t=>{const n=CITY_RENAME[t.city];if(n)t.city=n;});
   // görev zinciri v2 (tutorial.js): eğitim 8 göreve çıktı. Eski görev numarası yeni zincire çevrilir; tamamlanmış
   // eğitim adımları ödülsüz işaretlenir (ödül tekrar alınmaz)
   if((o.mv||1)<2){const m=o.mi;if(m!=null)o.mi=m<=0?0:m===1?2:m<=3?3:m+4;o.ob=o.ob||{};
