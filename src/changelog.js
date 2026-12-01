@@ -2,6 +2,17 @@
 // id: yayın tarihi (YYYY-MM-DD; aynı gün ikinci yayın YYYY-MM-DD.2; "yeni" işareti en üstteki id'ye göre). Yeni bir yayında en üste bir kayıt eklenir;
 // yalnızca oyuncunun fark edeceği değişiklikler yazılır (iç düzenlemeler, testler ve betikler yazılmaz).
 export const NOTES=[
+  {id:"2026-11-30.7",t:"Ekran kartı olmayan tarayıcıda akıcılık",items:[
+    "Ekran kartı olmayan (yazılımla çizen) tarayıcıda harita daha az yeniden çiziliyor: hızlı oyunda (3x, 8x) saat başı güncellemeler seyrekleşti, değişmeyen katmanlar yeniden yazılmıyor, üreten sahanın halkası sabit ve Düşük grafik kalitesinde harita 1x çözünürlükte. Ölçümde 2x ekranda bir harita karesi ~115 ms'den ~55 ms'ye indi, tıklamalar yaklaşık iki kat daha çabuk yanıt veriyor. Daha keskin harita isteyen Ayarlar ▸ Grafik'ten Dengeli ya da Yüksek seçebilir."]},
+  {id:"2026-11-30.6",t:"Gizlilik politikası",items:[
+    "Ayarlar'a \"Gizlilik politikası\" bağlantısı eklendi (Türkçe ve İngilizce): oyunun hangi verileri yalnızca cihazında tuttuğunu, isteğe bağlı bulut kayıt, lig ve geri bildirimde neyin gönderildiğini, harita sağlayıcılarının neyi gördüğünü ve verilerini nasıl sileceğini anlatır."]},
+  {id:"2026-11-30.5",t:"Haber bandı",items:[
+    "Haber bandındaki uzun başlıkların tamamını artık okuyabilirsin: banda ya da sağdaki oka dokun (veya Enter'a bas); açılan pencerede bantta görünen haber vurgulu ve son haberler tam metinle görünür. Britanya fark sözleşmesi haberinde fiyatlar dolar olarak yazıyor, sterlin tutar parantezde (haber tarihinin resmî kuru)."]},
+  {id:"2026-11-30.4",t:"İngilizce yer arama",items:[
+    "Haritada yer arama artık İngilizce adları da tanıyor (\"Munich\", \"Casablanca\", \"Germany\") ve ABD eyaletleri gibi büyük bölgeleri buluyor (\"Texas\"). Aynı adlı yerlerde önemli olan önce gelir: \"Sydney\" yazınca önce Avustralya'daki çıkar. İngilizce adla bulunan yer listede \"Münih (Munich)\" diye görünür."]},
+  {id:"2026-11-30.3",t:"Ülkeye özel metinler",items:[
+    "Avrupa'daki sahalar gerçek teklif bölgesini, borsasını ve ülkenin izin makamını gösteriyor (ör. Almanya: Almanya–Lüksemburg teklif bölgesi, EPEX SPOT, rüzgârda eyaletin BImSchG izni). Gün öncesi masası yalnızca santrallerinin hepsi Türkiye'deyse \"GÖP masası\" adını taşıyor.",
+    "Türkiye'de ÇED kararını veren makam düzeltildi: Çevre, Şehircilik ve İklim Değişikliği Bakanlığı (orman arazisinde ayrıca Tarım ve Orman Bakanlığı'nın orman izni). YEKA kartı ile hidroloji, bağlantı kontenjanı ve bayram haberleri yalnızca Türkiye'de sahası olana çıkıyor; fiyat rekoru haberleri yalnızca senin piyasalarını kapsıyor. \"Hamburg yakını, Almanya yakınındaki\" gibi tekrar eden yer adları düzeldi."]},
   {id:"2026-11-30.2",t:"Kademeli hedefler",items:[
     "5 M$ hedefine giden yolda artık beş basamak var: 500 b$ Yerel üretici, 1 M$ Bölgesel oyuncu, 1,5 M$ Ulusal oyuncu, 2,5 M$ Uluslararası oyuncu, 5 M$ Enerji devi. Saha sekmesindeki Hedef kutusu sıradaki basamağı ve ona ilerlemeyi gösterir; her basamakta ünvan ekranı açılır. İyi oynayan bir oyuncu basamakları yaklaşık 30–40 günde bir geçer.",
     "Görev ödülleri artık oyuncunun büyüklüğüyle ölçekleniyor: eğitimden sonraki görevlerin ödülü son 7 günün ortalama net kazancının 2 günlüğü (kartta \"Ödül ≈\"). Önceden sabit ödüller bir haftalık kazançtan büyüktü. İlk adımların ödülleri toplamı 30 b$'dan 11 b$'a indi; 500 b$ ve 1 M$ portföy görevleri basamaklara taşındı.",

@@ -7,6 +7,7 @@ import { sampleWx } from "../weather.js";
 import { snap, frac } from "../wxsite.js";
 import { CAL } from "../calendar.js";
 import { FONT, MAXLAT } from "./mapstyle.js";
+import { gfxKey } from "./quality.js";
 
 // dokunmatik cihazda (telefon, tablet) doku 256 px: çizim 4 kat az piksel (iPhone'da 512 px çizim 40 ms'ye çıkıyordu);
 // bulutlar yumuşak olduğu için fark gözle zor seçilir
@@ -100,7 +101,8 @@ export function initWeatherLayer(m){
   map.addLayer({id:"storm-labels",type:"symbol",source:"storm-labels",maxzoom:9,layout:{"text-field":"Fırtına","text-font":FONT.m,"text-size":13,"text-anchor":"bottom","text-offset":[0,-0.3],"text-allow-overlap":true},
     paint:{"text-color":"#FFFFFF","text-halo-color":"#5A0A12","text-halo-width":1.6}},before);
   update(true);
-  setInterval(()=>update(false),400);
+  // düşük kalitede (yazılımla çizim) 1,2 sn'de bir: her bulut güncellemesi haritayı iki kare çizdiriyor
+  let wxAt=0;setInterval(()=>{const t=performance.now();if(t-wxAt<(gfxKey()==="low"?1200:400)-20)return;wxAt=t;update(false);},400);
 }
 
 export function initWeatherToggle(btn){
