@@ -6,6 +6,7 @@ import { fillRes } from "./world.js";
 import { slopeCached } from "./slope.js";
 import { gridBlock } from "./grid.js";
 import { permitOf } from "./country.js";
+import { T } from "./i18n.js";
 
 // Arazi eğimi sınırları (%, sahanın 250 m çevresinin ortalaması). Mevzuatta tek bir sayı yok; yaygın saha geliştirme
 // pratiğine göre yaklaşık değerler: sabit eğimli GES düz araziye (≤%10) kurulur, güneye bakan yamaçta ~%15'e kadar
@@ -65,15 +66,15 @@ export const siteCap=t=>t&&t.cap?t.cap:SITE_LIMIT;
 // Ek ÇED dosyayı güçlendirir (pahalı, biraz uzun); küçültme saha sınırını SHRINK_MW'a indirir; yerel ortak incelemeyi kısaltır.
 export function permitOptions(t){
   const fee=permitFee(t),r=permitRange(t),p=permitProb(t),o=[
-    {k:"n",l:"Normal başvuru",sub:"Aynı dosyayla yeniden başvur.",fee,d:r,p}];
-  o.push({k:"ced",l:"Ek ÇED çalışması",sub:"Kuş, su ve toprak etüdüyle dosyayı güçlendir.",fee:fee*3,d:[r[0]+2,r[1]+2],p:optProb(t,"ced")});
-  if(!t.cap)o.push({k:"small",l:"Projeyi küçült",sub:`Saha sınırı ${SHRINK_MW} MW'a iner; daha az arazi ve çevre etkisi.`,fee,d:r,p:permitProb({...t,cap:SHRINK_MW})});
-  o.push({k:"local",l:"Yerel ortakla çalış",sub:"Yerel bir ortak dosyayı takip eder; inceleme kısalır, ihtimal değişmez.",fee:fee+10000,d:[Math.max(1,r[0]-2),Math.max(1,r[1]-3)],p});
+    {k:"n",l:T("Normal başvuru","Standard application"),sub:T("Aynı dosyayla yeniden başvur.","Reapply with the same file."),fee,d:r,p}];
+  o.push({k:"ced",l:T("Ek ÇED çalışması","Additional EIA (ÇED) study"),sub:T("Kuş, su ve toprak etüdüyle dosyayı güçlendir.","Strengthen the file with bird, water and soil surveys."),fee:fee*3,d:[r[0]+2,r[1]+2],p:optProb(t,"ced")});
+  if(!t.cap)o.push({k:"small",l:T("Projeyi küçült","Downsize the project"),sub:T(`Saha sınırı ${SHRINK_MW} MW'a iner; daha az arazi ve çevre etkisi.`,`The site limit drops to ${SHRINK_MW} MW; less land use and environmental impact.`),fee,d:r,p:permitProb({...t,cap:SHRINK_MW})});
+  o.push({k:"local",l:T("Yerel ortakla çalış","Work with a local partner"),sub:T("Yerel bir ortak dosyayı takip eder; inceleme kısalır, ihtimal değişmez.","A local partner follows up on the file; the review is shorter, the odds stay the same."),fee:fee+10000,d:[Math.max(1,r[0]-2),Math.max(1,r[1]-3)],p});
   return o;
 }
 // başvuru sonuçlanırken onay ihtimali (inceleme sürerken olay kartlarının etkisi de girer)
 export function optProb(t,k){const p=permitProb(t);return k==="ced"?Math.min(0.97,p*1.35+0.05):p;}
-export function rejectWhy(t){if(t.sea)return"kuş göç yolu ve balıkçılık alanı gerekçesiyle";return({p:"korunan alan olduğu için ÇED olumsuz bulundu",f:"orman alanında ağaç kesimine izin verilmedi",m:"su kaynakları ve yaban hayatı gerekçesiyle"})[t.ter]||"ÇED raporu yetersiz bulundu";}
-export function oddsTxt(p){return p>=0.85?"Yüksek":p>=0.6?"Orta":p>=0.25?"Düşük":"Çok düşük";}
+export function rejectWhy(t){if(t.sea)return T("kuş göç yolu ve balıkçılık alanı gerekçesiyle","on the grounds of a bird migration route and fishing grounds");return({p:T("korunan alan olduğu için ÇED olumsuz bulundu","the EIA (ÇED) was negative because it is a protected area"),f:T("orman alanında ağaç kesimine izin verilmedi","tree felling in the forest was not allowed"),m:T("su kaynakları ve yaban hayatı gerekçesiyle","on the grounds of water resources and wildlife")})[t.ter]||T("ÇED raporu yetersiz bulundu","the EIA (ÇED) report was found insufficient");}
+export function oddsTxt(p){return p>=0.85?T("Yüksek","High"):p>=0.6?T("Orta","Medium"):p>=0.25?T("Düşük","Low"):T("Çok düşük","Very low");}
 // izin makamı ve izin adı, ülkeye göre (country.js)
 export const ministry=t=>permitOf(t);
