@@ -8,7 +8,7 @@ export const COAST_KM=150, SHALLOW_KM=200, FLOAT_KM=350;
 export const START_MONEY=250000, START_TOPUP=100000;
 // Satın almayı geri alma süresi (ms) ve iflas: nakit art arda bu kadar gün sonu eksi kalırsa oyun biter
 export const UNDO_MS=10000, BANKRUPT_DAYS=7;
-// Kademeli hedefler: portföy değeri her basamağa ulaşınca ünvan ekranı açılır; sonuncusu oyunun hedefidir (GOAL).
+// Kademeli hedefler: portföy değeri her basamağa ulaşınca unvan ekranı açılır; sonuncusu oyunun hedefidir (GOAL).
 // Basamaklar oyun botuyla ölçülen tempoya göre aşağı yukarı eşit aralıklı oyun günlerine düşer (scripts/econ_bot.cjs --s base,
 // 3 tohum, 30.11.2026, gelire oranlı görev ödülüyle; medyan gün: 0,5 M$ 31 • 1 M$ 58 • 1,5 M$ ~92 • 2,5 M$ 132 • 5 M$ 170;
 // kredili büyümede 2,5 M$ 109, 5 M$ 160). Bot iyi bir oyuncudur (hiç beklemeden yeniden yatırım yapar); insan oyuncu daha yavaş.
@@ -26,7 +26,7 @@ export const FIT={p:90,years:5};
 // Kur: EPİAŞ'ın 1 Ekim 2026 PTF dolar karşılığı (48,91 TL/$) → p 59,2 ve store 69,9 $/MWh. Başvuru her yıl 30 Kasım'a kadar
 // (EPDK duyurusu, 19.10.2026). Gerçekte fiyat TL'dir ve her ay güncellenir; oyunda dolar cinsinden sabit.
 // newDays: yeni sahanın o yıl için de katılabileceği süre (takvim günü; oyun kolaylığı)
-export const YEKDEM={p:59.2,store:69.9,kinds:["ges","fpv","spv","res"],newDays:30,asOf:T("Ekim 2026","October 2026")};
+export const YEKDEM={p:59.2,store:69.9,kinds:["ges","fpv","spv","res"],newDays:30,asOf:"Ekim 2026"}; // asOf Türkçe ay adıyla; İngilizcede sözlük çevirir (glossary.js asOfEn)
 // Piyasaya göre yatırım maliyeti (equipment.js capexOf: oyundaki kurulum bedeli; finance.js: proje ekonomisi). Katsayı: bölgenin
 // IRENA 2024 ağırlıklı ortalama toplam kurulum maliyeti ÷ küresel ortalama. Yalnızca güneş ailesi (GES; yüzer GES ve deniz GES'i
 // GES maliyetinden türetildiği için aynı katsayı): küresel 691, Avrupa 779, ABD 1.058, Çin 591, Afrika 1.093 $/kW (2024 doları;

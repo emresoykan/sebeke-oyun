@@ -52,7 +52,7 @@ function renderImpl(){
   const net=dayNet(st),r=document.getElementById("roRev");r.textContent=fmt$(net);r.className=net<0?"neg":"pos";
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
   const nw=netWorth();renderGoal(nw);
-  // sıradaki basamağa ulaşıldıysa ünvan ekranı (her render'da en çok bir basamak; sonuncusu oyunun hedefi)
+  // sıradaki basamağa ulaşıldıysa unvan ekranı (her render'da en çok bir basamak; sonuncusu oyunun hedefi)
   const mi=msDone();if(mi<MILESTONES.length&&nw>=MILESTONES[mi].v){S.ms=mi+1;if(MILESTONES[mi].v>=1e6)S.win1=1;if(S.ms===MILESTONES.length)S.won=true;save();
     const m=MILESTONES[mi];setTimeout(()=>showWin(nw,S.ms<MILESTONES.length?m:null),50);}
   const cb=document.getElementById("captureBox");if(cb&&cb.hidden===proOn())cb.hidden=!proOn(); // capture oranı ilk satıştan sonra
@@ -73,7 +73,7 @@ function renderGoal(nw){
   if(l&&l.innerHTML!==lx)l.innerHTML=lx;
 }
 // Kazanma ekranı: oyunun hedefine (son basamak) ulaşınca özet; oyuncu devam edebilir ya da yeni oyuna başlayabilir
-// mid: ara basamak (MILESTONES): ünvan, yalnızca devam düğmesi, sıradaki basamak hatırlatılır
+// mid: ara basamak (MILESTONES): unvan, yalnızca devam düğmesi, sıradaki basamak hatırlatılır
 function showWin(nw,mid=null){
   const d=document.getElementById("winDlg");if(!d||d.open)return;
   const mw=S.plants.reduce((a,p)=>a+p.mw,0),cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;

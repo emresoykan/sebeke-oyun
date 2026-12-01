@@ -194,7 +194,7 @@ export const TERMS=[
   {k:"networth",t:T("Portföy değeri","Net worth"),e:T("net worth","Turkish: portföy değeri"),c:"finans",
     d:T("Sahip olunan varlıkların değerinden borçların düşülmesiyle kalan net değer.",
       "The net value left after deducting debts from the value of the assets owned."),
-    g:T("Nakit + arazi ve santrallerin kurulum bedeli − kredi borcu. Oyunun hedefi 5 M$ portföy değeri; yolda kademeli hedefler var: 500 b$ \"Yerel üretici\", 1 M$ \"Bölgesel oyuncu\", 1,5 M$ \"Ulusal oyuncu\", 2,5 M$ \"Uluslararası oyuncu\". Her basamakta ünvan ekranı açılır; Saha sekmesindeki Hedef kutusu sıradaki basamağa ilerlemeyi gösterir.",
+    g:T("Nakit + arazi ve santrallerin kurulum bedeli − kredi borcu. Oyunun hedefi 5 M$ portföy değeri; yolda kademeli hedefler var: 500 b$ \"Yerel üretici\", 1 M$ \"Bölgesel oyuncu\", 1,5 M$ \"Ulusal oyuncu\", 2,5 M$ \"Uluslararası oyuncu\". Her basamakta unvan ekranı açılır; Saha sekmesindeki Hedef kutusu sıradaki basamağa ilerlemeyi gösterir.",
       "Cash + land and plant build costs − loan debt. The game's goal is a net worth of 5 M$; along the way there are milestones: 500 k$ \"Local producer\", 1 M$ \"Regional player\", 1.5 M$ \"National player\", 2.5 M$ \"International player\". A title screen opens at each milestone; the Goal box on the Site tab shows your progress to the next one.")},
   // teknoloji
   {k:"ges",t:T("GES","Solar PV plant"),e:T("güneş enerjisi santrali (solar PV)","Turkish: GES (güneş enerjisi santrali)"),c:"tekno",
