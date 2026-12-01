@@ -5,6 +5,7 @@
 // (rotors.js), canlı üretim, batarya ve santral durumu yazar, gece görüntü kararır. Sahanın havası (yağmur, kar, fırtınada
 // şimşek), mevsime göre zemin rengi ve karla örtülü saha CSS katmanıyla gösterilir (wxfx.js; yalnızca transform ve
 // opacity canlandırılır, ana iş parçacığını yormaz). "Tam 3D" düğmesi Cesium'u yine açar.
+import { T } from "../i18n.js";
 import { S } from "../state.js";
 import { TECH } from "../config.js";
 import { placeName } from "../world.js";
@@ -19,10 +20,10 @@ let el=null,cur=null,spin=[],nat=null,onFull=null,ro=null;
 
 function build(box){
   el=document.createElement("div");el.className="cv";el.hidden=true;
-  el.innerHTML=`<div class="cvstage"><div class="cvpic"><img alt=""><div class="mk-rot"></div></div><div class="cvzoom" role="group" aria-label="Yakınlaştırma"><button type="button" data-z="in" aria-label="Yakınlaştır" title="Yakınlaştır (tekerlek ya da iki parmak)">+</button><button type="button" data-z="out" aria-label="Uzaklaştır">−</button><button type="button" data-z="0" aria-label="Sığdır" title="Sığdır (çift tık)">⤢</button></div><div class="cvfx" aria-hidden="true"><i class="cvp"></i><i class="cvflash"></i></div><div class="cvload">Saha görüntüsü hazırlanıyor…</div></div>
+  el.innerHTML=`<div class="cvstage"><div class="cvpic"><img alt=""><div class="mk-rot"></div></div><div class="cvzoom" role="group" aria-label="${T("Yakınlaştırma","Zoom")}"><button type="button" data-z="in" aria-label="${T("Yakınlaştır","Zoom in")}" title="${T("Yakınlaştır (tekerlek ya da iki parmak)","Zoom in (wheel or two fingers)")}">+</button><button type="button" data-z="out" aria-label="${T("Uzaklaştır","Zoom out")}">−</button><button type="button" data-z="0" aria-label="${T("Sığdır","Fit")}" title="${T("Sığdır (çift tık)","Fit (double-click)")}">⤢</button></div><div class="cvfx" aria-hidden="true"><i class="cvp"></i><i class="cvflash"></i></div><div class="cvload">${T("Saha görüntüsü hazırlanıyor…","Preparing the site image…")}</div></div>
     <div class="cvinfo"><b class="cvt"></b><div class="cvlive" aria-live="polite"></div><div class="cvst"></div>
-    <p class="cvnote">Bu tarayıcı ekran kartını kullanmıyor (yazılımla çizim). Tam 3D görünüm bu cihazda arayüzü saniyelerce dondurur; burada sahanın hafif görünümü var.</p>
-    <button type="button" class="cvfull">Tam 3D görünümü yine de aç</button></div>`;
+    <p class="cvnote">${T("Bu tarayıcı ekran kartını kullanmıyor (yazılımla çizim). Tam 3D görünüm bu cihazda arayüzü saniyelerce dondurur; burada sahanın hafif görünümü var.","This browser is not using the graphics card (software rendering). The full 3D view would freeze the interface for seconds on this device; here is a lightweight view of the site.")}</p>
+    <button type="button" class="cvfull">${T("Tam 3D görünümü yine de aç","Open the full 3D view anyway")}</button></div>`;
   box.appendChild(el);
   el.querySelector(".cvfull").onclick=()=>{const f=onFull,id=cur;close();if(f)f(id);};
   ro=new ResizeObserver(fit);ro.observe(el.querySelector(".cvstage"));
@@ -68,7 +69,7 @@ export async function openClose(box,id,full){
   pic.style.visibility="hidden";el.querySelector(".cvload").hidden=false;rot.innerHTML="";spin=[];update();
   const F=await import("./siteimage.js"),im=await F.siteImage(id,true);
   if(cur!==id)return;el.querySelector(".cvload").hidden=true;
-  if(!im){el.querySelector(".cvload").hidden=false;el.querySelector(".cvload").textContent="Bu sahada henüz santral yok.";return;}
+  if(!im){el.querySelector(".cvload").hidden=false;el.querySelector(".cvload").textContent=T("Bu sahada henüz santral yok.","No plants on this site yet.");return;}
   img.src=im.lods[0].url;await img.decode().catch(()=>{});if(cur!==id)return;
   nat=[img.naturalWidth||1,img.naturalHeight||1];fit();spin=addRotors(rot,im.hubs);pic.style.visibility="";update();
 }
@@ -79,7 +80,7 @@ export function update(){
   const kinds=[...new Set(ps.map(p=>p.k))].map(k=>`${TECH[k].n} ${ps.filter(p=>p.k===k).reduce((a,p)=>a+p.mw,0)} MW`).join(" + ");
   el.querySelector(".cvt").textContent=`${placeName(o)}${kinds?" • "+kinds:""}`;
   const w=st.wx?wxLabel(st.wx,night):null,lv=liveText(cur);
-  el.querySelector(".cvlive").innerHTML=`${w?`<span>${w.i} ${w.t} • rüzgâr ${st.wx.hub.toFixed(0)} m/s • ${String(S.hour%24).padStart(2,"0")}:00</span>`:""}${lv?`<span>${lv}</span>`:""}${battHtml(st.batt)}`;
+  el.querySelector(".cvlive").innerHTML=`${w?`<span>${w.i} ${w.t} • ${T("rüzgâr","wind")} ${st.wx.hub.toFixed(0)} m/s • ${String(S.hour%24).padStart(2,"0")}:00</span>`:""}${lv?`<span>${lv}</span>`:""}${battHtml(st.batt)}`;
   el.querySelector(".cvst").textContent=statusText(plantStatus(cur));
   el.querySelector(".cvpic").classList.toggle("night",night);
   // hava ve mevsim: yalnızca değişince öznitelik yazılır (stil yeniden hesabı saatte bir)
