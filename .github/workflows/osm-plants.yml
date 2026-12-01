@@ -3,7 +3,10 @@
 # denemesinde 6 saat boyunca çoğunlukla HTTP 502/500/504 döndü); bu yüzden Geofabrik'in kıta çıkarımları indirilir ve
 # osmium ile yalnızca santraller ve rüzgâr türbinleri süzülür. Her kıta ayrı işte işlenir (en çok 4 iş aynı anda), ham
 # sonucunu yükler; son iş hepsini birleştirip ülke dosyalarını üretir. Başarısız bir kıta diğerlerini engellemez.
-# Elle (workflow_dispatch) ya da betik veya bu dosya değişince çalışır. Veri: © OpenStreetMap katkıcıları, ODbL 1.0.
+# Geofabrik'in hızı işten işe çok değişebiliyor (1.12.2026: Avrupa 35 GB'ı 4,5 dk'da, Asya 16 GB'ı 1 MB/sn ile 150 dk'da
+# bitiremedi); bu yüzden süre sınırı geniş tutulur ve tek kıta yeniden indirilip gerisi önceki çalıştırmadan alınabilir
+# (regions + reuse_run). Elle (workflow_dispatch) ya da betik veya bu dosya değişince çalışır.
+# Veri: © OpenStreetMap katkıcıları, ODbL 1.0.
 name: OSM santral verisi
 
 on:
@@ -11,6 +14,10 @@ on:
     inputs:
       reuse_run:
         description: "Kıta verisini bu çalıştırmanın ham dosyalarından al (çalıştırma kimliği); boşsa yeniden indir"
+        required: false
+        default: ""
+      regions:
+        description: "Yalnız bu kıtaları indir, JSON dizi (ör. [\"asia\"]); diğerleri reuse_run çalıştırmasından alınır. Boşsa sekizi de"
         required: false
         default: ""
   push:
@@ -27,14 +34,14 @@ concurrency:
 
 jobs:
   extract:
-    if: ${{ !inputs.reuse_run }}
+    if: ${{ !inputs.reuse_run || inputs.regions }}
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 330  # Asya 16 GB, yavaş günde ~1 MB/sn ile ~4,5 saat (GitHub sınırı 360)
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        region: [africa, asia, australia-oceania, central-america, europe, north-america, russia, south-america]
+        region: ${{ fromJSON(inputs.regions || '["africa","asia","australia-oceania","central-america","europe","north-america","russia","south-america"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -47,7 +54,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool && pip install osmium==4.3.1
       - name: İndir ve süz
         run: |
-          curl -fL --retry 5 --retry-delay 30 -o region.osm.pbf "https://download.geofabrik.de/${{ matrix.region }}-latest.osm.pbf"
+          curl -fL --retry 5 --retry-delay 30 --retry-all-errors -o region.osm.pbf "https://download.geofabrik.de/${{ matrix.region }}-latest.osm.pbf"
           ls -la region.osm.pbf
           osmium tags-filter region.osm.pbf nwr/power=plant n/generator:source=wind -o plants.osm.pbf --overwrite
           rm region.osm.pbf; ls -la plants.osm.pbf
@@ -61,7 +68,7 @@ jobs:
   # iptal edilen çalıştırmada birleştirme yapılmaz (eksik veri commit edilmesin); 8 kıtanın hepsi yoksa commit edilmez
   build:
     needs: extract
-    if: ${{ !cancelled() && (needs.extract.result == 'success' || inputs.reuse_run) }}
+    if: ${{ !cancelled() && (needs.extract.result == 'success' || (inputs.reuse_run && !inputs.regions)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -70,12 +77,25 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install shapely==2.1.2
+      # reuse_run verilmişse kıtalar o çalıştırmadan gelir; bu çalıştırmada indirilenler (regions) onların yerine geçer
       - uses: actions/download-artifact@v4
+        if: ${{ inputs.reuse_run }}
         with:
           pattern: raw-*
           merge-multiple: true
-          run-id: ${{ inputs.reuse_run || github.run_id }}
+          path: reused
+          run-id: ${{ inputs.reuse_run }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/download-artifact@v4
+        if: ${{ !inputs.reuse_run || inputs.regions }}
+        with:
+          pattern: raw-*
+          merge-multiple: true
+      - name: Önceki çalıştırmadan eksikleri tamamla
+        if: ${{ inputs.reuse_run }}
+        run: |
+          for f in reused/raw-*.json.gz; do [ -e "$(basename "$f")" ] || mv "$f" .; done
+          rm -rf reused
       - name: Sekiz kıta da var mı
         run: |
           n=$(ls raw-*.json.gz | wc -l); echo "ham dosya: $n"; test "$n" -eq 8
