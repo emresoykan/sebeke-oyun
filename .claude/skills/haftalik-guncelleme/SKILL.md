@@ -61,7 +61,7 @@ Her madde dört gruptan birine girer (`docs/guncellemeler.md`):
 1. **Kural ya da tarife** → koda girer: `src/config.js` (YEKDEM, YEKA, GRID, HYDRO, CAPEX_M), `src/support.js` (CAP, H2SUB,
    CFD) ya da ilgili modül (`src/yekdem.js`, `src/yeka.js`, `src/grid.js`, `src/hydro.js`).
 2. **Fiyat kalibrasyonu girdisi** → haftalık değil; çeyreklik ya da yıllık tam veriyle, `docs/kalibrasyon.md`.
-3. **Yalnızca haber** → `src/data/realnews.js` (`id`, `d`: gelişmenin tarihi, `i`: simge, `t`: metin, kaynağıyla tutarlı
+3. **Yalnızca haber** → `src/data/realnews.js` (`id`, `d`: gelişmenin tarihi, `i`: simge, `t`: Türkçe metin, `en`: İngilizce metin; kaynağıyla tutarlı
    sayılar). Oyun takvimi o tarihe gelince haber bandında bir kez görünür.
 4. **Oyuna girmez** → oyunda karşılığı yok ya da gerçek şirket adı içerir.
 
