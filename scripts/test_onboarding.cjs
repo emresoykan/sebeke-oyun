@@ -172,8 +172,12 @@ async function logic(b) {
     S().hour = 0; for (let h = 0; h < 23; h++) sim.tick(); const stt = (await import("/src/state.js")).D.st;
     out.fit = { f1: S().sites[f1].fit, f2: S().sites[f2].fit || null, paid: Math.round(stt.fit) };
     // kademeli hedefler: her basamak bir kez, sırayla açılır (500 b$ "Yerel üretici", sonra 1 M$ "Bölgesel oyuncu")
-    document.querySelectorAll("dialog[open]").forEach(d => d.close()); S().money = 1.2e6; S().won = false; S().win1 = 0; S().ms = 0;
-    const hud = await import("/src/ui/hud.js"), wd = document.getElementById("winDlg"), step = async () => { hud.render(); await new Promise(r => setTimeout(r, 120)); const o = { open: wd.open, txt: wd.textContent.slice(0, 40) }; wd.close(); return o; };
+    // pencere sırası (modal.js) önceki adımlardan kalan pencereleri (ör. yukarıdaki 1 M$ ile açılan hedefler) sırayla açar: önce boşalt
+    { const md = await import("/src/ui/modal.js"); const pb = document.getElementById("pauseBtn"); if (pb.getAttribute("aria-pressed") !== "true") pb.click();
+      for (let i = 0; i < 40; i++) { document.querySelectorAll("dialog[open]").forEach(d => d.close()); await new Promise(r => setTimeout(r, 300)); if (!md.modalBusy() && !md.modalLen() && !document.querySelector("dialog[open]")) break; }
+      out.drain = { busy: md.modalBusy(), q: md.modalLen() }; }
+    S().money = 1.2e6; S().won = false; S().win1 = 0; S().ms = 0;
+    const hud = await import("/src/ui/hud.js"), wd = document.getElementById("winDlg"), step = async () => { hud.render(); await new Promise(r => setTimeout(r, 120)); const md2 = await import("/src/ui/modal.js"); const o = { open: wd.open, txt: wd.textContent.slice(0, 40), ms: S().ms, q: md2.modalLen(), busy: md2.modalBusy(), others: [...document.querySelectorAll("dialog[open]")].map(d => d.id).join() }; wd.close(); return o; };
     const a = await step(), b2 = await step(), c = await step();
     out.win1 = { a, b: b2, again: c.open, ms: S().ms, flag: S().win1, goal: document.getElementById("goalText").textContent, steps: document.querySelectorAll("#goalSteps li.ok").length };
     return out;
@@ -190,7 +194,7 @@ async function logic(b) {
   ok(r.fit.paid > 0, `alım garantisi farkı ödendi (bir günde ${r.fit.paid} $)`);
   ok(r.mig3.join(",") === "14,15,15,17,17", `v3 kaydı: görev sırası 14,15,16,18,19 → ${r.mig3.join(",")} (portföy görevleri kademeli hedeflere taşındı)`);
   const w = r.win1;
-  ok(w.a.open && /Yerel üretici/.test(w.a.txt) && w.b.open && /Bölgesel/.test(w.b.txt) && !w.again && w.ms === 2 && w.flag === 1, `kademeli hedefler sırayla birer kez: "${w.a.txt.slice(0, 20)}", "${w.b.txt.slice(0, 22)}", tekrar ${w.again}`);
+  ok(w.a.open && /Yerel üretici/.test(w.a.txt) && w.b.open && /Bölgesel/.test(w.b.txt) && !w.again && w.ms === 2 && w.flag === 1, `kademeli hedefler sırayla birer kez: "${w.a.txt.slice(0, 20)}", "${w.b.txt.slice(0, 22)}", tekrar ${w.again}`+(w.a.open && /Yerel üretici/.test(w.a.txt) && w.b.open && /Bölgesel/.test(w.b.txt) && !w.again ? "" : " "+["a","b"].map(k=>`${k}:ms${r.win1[k].ms} q${r.win1[k].q} ${r.win1[k].others}`).join(" | ")+" drain "+JSON.stringify(r.drain)));
   ok(/Ulusal oyuncu/.test(w.goal) && w.steps === 2, `hedef kutusu sıradaki basamağı gösterir: "${w.goal}", ${w.steps} basamak işaretli`);
 }
 

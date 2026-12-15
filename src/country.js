@@ -71,9 +71,10 @@ export function permitOf(t){
 
 // Oyuncunun piyasaları: santrallerin sahaları, santral yoksa sahalar
 const own=()=>{const ps=S.plants.map(p=>S.sites[p.t]).filter(Boolean);return ps.length?ps:Object.values(S.sites);};
-// Gün öncesi masasının adı: hepsi Türkiye'deyse GÖP masası, değilse genel ad. Borsalar masanın etiketinde ayrıca yazılır
+// Santrallerin hepsi Türkiye'de mi: masadaki terimler (GÖP teklifi, PTF) buna göre (desk.js). Masanın adı her durumda
+// "Gün öncesi masası" (sekme ve düğmelerde tutarlı); borsa (EPİAŞ GÖP, EPEX SPOT…) masanın etiketinde ayrıca yazılır
 export const gopOnly=()=>{const o=own();return o.length>0&&o.every(t=>t.mreg==="T");};
-export const deskName=()=>gopOnly()?T("GÖP masası","DAM (GÖP) desk"):T("Gün öncesi masası","Day-ahead desk");
+export const deskName=()=>T("Gün öncesi masası","Day-ahead desk");
 export const deskExchanges=()=>[...new Set(own().map(exchangeOf).filter(Boolean))];
 // Bir piyasaya özgü haber ve kartlar oyuncu için geçerli mi: o piyasada sahası var. none: hiç sahası yokken de geçerli say
 // (oyunun açılışı; Türkiye haberleri yeni oyunda görünür)

@@ -1,7 +1,7 @@
 // --- Oyuncu profili: kimlik, uzmanlık, unvan ve rozetler ---
 // Kimlik (ad, şirket, renk, uzmanlık) ayrı anahtarda saklanır; "Yeniden başla" (varsayılan) ve iflas ekranındaki "Yeni oyun" profili de siler.
 // İstatistik ve rozetler oyunun kendisine aittir (S.stats, S.ach) ve yeni oyunla sıfırlanır.
-import { LOC, T } from "./i18n.js";
+import { LOC, T, L2, bi } from "./i18n.js";
 import { MARKETS } from "./config.js";
 
 export const PROFILE_KEY="sebeke-profile-v1";
@@ -26,7 +26,9 @@ export const spec=()=>(getProfile()||{}).spec;
 export const initials=s=>s.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toLocaleUpperCase(LOC)||"?";
 
 // Unvan portföy değerine göre yükselir
-export const TITLES=[[0,T("Girişimci","Entrepreneur")],[3e5,T("Proje geliştirici","Project developer")],[1e6,T("Bağımsız üretici","Independent producer")],[2.5e6,T("Enerji yatırımcısı","Energy investor")],[5e6,T("Enerji devi","Energy giant")]];
+export const TITLES=[[0,L2("Girişimci","Entrepreneur")],[3e5,L2("Proje geliştirici","Project developer")],[1e6,L2("Bağımsız üretici","Independent producer")],[2.5e6,L2("Enerji yatırımcısı","Energy investor")],[5e6,L2("Enerji devi","Energy giant")]];
+// unvan adı görüntülendiği dilde (lig haberi iki dilde yazılır)
+TITLES.forEach(t=>bi(t,1));
 export function titleOf(nw){
   let i=0;while(i+1<TITLES.length&&nw>=TITLES[i+1][0])i++;
   const next=TITLES[i+1];

@@ -9,7 +9,7 @@ import { fmt$ } from "../utils.js";
 import { placeName } from "../world.js";
 import { MISSIONS } from "../missions.js";
 import { ob } from "../tutorial.js";
-import { enqueue } from "./modal.js";
+import { enqueue, onClosed } from "./modal.js";
 import { sfx } from "./fx.js";
 import { openSheet } from "./sheet.js";
 import { focusSite } from "./map.js";
@@ -42,7 +42,7 @@ function show(done){
       const mw=document.getElementById("map");if(mw)mw.focus({preventScroll:true});}
     else if(v==="mkt")openSheet("piyasa");};
   d.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>close(b.dataset.v));
-  d.addEventListener("close",()=>done(),{once:true});
+  onClosed(d,done);
   d.showModal();d.querySelector('[data-v="cap"]').focus();
   sfx("win");
   if(!reduced.matches){const cols=["#F2B42C","#5AA2E0","#3CC495","#A58BEA","#F06A7D"],box=d.querySelector(".winstats");

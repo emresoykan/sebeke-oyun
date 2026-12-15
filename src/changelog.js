@@ -4,6 +4,19 @@
 // Yeni kayıtlar iki dilli yazılır: başlık ve her madde T("Türkçe","English") ile (i18n.js); id'ler çevrilmez (görülen sürüm işareti onlara bakar).
 import { T } from "./i18n.js";
 export const NOTES=[
+  {id:"2026-12-15",t:T("Pencere sırası, haber dili ve küçük düzeltmeler","Window queue, news language and small fixes"),items:[
+    T("Olay kartları, gün öncesi masası ve hedef pencereleri sıraya giriyor: aynı anda en çok biri açık. Pencere açıkken oyun bekliyor, sonuncusu kapanınca önceki hızla (ör. 8x) sürüyor. 8x'te kartlar artık üst üste binmiyor; Sürüm notları ya da Sözlük açıkken masa onun üstüne açılmıyor, kapanınca açılıyor.",
+      "Event cards, the day-ahead desk and goal windows now queue up: at most one is open at a time. While a window is open the game waits, and when the last one closes it continues at the previous speed (e.g. 8x). At 8x, cards no longer stack; the desk no longer opens on top of Release notes or the Glossary and opens once they are closed."),
+    T("Haber bandı seçili dilde: İngilizce seçiliyken haberler İngilizce görünür. Önceki kayıtlardaki haberler de çevrilir (olay kartı seçim haberleri yazıldığı dilde kalır).",
+      "The news ticker uses the selected language: with English selected, news appears in English. News in earlier saves is translated too (event-card choice news stays in the language it was written in)."),
+    T("Piyasa sekmesindeki masanın adı her yerde \"Gün öncesi masası\". Bütün santrallerin Türkiye'deyse teklif yine GÖP'e gider, fiyat PTF'dir.",
+      "The desk in the Market tab is called \"Day-ahead desk\" everywhere. If all your plants are in Türkiye, the bid still goes to the DAM (GÖP) and the price is the PTF."),
+    T("Sahalarım: aynı şehrin yakınındaki sahalar numaralı (ör. Hamburg 1, Hamburg 2), her sahanın izin durumu ayrı yazıyor; izin bekleyen sahada kalan gün de görünüyor. Önceden iki Hamburg sahasından birinin durumu ötekininki sanılabiliyordu.",
+      "My sites: sites near the same city are numbered (e.g. Hamburg 1, Hamburg 2) and each site shows its own permit status; a site waiting for a permit also shows the days left. Before, one Hamburg site's status could be mistaken for the other's."),
+    T("Hızlı oyunda (3x, 8x) arayüz daha az iş yapıyor: fiyat grafiği renkleri her saat yeniden okunmuyor, kapalı Piyasa sekmesindeki grafik çizilmiyor.",
+      "In fast play (3x, 8x) the interface does less work: the price chart no longer re-reads its colours every hour, and the chart is not drawn while the Market tab is closed."),
+    T("İngilizce fırtına ve kar uyarılarında dil bilgisi düzeltildi (\"snow expected near Munich\").",
+      "Fixed the grammar of English storm and snow warnings (\"snow expected near Munich\").")]},
   {id:"2026-12-01.2",t:T("İngilizce çeviri tamamlandı","English translation complete"),items:[
     T("Oyunun tamamı İngilizce oynanabiliyor: saha paneli, olay kartları, görevler ve eğitim, gün öncesi masası, gün sonu raporu, Sözlük, sürüm notları, profil, lig ve bulut kayıt. Dil Ayarlar ▸ \"Dil / Language\"tan değişir.",
       "The whole game can now be played in English: site panel, event cards, missions and tutorial, day-ahead desk, end-of-day report, Glossary, release notes, profile, league and cloud save. Change the language in Settings ▸ \"Language / Dil\"."),

@@ -35,7 +35,7 @@ import { initLang } from "./ui/lang.js";
 
 applyStatic(); // sayfa dili ve index.html sabit metinleri (İngilizce seçiliyse)
 
-let timer=null, speed=1, paused=false, held=0; // held: açık bekletici pencere sayısı (olay kartı, GÖP masası, oyun sonu)
+let timer=null, speed=1, paused=false, held=0; // held: açık bekletici pencere sayısı (olay kartı, gün öncesi masası, oyun sonu)
 
 // Zaman ilk arazi alınana kadar işlemez: oyuncu haritayı incelerken gün ilerlemez
 const waiting=()=>!Object.keys(S.sites).length;

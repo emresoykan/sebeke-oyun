@@ -7,7 +7,7 @@
 // haberlerden). Sonraki yıllar ay hesabından: kavuşum (yeni ay) 12:00 UTC'den önceyse hicri ay ertesi gün, sonraysa iki gün
 // sonra başlar. Bu kural 2024–2027'nin 12 ay başının (Ramazan, Şevval, Zilhicce) 11'ini tutturur; gerçek tarihten ±1 gün
 // sapabilir. Ramazan Bayramı 3, Kurban Bayramı 4 gün; ikisinin de arifesi bayram sayılır.
-import { T as TL } from "./i18n.js";
+import { T as TL, L2, bi } from "./i18n.js";
 const FIXED={"01-01":"Yılbaşı","04-23":"23 Nisan","05-01":"1 Mayıs","05-19":"19 Mayıs","07-15":"15 Temmuz","08-30":"30 Ağustos",
   "10-29":"Cumhuriyet Bayramı"};
 // İngilizce adlar (gösterim); haber anahtarı (dayNews) Türkçe addan kurulur, dil değişse de aynı tatil iki kez haber olmaz
@@ -51,8 +51,9 @@ export function calcStarts(y){const out=[];
     if(h.m===10&&h.d===1)out.push({k:"r",t:monthStart(t)});else if(h.m===12&&h.d===1)out.push({k:"k",t:monthStart(t)+9*DAY});}
   return out;
 }
-export {KNOWN};
-const BAY={r:{n:TL("Ramazan Bayramı","Eid al-Fitr"),len:3},k:{n:TL("Kurban Bayramı","Eid al-Adha"),len:4}};
+export {KNOWN,FIXED,FIXED_EN};
+export const BAY={r:{n:L2("Ramazan Bayramı","Eid al-Fitr"),len:3},k:{n:L2("Kurban Bayramı","Eid al-Adha"),len:4}};
+Object.values(BAY).forEach(b=>bi(b,"n")); // ad iki dilli okunur (haber bandı iki dilde yazılır)
 // tarih bir bayramın arifesi ya da günüyse {k, n, arife}
 export function bayramOf(d){
   const t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
@@ -75,8 +76,8 @@ export function dayNews(d,S,news){
   const t=dayType(d);if(t.k!=="bay"&&t.k!=="hol")return;
   const key=t.k==="bay"?`${d.getUTCFullYear()}-${t.bk}`:`${d.getUTCFullYear()}-${t.id}`;if((S.dtNews||(S.dtNews=[])).includes(key))return;
   S.dtNews.push(key);if(S.dtNews.length>20)S.dtNews.shift();
-  const nm=t.k==="bay"?BAY[t.bk].n:t.n; // bayram adı (arife eki olmadan)
-  news("🎉",TL(`${nm}: Türkiye'de talep düşük, gündüz fiyatları ${t.k==="bay"?"birkaç gün sıfıra yakın":"hafta sonu gibi düşük"}.`,`${nm}: demand is low in Türkiye, daytime prices ${t.k==="bay"?"close to zero for a few days":"as low as at a weekend"}.`),"price");
+  const nmOf=()=>{const z=dayType(d);return z.k==="bay"?BAY[z.bk].n:z.n;}; // bayram adı (arife eki olmadan), üretildiği dilde
+  news("🎉",()=>{const nm=nmOf();return TL(`${nm}: Türkiye'de talep düşük, gündüz fiyatları ${t.k==="bay"?"birkaç gün sıfıra yakın":"hafta sonu gibi düşük"}.`,`${nm}: demand is low in Türkiye, daytime prices ${t.k==="bay"?"close to zero for a few days":"as low as at a weekend"}.`);},"price");
 }
 // fiyattaki talep teriminin saatlik çarpanı (config.js REG.T.dt): a × (1 − d × w[saat]); iş gününde 1
 export function dayFactor(d,dt){

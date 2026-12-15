@@ -5,7 +5,7 @@
 //   rep: ilk günlük rapor açıldı • g: ilk izin kolaylığı kullanıldı • first: ilk satış saatinin özeti (sonuç kartı)
 //   card: sonuç kartı gösterildi
 // İleri düzey araçlar aşamalı açılır: kredi, proje ekonomisi (LCOE, NPV, IRR, PPA) ve capture oranı ilk satıştan sonra;
-// GÖP masası ve olay kartlarının kendiliğinden açılması eğitim bitince.
+// Gün öncesi masası ve olay kartlarının kendiliğinden açılması eğitim bitince.
 import { S } from "./state.js";
 import { allowed, permitProb } from "./rules.js";
 import { rivalNear } from "./rivals.js";

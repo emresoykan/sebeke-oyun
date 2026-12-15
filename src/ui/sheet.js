@@ -49,13 +49,21 @@ export function initSheet(opts={}){
   mobile.addEventListener("change",()=>{if(!mobile.matches)sd.dataset.state="peek";});
 }
 
-// "Sahalarım": kendi sahaların, dokununca o sahaya gidilir
+// "Sahalarım": kendi sahaların, dokununca o sahaya gidilir. Aynı şehrin yakınında birden çok saha varsa adlar numaralanır
+// (Hamburg 1, Hamburg 2): yoksa birinin izin durumu ötekininki sanılır. İzin durumu her sahada açıkça yazılır.
+const chipBase=o=>o.sea?T(`${cityOf(o)} açıkları`,`off ${cityOf(o)}`):cityOf(o);
+let chipHtml="";
 export function renderMySites(go){
   const el=document.getElementById("mySites");if(!el)return;
-  const ids=Object.keys(S.sites);el.hidden=!ids.length;if(!ids.length){el.innerHTML="";return;}
-  el.innerHTML=ids.map(id=>{const o=S.sites[id],mw=siteMW(id),top=techMix(id)[0]; // haritadaki işaretle aynı renk
-    const st=o.permit==="pending"?T(" • izin bekliyor"," • permit pending"):o.permit==="rejected"?T(" • izin reddedildi"," • permit rejected"):o.permit!=="ok"?T(" • izin yok"," • no permit"):"";
-    return `<button data-id="${id}" aria-current="${S.sel.id===id}" style="--c:${top?cssv(TECH[top.k].c):"transparent"}"><i></i>${cityOf(o)}${mw?` • ${mw} MW`:""}${st}</button>`;}).join("");
+  const ids=Object.keys(S.sites);el.hidden=!ids.length;if(!ids.length){el.innerHTML="";chipHtml="";return;}
+  const cnt={},seen={};ids.forEach(id=>{const b=chipBase(S.sites[id]);cnt[b]=(cnt[b]||0)+1;});
+  const html=ids.map(id=>{const o=S.sites[id],mw=siteMW(id),top=techMix(id)[0],b=chipBase(o); // haritadaki işaretle aynı renk
+    const nm=cnt[b]>1?`${b} ${seen[b]=(seen[b]||0)+1}`:b;
+    const st=o.permit==="pending"?T(` • izin bekliyor${o.days>0?` (~${o.days} gün)`:""}`,` • permit pending${o.days>0?` (~${o.days===1?"1 day":o.days+" days"})`:""}`)
+      :o.permit==="rejected"?T(" • izin reddedildi"," • permit rejected"):o.permit!=="ok"?T(" • izin yok"," • no permit"):mw?"":T(" • izinli"," • permitted");
+    return `<button data-id="${id}" aria-current="${S.sel.id===id}" style="--c:${top?cssv(TECH[top.k].c):"transparent"}"><i></i>${nm}${mw?` • ${mw} MW`:""}${st}</button>`;}).join("");
+  if(html===chipHtml)return; // değişmediyse DOM'a dokunma (her gün sonu ve seçimde çağrılır)
+  chipHtml=html;el.innerHTML=html;
   el.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.id));
 }
 

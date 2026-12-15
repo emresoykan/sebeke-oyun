@@ -61,5 +61,5 @@ export function hydText(y=yearNow()){
 export function hydDay(){
   const y=yearNow();if(S.hydY===y)return;
   const x=hydText(y);if(!mktOn("T"))return;S.hydY=y;if(!x)return;
-  news(x.c.i,T(`Hidroloji ${y}: ${x.t}`,`Hydrology ${y}: ${x.t}`));addLog(T(`Hidroloji ${y}: ${x.t}`,`Hydrology ${y}: ${x.t}`));
+  news(x.c.i,()=>{const z=hydText(y);return T(`Hidroloji ${y}: ${z.t}`,`Hydrology ${y}: ${z.t}`);});addLog(T(`Hidroloji ${y}: ${x.t}`,`Hydrology ${y}: ${x.t}`));
 }

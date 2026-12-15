@@ -12,14 +12,21 @@ export const doyOf=d=>Math.floor((d-Date.UTC(d.getUTCFullYear(),0,1))/DAY_MS)+1;
 // güneşin eğimi (derece): yazın +23,4, kışın −23,4
 export const declOf=d=>23.44*Math.sin(2*Math.PI*(284+doyOf(d))/365);
 
-export const AYLAR=T(["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"],
-  ["January","February","March","April","May","June","July","August","September","October","November","December"]);
-export const fmtDate=d=>`${d.getUTCDate()} ${AYLAR[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+export const AY_TR=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+export const AY_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+export const AYLAR=T(AY_TR,AY_EN);
+// tarih metni üretildiği dilde (haber bandı iki dilde yazılır: i18n.js both)
+export const fmtDate=d=>`${d.getUTCDate()} ${T(AY_TR,AY_EN)[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 // mevsim (kuzey yarımküreye göre; güney yarımkürede tersi)
 export function seasonOf(d,lat=TR_LAT){
   let m=d.getUTCMonth();if(lat<0)m=(m+6)%12;
   return m>=2&&m<=4?{k:"spr",n:T("İlkbahar","Spring"),i:"🌸"}:m>=5&&m<=7?{k:"sum",n:T("Yaz","Summer"),i:"☀️"}:m>=8&&m<=10?{k:"aut",n:T("Sonbahar","Autumn"),i:"🍂"}:{k:"win",n:T("Kış","Winter"),i:"❄️"};
 }
+
+// mevsim notu (haber ve bildirim); SEASON_P[0] Türkçe, [1] İngilizce
+export const SEASON_P=[{spr:"Kar erimesiyle HES'lere bol su geliyor, talep düşük: fiyatlar gevşer.",sum:"Uzun günler GES'i parlatıyor; sıcak hava akşam talebini artırır, Ege'de meltem esiyor.",aut:"Günler kısalıyor, yağışlar başlıyor.",win:"Kısa günler GES üretimini düşürür; fırtınalar ve kar artar, rüzgâr güçlenir, ısınma talebi fiyatları yükseltir."},
+  {spr:"Snowmelt brings plenty of water to hydro plants and demand is low: prices ease.",sum:"Long days make solar shine; hot weather lifts evening demand and the meltemi blows over the Aegean.",aut:"Days are getting shorter and the rains begin.",win:"Short days cut solar generation; storms and snow increase, the wind picks up and heating demand pushes prices up."}];
+export const seasonNote=k=>T(SEASON_P[0],SEASON_P[1])[k];
 
 // Gün uzunluğu (saat) ve öğle güneşinin göreli yüksekliği (ekinoksa göre) bir enlem için
 export function dayLength(lat,decl){const x=-Math.tan(lat*RAD)*Math.tan(decl*RAD);return x<=-1?24:x>=1?0:2*Math.acos(x)/RAD/15;}

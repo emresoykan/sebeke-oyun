@@ -1,7 +1,7 @@
 // --- Gün öncesi piyasası (GÖP) ve dengesizlik ---
 // Gün başında her santral için o günün saatlik üretim tahmini yapılır. Tahmin gerçek üretimden sapar: hata rüzgârda
 // güç eğrisinin dik bölgesinde (5-11 m/s) ve fırtınada, güneşte parçalı bulutlu havada büyür ve saatler arasında
-// ilişkilidir. Oyuncu tahmini, teklif oranını, tahmin servisini ve bataryanın görevini GÖP masasında seçer; santraller
+// ilişkilidir. Oyuncu tahmini, teklif oranını, tahmin servisini ve bataryanın görevini gün öncesi masasında seçer; santraller
 // teklif ettikleri miktarı (taahhüt) GÖP fiyatından satar. Gerçekleşen üretim taahhütten saparsa fark dengesizlik
 // fiyatından kapanır: eksik üretim için PTF'nin %35 fazlası ödenir, fazla üretim PTF'nin %30 altından satılır.
 // (Gerçek piyasada dengesizlik fiyatı PTF ile SMF'den türetilir; oran oyun dengesi için temsilîdir.)

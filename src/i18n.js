@@ -13,12 +13,24 @@ function pick(){
   return "tr";
 }
 export const LANG=pick(),EN=LANG==="en",LOC=EN?"en-US":"tr-TR";
+// Metnin üretildiği dil. Normalde seçili dil; both() kayda iki dilde yazılan metinler (haber bandı) için onu kısa süre
+// değiştirir. T, dec, num, fmt$ (utils.js), tarih (calendar.js fmtDate), yer adları (world.js) ve iki dilli adlar (bi) buna bakar
+let cur=EN;
+export const isEN=()=>cur, loc=()=>cur?"en-US":"tr-TR";
 // iki dilli metin: İngilizce seçiliyse ve verildiyse ikincisi
-export const T=(tr,en)=>EN&&en!=null?en:tr;
+export const T=(tr,en)=>cur&&en!=null?en:tr;
+// f'yi iki dilde çalıştırır: {tr, en}. f yalnızca metin üretmeli (yan etkisiz; rastgele sayı çekmemeli)
+export function both(f){const o=cur;try{cur=false;const tr=f();cur=true;const en=f();return {tr,en};}finally{cur=o;}}
+// kayıtlı iki dilli değer ({tr, en}) ya da düz metin: üretilen dilde
+export const tx=v=>v==null?"":typeof v==="string"?v:(cur?v.en??v.tr:v.tr);
+// iki dilli ad: nesnenin alanları {tr, en} çiftinden okunurken dile göre döner (config.js: piyasa, teknoloji, hedef adları)
+export const L2=(tr,en)=>({tr,en});
+export function bi(o,...keys){for(const k of keys){const v=o[k];if(!v||typeof v!=="object"||!("tr" in v))continue;
+  Object.defineProperty(o,k,{get:()=>T(v.tr,v.en),enumerable:true,configurable:true});}return o;}
 // sabit d ondalık basamak (ör. koordinat 38,60 / 38.60)
-export const dec=(x,d=1)=>Number(x).toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
+export const dec=(x,d=1)=>Number(x).toLocaleString(loc(),{minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:false});
 // en fazla d ondalık basamak, gereksiz sıfırsız (ör. 59,2 $/MWh)
-export const num=(x,d=1)=>Number(x).toLocaleString(LOC,{maximumFractionDigits:d});
+export const num=(x,d=1)=>Number(x).toLocaleString(loc(),{maximumFractionDigits:d});
 export function setLang(l){try{localStorage.setItem(KEY,l);}catch(e){}}
 // sayfa dili ve index.html'deki sabit metinler (açılışta bir kez)
 export function applyStatic(root=document){

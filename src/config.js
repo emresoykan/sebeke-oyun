@@ -1,5 +1,5 @@
 // Oyun sabitleri, piyasalar ve teknoloji tanımları
-import { T } from "./i18n.js";
+import { T, L2, bi } from "./i18n.js";
 // SITE_LIMIT: bir sahadaki azami kurulu güç; SITE_MIN_KM: iki saha arasındaki asgari mesafe
 export const SAVE_KEY="sebeke-world-v3", BLOCK=5, SITE_LIMIT=40, SITE_MIN_KM=20, EFF=0.88, IMB=0.12;
 // FLOAT_KM: yüzer rüzgârın kurulabildiği derin deniz bandının dış sınırı (kıyıya mesafe; derinlik verisi yok, sade kural)
@@ -13,7 +13,8 @@ export const UNDO_MS=10000, BANKRUPT_DAYS=7;
 // 3 tohum, 30.11.2026, gelire oranlı görev ödülüyle; medyan gün: 0,5 M$ 31 • 1 M$ 58 • 1,5 M$ ~92 • 2,5 M$ 132 • 5 M$ 170;
 // kredili büyümede 2,5 M$ 109, 5 M$ 160). Bot iyi bir oyuncudur (hiç beklemeden yeniden yatırım yapar); insan oyuncu daha yavaş.
 // Eski kayıt: S.win1 (eski 1 M$ ara zaferi) 1 M$'a kadarki basamakları geçilmiş sayar
-export const MILESTONES=[{v:5e5,n:T("Yerel üretici","Local producer")},{v:1e6,n:T("Bölgesel oyuncu","Regional player")},{v:1.5e6,n:T("Ulusal oyuncu","National player")},{v:2.5e6,n:T("Uluslararası oyuncu","International player")},{v:5e6,n:T("Enerji devi","Energy giant")}];
+export const MILESTONES=[{v:5e5,n:L2("Yerel üretici","Local producer")},{v:1e6,n:L2("Bölgesel oyuncu","Regional player")},{v:1.5e6,n:L2("Ulusal oyuncu","National player")},{v:2.5e6,n:L2("Uluslararası oyuncu","International player")},{v:5e6,n:L2("Enerji devi","Energy giant")}];
+MILESTONES.forEach(m=>bi(m,"n"));
 export const GOAL=MILESTONES[MILESTONES.length-1].v;
 // Görev ödülü (eğitimden sonraki görevler): son 7 günün ortalama net kazancının bu kadar günlüğü, en az REWARD_MIN $
 export const REWARD_DAYS=2, REWARD_MIN=1000;
@@ -126,8 +127,8 @@ export const REG={
   // neg (11.11.2026): negatif fiyat (priceFloor). ENTSO-E 2025: Almanya'da ~575 saat (%6,6), en düşük −250 €/MWh (≈ −283 $);
   // İspanya'da ~552 saat (%6,3), sığ: en düşük −15 €/MWh (≈ −17 $). Negatif fiyat güneş saatlerinin değerini düşürdüğü için
   // güneş etkisi (sk) azaltıldı: Avrupa 4,0 → 3,45, İberya 2,6 → 2,15 (docs/kalibrasyon.md "Negatif fiyat")
-  E:{n:T("Avrupa","Europe"),mult:1.70,s0:0.70,land:40000,sk:3.45,wk:1.45,neg:{t:31,z:43,a:0.0026,p:2.4,f:-283}},
-  I:{n:T("İberya","Iberia"),mult:1.19,s0:0.70,land:40000,sk:2.15,wk:0.97,neg:{t:31,z:43,a:0.14,p:1.64,f:-17}},
+  E:{n:L2("Avrupa","Europe"),mult:1.70,s0:0.70,land:40000,sk:3.45,wk:1.45,neg:{t:31,z:43,a:0.0026,p:2.4,f:-283}},
+  I:{n:L2("İberya","Iberia"),mult:1.19,s0:0.70,land:40000,sk:2.15,wk:0.97,neg:{t:31,z:43,a:0.14,p:1.64,f:-17}},
   // Avrupa'nın diğer ayrı piyasaları (12.11.2026; docs/kalibrasyon.md "Avrupa'nın kalanı"). ENTSO-E 2025 tam yıl hedefleri
   // (1 € = 1,1306 $, FRED 2025 ortalaması): Fransa (FR) 61,07 €/MWh ≈ 69,0 $, güneş oranı 0,591, rüzgâr 0,896, negatif saat
   // ~%5,8, en düşük −118 € (≈ −133 $). İtalya (IT-SUD; Kuzey 115,86 € ile neredeyse aynı) 115,03 € ≈ 130,1 $, güneş 0,824,
@@ -138,49 +139,51 @@ export const REG={
   // %15–20'ye çıktı, kullanılmadı. İskandinavya'da dem = SE3 2025 aylık ortalama fiyatın yıl ortalamasına oranı (yazın
   // bahar seli ve düşük talep fiyatı düşürür; Haziran 0,45, Şubat 1,48). İskandinavya'da negatif fiyat eşiği sıfırın altında
   // (t −12): çok saat sıfıra yakın kapanır, yalnızca ham fiyat −12 $'ın altına inince negatif olur
-  R:{n:T("Fransa","France"),mult:1.10,s0:0.70,land:40000,sk:2.35,wk:1.35,neg:{t:31,z:43,a:0.008,p:2.4,f:-133}},
-  L:{n:T("İtalya","Italy"),mult:1.74,s0:0.70,land:40000,sk:1.35,wk:0.65},
-  K:{n:T("İskandinavya","Scandinavia"),mult:0.99,s0:0.70,land:40000,sk:3.9,wk:2.8,dem:[1.195,1.477,1.001,0.74,0.852,0.449,0.715,0.942,1.029,1.237,1.37,1.025],
+  R:{n:L2("Fransa","France"),mult:1.10,s0:0.70,land:40000,sk:2.35,wk:1.35,neg:{t:31,z:43,a:0.008,p:2.4,f:-133}},
+  L:{n:L2("İtalya","Italy"),mult:1.74,s0:0.70,land:40000,sk:1.35,wk:0.65},
+  K:{n:L2("İskandinavya","Scandinavia"),mult:0.99,s0:0.70,land:40000,sk:3.9,wk:2.8,dem:[1.195,1.477,1.001,0.74,0.852,0.449,0.715,0.942,1.029,1.237,1.37,1.025],
     neg:{t:-12,z:12,a:0.14,p:1.64,f:-28}},
-  N:{n:T("Kuzey Amerika","North America"),mult:0.85,s0:0.50,land:25000},
-  S:{n:T("Güney Amerika","South America"),mult:0.90,s0:0.40,land:12000},
-  F:{n:T("Afrika","Africa"),mult:1.05,s0:0.20,land:8000},
-  M:{n:T("Orta Doğu","Middle East"),mult:0.80,s0:0.50,land:10000},
-  A:{n:T("Asya","Asia"),mult:0.95,s0:0.60,land:15000},
-  O:{n:T("Okyanusya","Oceania"),mult:1.00,s0:0.80,land:20000},
-  G:{n:T("Grönland","Greenland")}, X:{n:T("Antarktika","Antarctica")}
+  N:{n:L2("Kuzey Amerika","North America"),mult:0.85,s0:0.50,land:25000},
+  S:{n:L2("Güney Amerika","South America"),mult:0.90,s0:0.40,land:12000},
+  F:{n:L2("Afrika","Africa"),mult:1.05,s0:0.20,land:8000},
+  M:{n:L2("Orta Doğu","Middle East"),mult:0.80,s0:0.50,land:10000},
+  A:{n:L2("Asya","Asia"),mult:0.95,s0:0.60,land:15000},
+  O:{n:L2("Okyanusya","Oceania"),mult:1.00,s0:0.80,land:20000},
+  G:{n:L2("Grönland","Greenland")}, X:{n:L2("Antarktika","Antarctica")}
 };
 export const MARKETS=["T","E","I","R","L","K","N","S","F","M","A","O"];
 // Avrupa kuralları (kredi faizi, izin süresi; vergi piyasaya göre) bütün Avrupa piyasalarında geçerli
 export const EU=new Set(["E","I","R","L","K"]);
 export const TECH={
-  ges:{n:T("GES","Solar"),long:T("Güneş (GES)","Solar (PV)"),capex:55000,opex:100,c:"--solar"},
+  ges:{n:L2("GES","Solar"),long:L2("Güneş (GES)","Solar (PV)"),capex:55000,opex:100,c:"--solar"},
   // RES: IRENA 2024 1.041 $/kW × 5 MW = 5,21 M$, GES ile aynı ölçek (1/63) → 83 b$ (önceden 140 b$, ölçek 1/37: rüzgâr
   // gerçeğe göre 1,7 kat pahalı kalıyordu)
-  res:{n:T("RES","Wind"),long:T("Rüzgâr karada (RES)","Onshore wind"),capex:83000,opex:250,c:"--wind"},
-  off:{n:T("Offshore","Offshore wind"),long:T("Rüzgâr denizde (offshore RES)","Offshore wind"),capex:260000,opex:500,c:"--wind"},
+  res:{n:L2("RES","Wind"),long:L2("Rüzgâr karada (RES)","Onshore wind"),capex:83000,opex:250,c:"--wind"},
+  off:{n:L2("Offshore","Offshore wind"),long:L2("Rüzgâr denizde (offshore RES)","Offshore wind"),capex:260000,opex:500,c:"--wind"},
   // yüzer rüzgâr (çift rotorlu V kule, tek nokta bağlama): yatırım sabit tabanlının ~1,9 katı (finance.js FIN.flo, varsayım),
   // aynı oyun ölçeğiyle (offshore 260 b$ ↔ 2.852 $/kW)
-  flo:{n:T("Yüzer RES","Floating wind"),long:T("Yüzer rüzgâr (çift rotor, derin deniz)","Floating wind (twin rotor, deep water)"),capex:490000,opex:690,c:"--wind"},
-  hes:{n:T("HES","Hydro"),long:T("Hidroelektrik (HES)","Hydroelectric (hydro)"),capex:180000,opex:200,c:"--hydro"},
-  batt:{n:T("Batarya","Battery"),long:T("Batarya depolama (BESS) 5 MW / 10 MWh","Battery storage (BESS) 5 MW / 10 MWh"),capex:30000,opex:50,c:"--batt"},
-  jes:{n:T("JES","Geothermal"),long:T("Jeotermal (JES)","Geothermal"),capex:320000,opex:1000,c:"--geo"},
-  bes:{n:T("Biyokütle","Biomass"),long:T("Biyokütle ve biyogaz santrali","Biomass and biogas plant"),capex:150000,opex:400,c:"--bio"},
-  mar:{n:T("Deniz","Marine"),long:T("Deniz enerjisi (gelgit ve dalga)","Marine energy (tidal and wave)"),capex:420000,opex:900,c:"--marine"},
+  flo:{n:L2("Yüzer RES","Floating wind"),long:L2("Yüzer rüzgâr (çift rotor, derin deniz)","Floating wind (twin rotor, deep water)"),capex:490000,opex:690,c:"--wind"},
+  hes:{n:L2("HES","Hydro"),long:L2("Hidroelektrik (HES)","Hydroelectric (hydro)"),capex:180000,opex:200,c:"--hydro"},
+  batt:{n:L2("Batarya","Battery"),long:L2("Batarya depolama (BESS) 5 MW / 10 MWh","Battery storage (BESS) 5 MW / 10 MWh"),capex:30000,opex:50,c:"--batt"},
+  jes:{n:L2("JES","Geothermal"),long:L2("Jeotermal (JES)","Geothermal"),capex:320000,opex:1000,c:"--geo"},
+  bes:{n:L2("Biyokütle","Biomass"),long:L2("Biyokütle ve biyogaz santrali","Biomass and biogas plant"),capex:150000,opex:400,c:"--bio"},
+  mar:{n:L2("Deniz","Marine"),long:L2("Deniz enerjisi (gelgit ve dalga)","Marine energy (tidal and wave)"),capex:420000,opex:900,c:"--marine"},
   // Aşağıdakiler aynı ölçekle (≈1/63) finance.js FIN değerlerinden: yüzer GES 831 $/kW, pompaj 2.015 $/kW, elektrolizör
   // 2.000 $/kW, CSP 3.677 $/kW. İşletme giderleri FIN'deki varsayımlardan, mevcut teknolojilerdeki oyun oranıyla
   // (GES'te ~8,3, rüzgâr ve bataryada ~6,2 × $/kW-yıl)
   // yüzer GES: baraj gölüne kurulur (sahada HES olmalı); su paneli soğutur
-  fpv:{n:T("Yüzer GES","Floating solar"),long:T("Yüzer güneş (baraj gölünde)","Floating solar (on a reservoir)"),capex:66000,opex:115,c:"--solar"},
+  fpv:{n:L2("Yüzer GES","Floating solar"),long:L2("Yüzer güneş (baraj gölünde)","Floating solar (on a reservoir)"),capex:66000,opex:115,c:"--solar"},
   // deniz üstü GES: sığ kıyı denizinde çelik kazıklar üstünde kafes platformlar (finance.js FIN.spv: 961 $/kW)
-  spv:{n:T("Deniz GES","Offshore solar"),long:T("Deniz üstü güneş (kazıklı platform, sığ kıyı)","Offshore solar (piled platform, shallow coast)"),capex:76000,opex:165,c:"--solar"},
+  spv:{n:L2("Deniz GES","Offshore solar"),long:L2("Deniz üstü güneş (kazıklı platform, sığ kıyı)","Offshore solar (piled platform, shallow coast)"),capex:76000,opex:165,c:"--solar"},
   // pompaj depolamalı HES: 5 MW / 50 MWh (10 saat); ucuz saatte suyu üst hazneye basar, pahalı saatte türbinden geçirir
-  phs:{n:T("Pompaj HES","Pumped hydro"),long:T("Pompaj depolamalı HES 5 MW / 50 MWh","Pumped-storage hydro 5 MW / 50 MWh"),capex:160000,opex:125,c:"--hydro"},
+  phs:{n:L2("Pompaj HES","Pumped hydro"),long:L2("Pompaj depolamalı HES 5 MW / 50 MWh","Pumped-storage hydro 5 MW / 50 MWh"),capex:160000,opex:125,c:"--hydro"},
   // elektrolizör: şebekeden elektrik alır, hidrojeni sabit fiyattan satar (H2)
-  h2:{n:T("Hidrojen","Hydrogen"),long:T("Yeşil hidrojen (elektrolizör)","Green hydrogen (electrolyser)"),capex:160000,opex:300,c:"--h2"},
+  h2:{n:L2("Hidrojen","Hydrogen"),long:L2("Yeşil hidrojen (elektrolizör)","Green hydrogen (electrolyser)"),capex:160000,opex:300,c:"--h2"},
   // yoğunlaştırılmış güneş: heliostat alanı ve kule; erimiş tuz deposu ısıyı akşama taşır (CSP)
-  csp:{n:"CSP",long:T("Yoğunlaştırılmış güneş (kule, erimiş tuz)","Concentrated solar power (tower, molten salt)"),capex:290000,opex:460,c:"--csp"}
+  csp:{n:"CSP",long:L2("Yoğunlaştırılmış güneş (kule, erimiş tuz)","Concentrated solar power (tower, molten salt)"),capex:290000,opex:460,c:"--csp"}
 };
+// adlar iki dilli okunur (i18n.js bi): haber bandı metni kayda iki dilde yazılırken her dilde doğru ad çıksın
+Object.values(REG).forEach(o=>bi(o,"n"));Object.values(TECH).forEach(o=>bi(o,"n","long"));
 // Üretim yapan teknolojiler (rapor ve günlük toplamlar için)
 export const PROD=["ges","res","off","flo","hes","jes","bes","mar","fpv","spv","csp"];
 // Depolama: ucuz saatte şebekeden alır, pahalı saatte geri satar (kurulu güç saha sınırına sayılır, üretim sayılmaz)

@@ -11,7 +11,7 @@
 //  doğrulanamadı; eski GB yönteminde pompaj %96). PJM kendi akreditasyon yöntemini kullanır; GB katsayıları orada da
 //  uygulanır (varsayım). Türkiye: kapasite mekanizması (2018 yönetmeliği) var ama depolamaya ilişkin hüküm bulunamadı:
 //  oyunda ödeme yok; diğer piyasalar için veri toplanmadı.
-//  Koşul: tesis o gün kullanılabilir olmalı (arızalıyken ve GÖP masasında batarya "boşta"yken ödeme yok); gerçekte zirve
+//  Koşul: tesis o gün kullanılabilir olmalı (arızalıyken ve gün öncesi masasında batarya "boşta"yken ödeme yok); gerçekte zirve
 //  saatlerinde hazır olmama cezası da vardır (basitleştirme).
 //
 // Yeşil hidrojen üretim desteği (kg başına, ilk kurulumdan itibaren 10 ekonomik yıl):

@@ -35,7 +35,10 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   ok(gl,"Sözlükte b$ / M$ terimi");
 
   // 2) Dil düğmesi: onay, kayıt, yenileme, İngilizce
-  await p.evaluate(async()=>{const st=await import("/src/state.js"),ac=await import("/src/actions.js");st.S.sel={id:null,lat:38.1,lon:32.6};ac.buyLand();st.save();});
+  // rakipler ilk gün test noktasının yakınına saha açabilir: arazi alımı reddedilmesin (onboarding testindeki gibi)
+  await p.evaluate(async()=>{const st=await import("/src/state.js"),ac=await import("/src/actions.js"),w=await import("/src/world.js");
+    for(const id in st.S.rivals||{})st.S.rivals[id].sites=st.S.rivals[id].sites.filter(x=>w.km(38.1,32.6,x.lat,x.lon)>40);
+    st.S.sel={id:null,lat:38.1,lon:32.6};ac.buyLand();st.save();});
   const day=await p.evaluate(async()=>(await import("/src/state.js")).S.dayNo);
   await p.evaluate(async()=>{const s=await import("/src/ui/sheet.js");s.openSheet("ayar");});await p.waitForTimeout(400);
   await p.click("#langBtn");await p.waitForTimeout(300);
@@ -45,7 +48,7 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   r=await probe();
   const after=await p.evaluate(async()=>({ls:localStorage.getItem("sebeke-lang"),sites:Object.keys((await import("/src/state.js")).S.sites).length,day:(await import("/src/state.js")).S.dayNo}));
   ok(r.lang==="en"&&after.ls==="en","seçim saklandı, sayfa İngilizce açıldı (html lang=en)");
-  ok(after.sites===1&&after.day===day,"dil değişince oyun kaydı korundu");
+  ok(after.sites===1&&after.day===day,"dil değişince oyun kaydı korundu"+(after.sites===1&&after.day===day?"":` (gün ${day} → ${after.day}, saha ${after.sites})`));
 
   // 3) İngilizce görünüm
   ok(r.money==="301.7 k$"&&r.big==="1.23 M$",`İngilizce tutar biçimi (${r.money}, ${r.big})`);

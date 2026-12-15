@@ -1,4 +1,4 @@
-// --- Gün öncesi masası (Türkiye'de GÖP masası): gün başında saatlik üretim tahminine bakıp satış teklifi verilir ---
+// --- Gün öncesi masası (Türkiye'de GÖP'e teklif): gün başında saatlik üretim tahminine bakıp satış teklifi verilir ---
 // Teklif (taahhüt) gün öncesi fiyatından satılır; gerçekleşen üretim saparsa fark dengesizlik fiyatından kapanır.
 // Ad ve terimler oyuncunun piyasalarına göre (country.js): santrallerin hepsi Türkiye'deyse GÖP ve PTF, değilse genel ad ve
 // etikette borsalar (EPEX SPOT, OMIE, GME, Nord Pool …)
@@ -7,7 +7,7 @@ import { fmt$, fmtP, cssv } from "../utils.js";
 import { CAL, fmtDate } from "../calendar.js";
 import { applyDesk, deskSummary, deskDefaults, hasRenew, uncLabel, K_SHORT, K_SURP, FC_FEE } from "../market.js";
 import { addLog } from "../state.js";
-import { enqueue } from "./modal.js";
+import { enqueue, onClosed } from "./modal.js";
 import { toast } from "./fx.js";
 import { clock } from "../wxsite.js";
 import { render } from "./hud.js";
@@ -89,6 +89,7 @@ function show(done){
   };
   d.querySelector("#deskGo").onclick=go;
   d.oncancel=e=>{e.preventDefault();go();}; // Esc: mevcut ayarlarla gönder
+  onClosed(d,done); // başka bir yoldan kapanırsa da sıra ilerlesin
   d.showModal();d.scrollTop=0;
   if(hasRenew())requestAnimationFrame(()=>paint(from));
 }

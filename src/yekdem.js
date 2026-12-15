@@ -78,8 +78,8 @@ export function yekDay(){
   else if(y>S.yekY){S.yekY=y;
     const on=Object.keys(S.sites).filter(id=>yekOn(id,y)&&yekEligible(id));
     on.forEach(id=>{const o=S.sites[id];if(fitOn(o)){o.fit.until=S.dayNo-1;addLog(T(`${placeName(o)}: YEKDEM'e geçtiği için başlangıç desteği (alım garantisi) sona erdi.`,`${placeName(o)}: starter support (feed-in tariff) ended because the site moved to YEKDEM.`));}});
-    if(on.length)news("🧾",T(`YEKDEM ${y}: Türkiye'deki ${on.length} sahan yıl boyunca ${trn(YEKDEM.p)} $/MWh sabit fiyattan satıyor.`,`YEKDEM ${y}: ${on.length===1?"your site in Türkiye sells":`your ${on.length} sites in Türkiye sell`} at a fixed ${trn(YEKDEM.p)} $/MWh all year.`));}
+    if(on.length)news("🧾",()=>T(`YEKDEM ${y}: Türkiye'deki ${on.length} sahan yıl boyunca ${trn(YEKDEM.p)} $/MWh sabit fiyattan satıyor.`,`YEKDEM ${y}: ${on.length===1?"your site in Türkiye sells":`your ${on.length} sites in Türkiye sell`} at a fixed ${trn(YEKDEM.p)} $/MWh all year.`));}
   if(now>=Date.UTC(y,10,1)&&now<=deadlineOf(y)&&S.yekRem!==y){
     const ids=Object.keys(S.sites).filter(id=>yekEligible(id)&&!yekOn(id,y+1));
-    if(ids.length){S.yekRem=y;news("🗓️",T(`YEKDEM ${y+1} başvuruları 30 Kasım'a kadar: Türkiye'deki ${ids.length} sahan için saha panelinden karar ver (sabit ${trn(YEKDEM.p)} $/MWh ya da piyasa fiyatı).`,`YEKDEM ${y+1} applications are open until 30 November: decide for your ${ids.length===1?"site":`${ids.length} sites`} in Türkiye in the site panel (fixed ${trn(YEKDEM.p)} $/MWh or the market price).`));}}
+    if(ids.length){S.yekRem=y;news("🗓️",()=>T(`YEKDEM ${y+1} başvuruları 30 Kasım'a kadar: Türkiye'deki ${ids.length} sahan için saha panelinden karar ver (sabit ${trn(YEKDEM.p)} $/MWh ya da piyasa fiyatı).`,`YEKDEM ${y+1} applications are open until 30 November: decide for your ${ids.length===1?"site":`${ids.length} sites`} in Türkiye in the site panel (fixed ${trn(YEKDEM.p)} $/MWh or the market price).`));}}
 }

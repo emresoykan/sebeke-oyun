@@ -13,6 +13,7 @@ import { hasRenew } from "../market.js";
 import { renderFin } from "./finview.js";
 import { proOn, inTutorial } from "../tutorial.js";
 import { deskName, gopOnly, mktOn } from "../country.js";
+import { enqueue, onClosed } from "./modal.js";
 
 function skyColor(h){const st=[[0,"#1B2A4A"],[5,"#2A3A63"],[7,"#E59A6B"],[9,"#7FB3D9"],[13,"#9CCAE9"],[17,"#6E9CC9"],[19,"#D9845F"],[21,"#2D3B66"],[24,"#1B2A4A"]];
   let a=st[0],b=st[st.length-1];for(let i=0;i<st.length-1;i++)if(h>=st[i][0]&&h<=st[i+1][0]){a=st[i];b=st[i+1];break;}
@@ -20,6 +21,7 @@ function skyColor(h){const st=[[0,"#1B2A4A"],[5,"#2A3A63"],[7,"#E59A6B"],[9,"#7F
 function selMarket(){return selSite().mreg||"T";}
 export function drawChart(){
   const cv=document.getElementById("chart"),dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  if(!W||!H)return; // Piyasa sekmesi kapalı: sekme açılınca çizilir (main.js onTab)
   cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
   const k=selMarket(),M=D[k],CAP=priceCap(k),padT=34,padB=20,padL=8,padR=8,cw=(W-padL-padR)/24,bot=H-padB,ph=bot-padT;
   const mw=Math.max(5,S.plants.filter(p=>S.sites[p.t].mreg===k).reduce((a,p)=>a+p.mw,0)),sc=(ph*0.55)/mw;
@@ -54,9 +56,9 @@ function renderImpl(){
   const nw=netWorth();renderGoal(nw);
   // sıradaki basamağa ulaşıldıysa unvan ekranı (her render'da en çok bir basamak; sonuncusu oyunun hedefi)
   const mi=msDone();if(mi<MILESTONES.length&&nw>=MILESTONES[mi].v){S.ms=mi+1;if(MILESTONES[mi].v>=1e6)S.win1=1;if(S.ms===MILESTONES.length)S.won=true;save();
-    const m=MILESTONES[mi];setTimeout(()=>showWin(nw,S.ms<MILESTONES.length?m:null),50);}
+    const m=MILESTONES[mi];enqueue(done=>showWin(nw,S.ms<MILESTONES.length?m:null,done));}
   const cb=document.getElementById("captureBox");if(cb&&cb.hidden===proOn())cb.hidden=!proOn(); // capture oranı ilk satıştan sonra
-  const db=document.getElementById("deskBtn");db.disabled=!(hasRenew()||S.plants.some(p=>p.k==="batt"));db.textContent=deskName(); // Türkiye'de GÖP masası (country.js)
+  const db=document.getElementById("deskBtn");db.disabled=!(hasRenew()||S.plants.some(p=>p.k==="batt"));db.textContent=deskName(); // gün öncesi masası (country.js)
   updateButtons();drawChart();setGameClock(S.hour);
 }
 // Kademeli hedefler (config.js MILESTONES): geçilen basamak sayısı. Testler ve eski kayıtlar: S.won hepsini, S.win1 (eski 1 M$
@@ -73,9 +75,10 @@ function renderGoal(nw){
   if(l&&l.innerHTML!==lx)l.innerHTML=lx;
 }
 // Kazanma ekranı: oyunun hedefine (son basamak) ulaşınca özet; oyuncu devam edebilir ya da yeni oyuna başlayabilir
-// mid: ara basamak (MILESTONES): unvan, yalnızca devam düğmesi, sıradaki basamak hatırlatılır
-function showWin(nw,mid=null){
-  const d=document.getElementById("winDlg");if(!d||d.open)return;
+// mid: ara basamak (MILESTONES): unvan, yalnızca devam düğmesi, sıradaki basamak hatırlatılır. Pencere sırasıyla açılır
+// (modal.js): olay kartı ya da masa açıkken üstüne binmez; açıkken oyun bekler, kapanınca done()
+function showWin(nw,mid=null,done=()=>{}){
+  const d=document.getElementById("winDlg");if(!d||d.open)return done();
   const mw=S.plants.reduce((a,p)=>a+p.mw,0),cell=(k,v)=>`<div><small>${k}</small><b>${v}</b></div>`;
   const nx=mid&&MILESTONES[MILESTONES.indexOf(mid)+1],art=n=>(/^[aeiou]/i.test(n)?"an ":"a ")+n;
   d.innerHTML=(mid?T(`<h3>${mid.n} oldun</h3><p>Portföy değerin ${fmt$(nw)} oldu: ${fmt$(mid.v)} basamağını geçtin. Sıradaki hedef ${nx.n}, ${fmt$(nx.v)} portföy${nx.v>=GOAL?" (oyunun hedefi)":""}; yeni piyasalar ve kredili büyüme seni oraya taşır.</p>`,
@@ -86,7 +89,7 @@ function showWin(nw,mid=null){
     <div class="dlgbtns">${mid?"":`<button data-v="new">${T("Yeni oyun","New game")}</button>`}<button data-v="go" class="pri">${mid?T(`Devam et: ${fmt$(nx.v)} hedefi`,`Continue: ${fmt$(nx.v)} goal`):T("Devam et","Continue")}</button></div>`;
   d.querySelector('[data-v="go"]').onclick=()=>d.close();
   d.querySelector('[data-v="new"]')?.addEventListener("click",()=>{d.close();window.dispatchEvent(new CustomEvent("sebeke:reset"));});
-  window.dispatchEvent(new CustomEvent("sebeke:hold"));d.addEventListener("close",()=>window.dispatchEvent(new CustomEvent("sebeke:release")),{once:true});
+  onClosed(d,done);
   d.showModal();d.querySelector('[data-v="go"]').focus();
 }
 // İflas ekranı: oyun durur; kayıt dosyası yüklenebilir ya da yeni oyuna başlanır

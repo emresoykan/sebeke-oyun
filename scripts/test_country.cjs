@@ -1,7 +1,7 @@
 // Ülkeye özgü metinler (src/country.js) ve Türkiye'ye özgü kart/haberlerin koşulu. Sınanan: Almanya'daki sahanın panelinde
 // gerçek teklif bölgesi (Almanya–Lüksemburg, EPEX SPOT) ve Almanya'nın izin makamı (eyalet, BImSchG), "Avrupa piyasasına satar"
 // ve eski genel izin metninin olmaması; Türkiye sahasında Türkiye piyasası ve ÇED; diğer ülkelerin bölge, borsa ve izin
-// metinleri, tanımsız ülkede genel metin; gün öncesi masasının adı (yalnızca Türkiye: GÖP masası; Almanya: genel ad ve EPEX
+// metinleri, tanımsız ülkede genel metin; gün öncesi masasının adı (her yerde aynı; yalnızca Türkiye'de GÖP ve PTF terimleri; Almanya: genel ad ve EPEX
 // SPOT; karışık: genel ad, iki borsa) düğmede ve pencerede; yer adında "yakını … yakınındaki" ve "X yakını, X" yinelemesinin
 // olmaması (şehirler, deniz, yerel halk kartı); Türkiye'de sahası olmayan oyuncuya olay kartlarının (zorla 80 kez,
 // sabit tohumlu rastgelelikle) Türkiye'ye özgü bir şey göstermemesi ve yalnızca kendi piyasasını anması, bayram kartının
@@ -90,11 +90,11 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   const dM=await deskTxt();
   out.mix={name:co.deskName(),ex:co.deskExchanges(),btn:btn(),hyd:(S.news||[]).some(n=>/^Hidroloji 2027:/.test(n.t)),tag:(dM.t.match(/Gün öncesi piyasası[^\n]*/)||[""])[0].trim()};
   out.mixOk=out.mix.name==="Gün öncesi masası"&&out.mix.ex.includes("EPİAŞ")&&out.mix.ex.includes("EPEX SPOT")&&out.mix.hyd;
-  // 8) yalnızca Türkiye: GÖP masası; bayram haberi ve etiketi; YEKA kartı Kasım'da çıkar
+  // 8) yalnızca Türkiye: masa adı aynı (Gün öncesi masası), terimler GÖP ve PTF; bayram haberi ve etiketi; YEKA kartı Kasım'da çıkar
   ["DE1","DE2","DEP","DEW"].forEach(id=>{delete S.sites[id];});S.plants=S.plants.filter(q=>S.sites[q.t]);hud.render();
   const dT=await deskTxt();
   out.deskTR={name:co.deskName(),btn:btn(),tag:(dT.t.match(/Gün öncesi piyasası[^\n]*/)||[""])[0].trim()};
-  out.deskTROk=co.deskName()==="GÖP masası"&&btn()==="GÖP masası"&&dT.t.includes("Gün öncesi piyasası • EPİAŞ")&&/GÖP masası/.test(dT.t)&&dT.t.includes("PTF");
+  out.deskTROk=co.deskName()==="Gün öncesi masası"&&btn()==="Gün öncesi masası"&&dT.t.includes("Gün öncesi piyasası • EPİAŞ")&&/\(GÖP\)/.test(dT.t)&&dT.t.includes("PTF");
   S.news=[];S.dtNews=[];S.dayNo=nextBay()-1;step();hud.render();
   out.bayTR={news:(S.news||[]).filter(n=>/Bayramı: Türkiye'de talep düşük/.test(n.t)).length,lbl:document.getElementById("dayLbl").textContent,date:cal.fmtDate(cal.CAL.date)};
   S.dayNo=dayFor(2027,10,2);S.yekaY=null;S.hour=0;sim.newDay();await wait(200);const y2=document.getElementById("eventDlg");

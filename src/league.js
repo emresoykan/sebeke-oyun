@@ -68,7 +68,7 @@ async function start(code){
       api.watchFeed(code,r=>{LG.feed=r;
         // ilk anlık görüntü geçmiştir: bildirim üretme; sonra gelen, başkasına ait ve yeni duyurular haber bandına düşer
         r.forEach(f=>{if(seen.has(f.id))return;seen.add(f.id);
-          if(!first&&f.uid!==LG.uid&&f.at>=joinedAt-60000){const t=feedText(f);news("🏆",t,"league");toast(T("🏆 Lig","🏆 League"),t);}});
+          if(!first&&f.uid!==LG.uid&&f.at>=joinedAt-60000){const t=feedText(f);news("🏆",()=>feedText(f),"league");toast(T("🏆 Lig","🏆 League"),t);}});
         first=false;emit();},fail)];
     await push(true);
   }catch(e){fail(e);}

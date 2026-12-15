@@ -18,7 +18,7 @@ import { maybeEvent } from "./events.js";
 import { checkMissions } from "./missions.js";
 import { dayFx, celebrate, toast } from "./ui/fx.js";
 import { initWx, stepWx, forecast, sampleWx, clearFactor, setSeason } from "./weather.js";
-import { CAL, setCalendar, noonAmp, demandOf, seasonOf, fmtDate, doyOf, AYLAR } from "./calendar.js";
+import { CAL, setCalendar, noonAmp, demandOf, seasonOf, seasonNote, fmtDate, doyOf, AYLAR } from "./calendar.js";
 import { MREF, siteWx, clock, fleetWind } from "./wxsite.js";
 import { RENEW, PV, production, cspHeat, dayAhead, settle, deskSummary } from "./market.js";
 import { openDesk } from "./ui/desk.js";
@@ -35,13 +35,10 @@ import { gridDay } from "./grid.js";
 import { mktOn } from "./country.js";
 
 const site=id=>S.sites[id];
-const SEASON_NOTE=T({spr:"Kar erimesiyle HES'lere bol su geliyor, talep düşük: fiyatlar gevşer.",sum:"Uzun günler GES'i parlatıyor; sıcak hava akşam talebini artırır, Ege'de meltem esiyor.",aut:"Günler kısalıyor, yağışlar başlıyor.",win:"Kısa günler GES üretimini düşürür; fırtınalar ve kar artar, rüzgâr güçlenir, ısınma talebi fiyatları yükseltir."},
-  {spr:"Snowmelt brings plenty of water to hydro plants and demand is low: prices ease.",sum:"Long days make solar shine; hot weather lifts evening demand and the meltemi blows over the Aegean.",aut:"Days are getting shorter and the rains begin.",win:"Short days cut solar generation; storms and snow increase, the wind picks up and heating demand pushes prices up."});
-
 export function newDay(){
   // takvim ve mevsim: gün uzunluğu, güneş yüksekliği, hava sistemlerinin enlemi ve talep
   const prev=seasonOf(CAL.date);setCalendar(S.dayNo);setSeason(CAL.decl,doyOf(CAL.date));
-  const sn=seasonOf(CAL.date);if(S.dayNo>1&&sn.k!==prev.k&&S.seasonSeen!==sn.k){S.seasonSeen=sn.k;addLog(T(`${sn.i} ${sn.n} geldi (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`,`${sn.i} ${sn.n} has arrived (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`));toast(T(`${sn.i} ${sn.n} geldi`,`${sn.i} ${sn.n} has arrived`),SEASON_NOTE[sn.k]);news(sn.i,T(`${sn.n} geldi. ${SEASON_NOTE[sn.k]}`,`${sn.n} has arrived. ${SEASON_NOTE[sn.k]}`),"season");}
+  const sn=seasonOf(CAL.date);if(S.dayNo>1&&sn.k!==prev.k&&S.seasonSeen!==sn.k){S.seasonSeen=sn.k;addLog(T(`${sn.i} ${sn.n} geldi (${fmtDate(CAL.date)}). ${seasonNote(sn.k)}`,`${sn.i} ${sn.n} has arrived (${fmtDate(CAL.date)}). ${seasonNote(sn.k)}`));toast(T(`${sn.i} ${sn.n} geldi`,`${sn.i} ${sn.n} has arrived`),seasonNote(sn.k));news(sn.i,()=>{const z=seasonOf(CAL.date);return T(`${z.n} geldi. ${seasonNote(z.k)}`,`${z.n} has arrived. ${seasonNote(z.k)}`);},"season");}
   const fresh=S.newsDay!==S.dayNo;S.newsDay=S.dayNo; // sayfa yeniden yüklenince aynı günün haberleri ve rakip hamleleri tekrarlanmasın
   S.plants.forEach(p=>{if(!p.m&&S.sites[p.t])p.m=S.sites[p.t].mreg;}); // eski kayıt: santralin piyasası (proje ekonomisi)
   yekDay();hydDay();gridDay();cfdMigrate();eegMigrate();realNews();if(mktOn("T"))dayNews(CAL.date,S,news); // YEKDEM yıl geçişi ve son başvuru hatırlatması; yılın hidrolojisi; bağlantı kontenjanı; gerçek dünyadan tarihli haberler; Türkiye'nin tatil haberi (Türkiye'de sahası olana)
@@ -85,17 +82,17 @@ function dailyNews(){
   let warn=0;
   Object.values(S.sites).forEach(t=>{if(warn>=2)return;const ks=new Set(S.plants.filter(p=>site(p.t)===t).map(p=>p.k));if(!ks.size)return;
     let mx=0,hm=0,snow=false;for(let h=0;h<24;h++){const w=siteWx(t,h);if(w.hub>mx){mx=w.hub;hm=h;}if(w.snow)snow=true;}
-    if((ks.has("res")||ks.has("off")||ks.has("flo"))&&mx>25){news("⛈️",T(`Fırtına uyarısı: ${placeName(t)} için saat ${String(hm).padStart(2,"0")}:00 civarı ${mx.toFixed(0)} m/s rüzgâr bekleniyor, türbinler durabilir.`,`Storm warning: winds of ${mx.toFixed(0)} m/s expected at ${placeName(t)} around ${String(hm).padStart(2,"0")}:00; turbines may stop.`),"wx");warn++;}
-    else if((ks.has("ges")||ks.has("fpv")||ks.has("spv"))&&snow&&!(t.snowDays>0)){news("🌨️",T(`Kar uyarısı: ${placeName(t)} için kar bekleniyor, paneller örtülebilir.`,`Snow warning: snow expected at ${placeName(t)}; panels may get covered.`),"wx");warn++;}});
+    if((ks.has("res")||ks.has("off")||ks.has("flo"))&&mx>25){news("⛈️",()=>T(`Fırtına uyarısı: ${placeName(t)} için saat ${String(hm).padStart(2,"0")}:00 civarı ${mx.toFixed(0)} m/s rüzgâr bekleniyor, türbinler durabilir.`,`Storm warning: winds of ${mx.toFixed(0)} m/s expected ${placeName(t)} around ${String(hm).padStart(2,"0")}:00; turbines may stop.`),"wx");warn++;}
+    else if((ks.has("ges")||ks.has("fpv")||ks.has("spv"))&&snow&&!(t.snowDays>0)){news("🌨️",()=>T(`Kar uyarısı: ${placeName(t)} için kar bekleniyor, paneller örtülebilir.`,`Snow warning: snow expected ${placeName(t)}; panels may get covered.`),"wx");warn++;}});
   if(!S.rec)S.rec={};
   // fiyat haberleri oyuncunun santrali olan piyasalardan; Türkiye ayrıca orada sahası varsa ya da henüz hiç sahası yoksa
   const pm=S.plants.map(p=>site(p.t).mreg),mk=new Set(mktOn("T")?["T",...pm]:pm);
   mk.forEach(k=>{const pr=D[k].price,mx=Math.max(...pr),h=pr.indexOf(mx),r=S.rec[k];
     if(!r){S.rec[k]={max:mx,z:-99};return;}
-    if(mx>r.max){r.max=mx;if(S.dayNo>3)news("📈",T(`${REG[k].n} piyasasında rekor: saat ${String(h).padStart(2,"0")}:00 için ${Math.round(mx)} $/MWh.`,`Record in the ${REG[k].n} market: ${Math.round(mx)} $/MWh for ${String(h).padStart(2,"0")}:00.`),"price");}
+    if(mx>r.max){r.max=mx;if(S.dayNo>3)news("📈",()=>T(`${REG[k].n} piyasasında rekor: saat ${String(h).padStart(2,"0")}:00 için ${Math.round(mx)} $/MWh.`,`Record in the ${REG[k].n} market: ${Math.round(mx)} $/MWh for ${String(h).padStart(2,"0")}:00.`),"price");}
     const mn=Math.min(...pr);
-    if(mn<0&&!r.neg){r.neg=1;r.z=S.dayNo;news("📉",T(`${REG[k].n} piyasasında fiyat eksiye indi (${fmtP(mn)}): üreten para öder. GES ve RES bu saatlerde üretmez; batarya ve elektrolizör şebekeden elektrik alırken para kazanır.`,`The price in the ${REG[k].n} market went negative (${fmtP(mn)}): generators pay to produce. Solar and wind plants do not generate in these hours; batteries and electrolysers earn money while drawing power from the grid.`),"price");}
-    else if(pr.some(v=>v<=0.5)&&S.dayNo-r.z>=7){r.z=S.dayNo;news(mn<0?"📉":"☀️",mn<0?T(`${REG[k].n} piyasasında öğle fiyatı yine eksiye iniyor (${fmtP(mn)}): güneş ve rüzgâr arzı talebi aşıyor.`,`The midday price in the ${REG[k].n} market is going negative again (${fmtP(mn)}): solar and wind supply exceeds demand.`):T(`${REG[k].n} piyasasında öğle fiyatı sıfıra iniyor: güneş arzı talebi aşıyor.`,`The midday price in the ${REG[k].n} market is dropping to zero: solar supply exceeds demand.`),"price");}});
+    if(mn<0&&!r.neg){r.neg=1;r.z=S.dayNo;news("📉",()=>T(`${REG[k].n} piyasasında fiyat eksiye indi (${fmtP(mn)}): üreten para öder. GES ve RES bu saatlerde üretmez; batarya ve elektrolizör şebekeden elektrik alırken para kazanır.`,`The price in the ${REG[k].n} market went negative (${fmtP(mn)}): generators pay to produce. Solar and wind plants do not generate in these hours; batteries and electrolysers earn money while drawing power from the grid.`),"price");}
+    else if(pr.some(v=>v<=0.5)&&S.dayNo-r.z>=7){r.z=S.dayNo;news(mn<0?"📉":"☀️",()=>mn<0?T(`${REG[k].n} piyasasında öğle fiyatı yine eksiye iniyor (${fmtP(mn)}): güneş ve rüzgâr arzı talebi aşıyor.`,`The midday price in the ${REG[k].n} market is going negative again (${fmtP(mn)}): solar and wind supply exceeds demand.`):T(`${REG[k].n} piyasasında öğle fiyatı sıfıra iniyor: güneş arzı talebi aşıyor.`,`The midday price in the ${REG[k].n} market is dropping to zero: solar supply exceeds demand.`),"price");}});
 }
 
 // Haritadaki canlı görünüm için son oyun saatinin saha başına üretimi (MW; batarya şarjı eksi), satış geliri ($) ve o saatte
@@ -116,7 +113,7 @@ export function tick(){
     const sp=salePrice(m,p.k,h,pr);
     if(p.down){ // arızalı santral üretmez, işletme gideri sürer; GÖP'te sattığı miktar eksik üretim olarak dengesizliğe düşer
       const c=p.cm?p.cm[h]:0;if(c){cash+=c*sp;st.da+=c*sp;dev[m]=(dev[m]||0)-c;val[m]=(val[m]||0)-c*sp;}return;}
-    // kapasite ödemesi (support.js): depolama kullanılabilir olduğu her saat; GÖP masasında "boşta" batarya almaz
+    // kapasite ödemesi (support.js): depolama kullanılabilir olduğu her saat; gün öncesi masasında "boşta" batarya almaz
     if(DERATE[p.k]&&!(p.k==="batt"&&bm==="off")){const c=capDay(m,p.k,p.mw)/24;if(c){cash+=c;st.cap+=c;ac.r+=c;ac.cp=(ac.cp||0)+c;}}
     const w=siteWx(t,h);
     if(p.k==="hes"){if(w.snow)p.snowAcc=(p.snowAcc||0)+w.rain;else p.wetAcc=(p.wetAcc||0)+w.rain;}

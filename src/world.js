@@ -10,7 +10,7 @@ import { GHI, WS50 } from "./data/resource.js";
 import { urbanAt } from "./urban.js";
 import { landTR, coastKmTR, SHORE_KM } from "./coasttr.js";
 import { MARKETS, COAST_KM, SHALLOW_KM, FLOAT_KM } from "./config.js";
-import { EN } from "./i18n.js";
+import { isEN } from "./i18n.js";
 
 const R=6371, rad=Math.PI/180;
 export function km(lat1,lon1,lat2,lon2){const a=Math.sin((lat2-lat1)*rad/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin((lon2-lon1)*rad/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(a)));}
@@ -163,11 +163,15 @@ let CITY_EN=null;
 function cityEn(){if(CITY_EN)return CITY_EN;CITY_EN=new Map();
   for(const c of cities){const en=rowEn(c),k=c[1]+"|"+c[0];if(!CITY_EN.has(k))CITY_EN.set(k,en);if(!CITY_EN.has(c[0]))CITY_EN.set(c[0],en);}
   return CITY_EN;}
+// Ters çeviri (eski kayıtlardaki İngilizce haber metinleri, newsold.js): İngilizce şehir/ülke adından Türkçe ad
+let CITY_TR=null,LBL_TR=null;
+export function cityTr(en){if(!CITY_TR){CITY_TR=new Map();for(const c of cities){const e=rowEn(c);if(!CITY_TR.has(e))CITY_TR.set(e,c[0]);}}return CITY_TR.get(en)||en;}
+export function countryTr(en){if(!LBL_TR){LBL_TR=new Map();for(const [n,e] of LBL_EN)if(!LBL_TR.has(e))LBL_TR.set(e,n);}return LBL_TR.get(en)||en;}
 // şehir satırının görünen adı (harita etiketleri, arama)
-export const cityRowName=c=>EN?rowEn(c):c[0];
-export const countryName=(n,a3)=>EN?LBL_EN.get(A3_N.get(a3))||LBL_EN.get(n)||n:n;
+export const cityRowName=c=>isEN()?rowEn(c):c[0];
+export const countryName=(n,a3)=>isEN()?LBL_EN.get(A3_N.get(a3))||LBL_EN.get(n)||n:n;
 // en yakın şehir başka ülkede olabilir (sınır yakını): ülke koduyla bulunmazsa yalnızca adla (en kalabalık aynı adlı şehir)
-export const cityName=(n,a3)=>EN&&n?cityEn().get(a3+"|"+n)||cityEn().get(n)||n:n;
+export const cityName=(n,a3)=>isEN()&&n?cityEn().get(a3+"|"+n)||cityEn().get(n)||n:n;
 // sahanın ya da describe() sonucunun ülke ve şehir adı (o.a3 yoksa ülke kodu Türkçe ülke adından)
 export const countryOf=o=>o?countryName(o.country,o.a3):"";
 export const cityOf=o=>o?cityName(o.city,o.a3||N_A3.get(o.country)):"";
@@ -175,5 +179,5 @@ export const cityOf=o=>o?cityName(o.city,o.a3||N_A3.get(o.country)):"";
 // Kuveyt, Singapur …) ülke yinelenmez. Cümle içinde arkasına "yakınındaki" eklenmez: "yakını … yakınındaki" olur.
 // İngilizcede "near Hamburg, Germany" / "off Sylt (Germany)"
 export function placeName(t){
-  if(EN){const ci=cityOf(t),co=countryOf(t),c=co&&co!==ci?co:"";return t.sea?`off ${ci}${c?" ("+c+")":""}`:`near ${ci}${c?", "+c:""}`;}
+  if(isEN()){const ci=cityOf(t),co=countryOf(t),c=co&&co!==ci?co:"";return t.sea?`off ${ci}${c?" ("+c+")":""}`:`near ${ci}${c?", "+c:""}`;}
   const c=t.country&&t.country!==t.city?t.country:"";return t.sea?`${t.city} açıkları${c?" ("+c+")":""}`:`${t.city} yakını${c?", "+c:""}`;}
