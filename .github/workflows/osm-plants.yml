@@ -4,6 +4,8 @@
 # osmium ile yalnızca santraller ve rüzgâr türbinleri süzülür. Her kıta ayrı işte işlenir (en çok 4 iş aynı anda), ham
 # sonucunu yükler; son iş hepsini birleştirip ülke dosyalarını üretir. Başarısız bir kıta diğerlerini engellemez.
 # Elle (workflow_dispatch) ya da betik veya bu dosya değişince çalışır. Veri: © OpenStreetMap katkıcıları, ODbL 1.0.
+# names_only: veri yeniden üretilmez; Overpass'tan yalnızca İngilizce ya da Türkçe adı olan santraller sorgulanıp mevcut
+# satırlara ad eklenir (scripts/osm_names_en.py; birkaç MB, kıta dosyası indirilmez).
 name: OSM santral verisi
 
 on:
@@ -13,6 +15,11 @@ on:
         description: "Kıta verisini bu çalıştırmanın ham dosyalarından al (çalıştırma kimliği); boşsa yeniden indir"
         required: false
         default: ""
+      names_only:
+        description: "Yalnızca İngilizce adları ekle (veri yeniden üretilmez, Overpass; kıta dosyası indirilmez)"
+        type: boolean
+        required: false
+        default: false
   push:
     branches: [claude/vite-modular-game-hi6q24]
     paths: [scripts/build_osm_plants.py, .github/workflows/osm-plants.yml]
@@ -27,7 +34,7 @@ concurrency:
 
 jobs:
   extract:
-    if: ${{ !inputs.reuse_run }}
+    if: ${{ !inputs.reuse_run && !inputs.names_only }}
     runs-on: ubuntu-latest
     timeout-minutes: 150
     strategy:
@@ -47,7 +54,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -y -q osmium-tool && pip install osmium==4.3.1
       - name: İndir ve süz
         run: |
-          curl -fL --retry 5 --retry-delay 30 -o region.osm.pbf "https://download.geofabrik.de/${{ matrix.region }}-latest.osm.pbf"
+          curl -fL --retry 5 --retry-delay 30 --retry-all-errors -o region.osm.pbf "https://download.geofabrik.de/${{ matrix.region }}-latest.osm.pbf"
           ls -la region.osm.pbf
           osmium tags-filter region.osm.pbf nwr/power=plant n/generator:source=wind -o plants.osm.pbf --overwrite
           rm region.osm.pbf; ls -la plants.osm.pbf
@@ -61,7 +68,7 @@ jobs:
   # iptal edilen çalıştırmada birleştirme yapılmaz (eksik veri commit edilmesin); 8 kıtanın hepsi yoksa commit edilmez
   build:
     needs: extract
-    if: ${{ !cancelled() && (needs.extract.result == 'success' || inputs.reuse_run) }}
+    if: ${{ !cancelled() && !inputs.names_only && (needs.extract.result == 'success' || inputs.reuse_run) }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -98,3 +105,25 @@ jobs:
           git rm -q --ignore-unmatch public/data/plants-tr.json
           git add -A public/data/plants
           if git diff --cached --quiet; then echo "Değişiklik yok"; else git commit -m "OSM santral verisi güncellendi (dünya)"; git push origin "HEAD:${GITHUB_REF_NAME}"; fi
+
+  names:
+    if: ${{ inputs.names_only }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150  # sorgu bütçesi 120 dk + birleştirme
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 -u scripts/osm_names_en.py public/data/plants --save names-en.json.gz --budget 120
+      - uses: actions/upload-artifact@v4
+        with:
+          name: names-en
+          path: names-en.json.gz
+          retention-days: 7
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A public/data/plants
+          if git diff --cached --quiet; then echo "Değişiklik yok"; else git commit -m "OSM santral verisi: İngilizce adlar (Overpass)"; git push origin "HEAD:${GITHUB_REF_NAME}"; fi

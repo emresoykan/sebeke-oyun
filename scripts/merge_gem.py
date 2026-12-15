@@ -167,6 +167,9 @@ def gem_plants(units):
     op = plants_from(units); cl = plants_from(units, CLOSED)
     return list(op.values()), [p for k, p in cl.items() if k not in op]
 
+# santral adı: düz metin ya da [Türkçe, İngilizce] (build_osm_plants.py); eşleştirme ve sıralama Türkçe adla (eski davranış)
+nm = lambda v: v[0] if isinstance(v, list) else (v or "")
+
 def strip(rows, gone=()):
     """önceki GEM birleştirmesini geri al: yalnızca GEM satırlarını sil, eşleşenlerin OSM gücünü, katılanları ve kapandığı
     için çıkarılanları (gone) geri koy"""
@@ -177,7 +180,7 @@ def strip(rows, gone=()):
         if x.get("s") == "g": continue
         out.append(r[:3] + [x.get("om"), x.get("on", r[4]), r[5]]); out += [list(f) for f in x.get("f", [])]
     # sıra eşleştirmede eşitlikleri bozar: her çalıştırmada aynı olsun (betik aynı dosyada tekrar çalışınca aynı sonuç)
-    return sorted(out, key=lambda r: (-(r[3] or 0), r[0], r[1], r[2], r[4] or ""))
+    return sorted(out, key=lambda r: (-(r[3] or 0), r[0], r[1], r[2], nm(r[4])))
 
 def candidates(gem, osm):
     pairs = []
@@ -204,7 +207,7 @@ def candidates(gem, osm):
     return sorted(pairs)
 
 def merge(rows, gem, closed=()):
-    osm = [dict(i=i, lat=r[0], lon=r[1], k=r[2], mw=r[3], n=r[4], t=r[5]) for i, r in enumerate(rows)]
+    osm = [dict(i=i, lat=r[0], lon=r[1], k=r[2], mw=r[3], n=nm(r[4]), t=r[5]) for i, r in enumerate(rows)]
     pairs = candidates(gem, osm); gm, om = {}, {}
     for _, gi, oi, d, s in pairs:
         if gi in gm or oi in om: continue

@@ -4,6 +4,9 @@
 // Yeni kayıtlar iki dilli yazılır: başlık ve her madde T("Türkçe","English") ile (i18n.js); id'ler çevrilmez (görülen sürüm işareti onlara bakar).
 import { T } from "./i18n.js";
 export const NOTES=[
+  {id:"2026-12-15",t:T("Santral adları İngilizce","Plant names in English"),items:[
+    T("Gerçek santraller katmanında İngilizce oynarken santral adları İngilizce görünüyor: OpenStreetMap'te İngilizce adı olan 4.300'ü aşkın santral (ör. \"Zaporizhzhia Nuclear Power Plant\", \"Three Gorges Dam\", \"Kashiwazaki-Kariwa Nuclear Power Plant\"). İngilizce adı olmayanlar yerel adıyla kalır; Türkçe arayüzde adlar değişmedi.",
+      "In the real power plants layer, plant names are now shown in English when you play in English: more than 4,300 plants that have an English name in OpenStreetMap (e.g. \"Zaporizhzhia Nuclear Power Plant\", \"Three Gorges Dam\", \"Kashiwazaki-Kariwa Nuclear Power Plant\"). Plants without an English name keep their local name; names in the Turkish interface are unchanged.")]},
   {id:"2026-12-01.2",t:T("İngilizce çeviri tamamlandı","English translation complete"),items:[
     T("Oyunun tamamı İngilizce oynanabiliyor: saha paneli, olay kartları, görevler ve eğitim, gün öncesi masası, gün sonu raporu, Sözlük, sürüm notları, profil, lig ve bulut kayıt. Dil Ayarlar ▸ \"Dil / Language\"tan değişir.",
       "The whole game can now be played in English: site panel, event cards, missions and tutorial, day-ahead desk, end-of-day report, Glossary, release notes, profile, league and cloud save. Change the language in Settings ▸ \"Language / Dil\"."),
