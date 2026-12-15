@@ -3,7 +3,10 @@
 
 build_osm_plants.py adı iki dilli yazar ([Türkçe, İngilizce]); bu betik aynı sonucu tek dilli eski veriye kıta dosyalarını
 yeniden indirmeden verir. Overpass'tan yalnızca name:en ya da name:tr etiketi olan power=plant nesnelerinin adı ve merkezi
-sorgulanır (karo karo; başarısız karo dörde bölünür). Adlar build_osm_plants.py ile aynı kuralla hesaplanır; İngilizce adı
+sorgulanır (12 boylam dilimi; yalnızca sunucu sorguyu zaman aşımıyla reddederse dilim dörde bölünür). Ortak sunucu
+GitHub Actions'tan çoğu zaman HTTP 502/504 döndürüyor (15.12.2026: dört istekten yaklaşık biri başarılı; yedek sunuculardan
+geçerli yanıt gelmedi); bu yüzden yalnızca overpass-api.de, artan beklemeyle yeniden denenir. Süre bütçesi dolarsa alınan
+dilimlerle devam edilir, eksik dilimler yazdırılır. Adlar build_osm_plants.py ile aynı kuralla hesaplanır; İngilizce adı
 Türkçeden farklı olanlar ülke dosyalarındaki satırlara Türkçe adın birebir aynısı ve yakınlıkla (en çok 20 km, en yakını)
 eşlenir. Yalnızca ad alanı değişir. GEM birleştirmesinin katılan ("f") ve çıkarılan ("x") satırları da güncellenir, böylece
 merge_gem.py yeniden çalıştığında adlar korunur. world.json'daki satırlar da aynı kuralla güncellenir.
@@ -12,35 +15,53 @@ Kullanım: python3 scripts/osm_names_en.py public/data/plants [--save adlar.json
 GitHub Actions'ta çalışır (osm-plants.yml, names_only); bu oturumun ağından Overpass'a erişilemiyor.
 Veri: OpenStreetMap katkıcıları, ODbL 1.0.
 """
-import argparse, gzip, json, os, sys, time
+import argparse, gzip, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_osm_plants import fetch, km  # noqa: E402
+from build_osm_plants import UA, km  # noqa: E402
 
-START, MIN_STEP, MAX_KM = 30.0, 3.75, 20.0
+URL = "https://overpass-api.de/api/interpreter"
+BAND, MIN_STEP, MAX_KM = 30.0, 3.75, 20.0
+
+def fetch(q, deadline, tries=12):
+    """yanıt öğeleri; sunucu sorguyu zaman aşımıyla reddederse "split"; denemeler ya da süre biterse None.
+    429/502/503/504 sunucu yoğunluğu: artan beklemeyle aynı sorgu yeniden denenir"""
+    wait = 30
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(URL, data=urllib.parse.urlencode({"data": q}).encode(), headers=UA)
+            with urllib.request.urlopen(req, timeout=600) as r: d = json.load(r)
+            rem = d.get("remark", "")
+            if "error" in rem.lower(): print(f"    {rem[:160]}"); return "split"
+            return d["elements"]
+        except urllib.error.HTTPError as e:
+            print(f"    HTTP {e.code} (deneme {k + 1})")
+            if e.code == 400: print(e.read().decode("utf-8", "replace")[:800]); raise
+        except Exception as e:
+            print(f"    {e} (deneme {k + 1})")
+        if time.time() + wait > deadline: return None
+        time.sleep(wait); wait = min(240, wait * 2)
+    return None
 
 def query(s, w, n, e):
     b = f"({s},{w},{n},{e})"
     return f'[out:json][timeout:240];(nwr["power"="plant"]["name:en"]{b};nwr["power"="plant"]["name:tr"]{b};);out tags center;'
 
-def harvest():
-    """{(tür, kimlik): (enlem, boylam, Türkçe ad, İngilizce ad)}; başarısız karo kalırsa çıkış kodu 1"""
-    out, stack, failed, i = {}, [], [], 0
-    y = -90.0
-    while y < 90:
-        x = -180.0
-        while x < 180: stack.append((y, x, min(90.0, y + START), min(180.0, x + 2 * START))); x += 2 * START
-        y += START
-    stack.reverse()
+def harvest(budget):
+    """({(tür, kimlik): (enlem, boylam, Türkçe ad, İngilizce ad)}, alınamayan dilimler); budget dakika"""
+    out, failed, i, deadline = {}, [], 0, time.time() + budget * 60
+    stack = [(-90.0, float(x), 90.0, x + BAND) for x in range(-180, 180, int(BAND))][::-1]
     while stack:
         s, w, n, e = stack.pop(); i += 1
-        r = fetch(query(s, w, n, e)); time.sleep(1.5)
-        if r is None:
+        if time.time() > deadline: failed.append((s, w, n, e)); print(f"  [{i}] {s},{w},{n},{e}: süre bitti"); continue
+        r = fetch(query(s, w, n, e), deadline); time.sleep(5)
+        if r is None: failed.append((s, w, n, e)); print(f"  [{i}] {s},{w},{n},{e}: BAŞARISIZ"); continue
+        if r == "split":
             if n - s > MIN_STEP:
                 hy, hx = (n - s) / 2, (e - w) / 2
                 stack += [(s, w, s + hy, w + hx), (s, w + hx, s + hy, e), (s + hy, w, n, w + hx), (s + hy, w + hx, n, e)][::-1]
                 print(f"  [{i}] {s},{w},{n},{e}: bölünüyor"); continue
-            failed.append((s, w, n, e)); print(f"  [{i}] {s},{w},{n},{e}: BAŞARISIZ"); continue
+            failed.append((s, w, n, e)); print(f"  [{i}] {s},{w},{n},{e}: BAŞARISIZ (bölünemiyor)"); continue
         for el in r:
             t = el.get("tags", {}); c = el.get("center") or el
             if "lat" not in c: continue
@@ -48,7 +69,7 @@ def harvest():
             tr = (t.get("name:tr") or t.get("name") or t.get("name:en") or "").strip()[:80]
             en = (t.get("name:en") or t.get("name") or t.get("name:tr") or "").strip()[:80]
             out[(el["type"], el["id"])] = (c["lat"], c["lon"], tr, en)
-        if r: print(f"  [{i}] {s},{w},{n},{e}: {len(r)} öğe (toplam {len(out)})")
+        print(f"  [{i}] {s},{w},{n},{e}: {len(r)} öğe (toplam {len(out)})")
     return out, failed
 
 def patch(rows, idx, st):
@@ -70,15 +91,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("out", help="public/data/plants")
     ap.add_argument("--save", help="sorgu sonucunu yaz (json.gz)")
-    ap.add_argument("--load", help="sorgu yerine bu dosyayı oku (json.gz)"); a = ap.parse_args()
+    ap.add_argument("--load", help="sorgu yerine bu dosyayı oku (json.gz)")
+    ap.add_argument("--budget", type=float, default=120, help="sorgu süre bütçesi (dk)"); a = ap.parse_args()
     if a.load:
         els = [tuple(v) for v in json.load(gzip.open(a.load, "rt", encoding="utf-8"))["elements"]]; failed = []
     else:
-        t0 = time.time(); got, failed = harvest(); els = list(got.values())
-        print(f"Overpass: {len(els)} öğe, {round(time.time() - t0)} sn, başarısız karo {len(failed)}")
+        t0 = time.time(); got, failed = harvest(a.budget); els = list(got.values())
+        print(f"Overpass: {len(els)} öğe, {round(time.time() - t0)} sn; alınamayan dilim: {failed or 'yok'}")
     if a.save:
         with gzip.open(a.save, "wt", encoding="utf-8") as f: json.dump({"elements": els, "failed": failed}, f, ensure_ascii=False)
-    if failed: print("Başarısız karo var; veri değiştirilmedi"); sys.exit(1)
+    if not els: print("Hiç öğe alınamadı; veri değiştirilmedi"); sys.exit(1)
+    # eksik dilim varsa alınanlarla devam edilir (o dilimdeki satırların adı değişmez); eksikler yukarıda yazıldı
     idx = {}
     for la, lo, tr, en in els:
         if tr and en and en != tr: idx.setdefault(tr, []).append((la, lo, en))
