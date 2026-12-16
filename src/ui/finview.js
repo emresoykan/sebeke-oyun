@@ -1,6 +1,8 @@
-// --- Rapor sekmesi: proje ekonomisi (gerçek dünya karşılığı) ---
-// Her santral kaydı için kapasite faktörü, ortalama satış fiyatı, yatırım, LCOE, NPV, IRR ve geri ödeme; iskonto oranı
-// kaydırıcıyla değiştirilebilir (duyarlılık). Varsayımlar, formüller ve kısaltmalar açılır bölümde.
+// --- Rapor sekmesi: Gelişmiş bölüm (gerçek dünya ölçeği) ve banka kredileri (oyun parası) ---
+// Gelişmiş (index.html #advBox, kapalı başlar): her santral kaydı için kapasite faktörü, ortalama satış fiyatı, yatırım, LCOE,
+// NPV, IRR ve geri ödeme; iskonto oranı kaydırıcıyla değiştirilebilir (duyarlılık); proje finansmanı (borç, vergi, PPA) ve
+// kredilerin gerçekleşen DSCR'ı. Varsayımlar, formüller ve kısaltmalar açılır bölümde. Banka kredileri oyun parasıyla
+// olduğundan Gelişmiş'in dışında (#loanBox, yalnızca kredi varken).
 import { LOC, T } from "../i18n.js";
 import { proOn } from "../tutorial.js";
 import { S, save } from "../state.js";
@@ -18,10 +20,13 @@ const pct=v=>{if(v==null)return "—";const x=nf(v*100,1);return T("%"+x,x+"%");
 const yrs=v=>v==null?"—":nf(v,1)+T(" yıl"," years");
 const SHORT_T=T("Kısa veri dönemi: mevsimsellik yıllık değeri saptırabilir","Short data period: seasonality can distort the annual value");
 const NOPL=T("Henüz santral yok.","No plants yet.");
+// hiçbir santralin kaydı hesap için yeterli değilse tablo yerine tek satır (boş "—" tablosu gösterilmez)
+const NODATA=ps=>{const h=Math.max(0,...ps.map(p=>p.ac?p.ac.h:0));return T(`Henüz yeterli veri yok: hesap için bir santralin en az ${MIN_H/24} günlük üretimi gerekiyor (en uzun kayıt ${Math.floor(h/24)} gün).`,`Not enough data yet: the calculation needs at least ${MIN_H/24} days of generation from one plant (longest record ${Math.floor(h/24)} ${Math.floor(h/24)===1?"day":"days"}).`);};
 
 function rows(){
   const ps=S.plants.slice().sort((a,b)=>a.t.localeCompare(b.t)||a.k.localeCompare(b.k));
   if(!ps.length)return `<tr><td colspan="9" style="text-align:left;color:var(--muted)">${NOPL}</td></tr>`;
+  if(ps.every(p=>plantFinance(p).wait))return `<tr><td colspan="9" style="text-align:left;color:var(--muted)">${NODATA(ps)}</td></tr>`;
   return ps.map(p=>{
     const o=S.sites[p.t],f=plantFinance(p),name=`${o?placeName(o):p.t}<br><small class="mut">${TECH[p.k].n} ${p.mw} MW • ${eqName(p.k,tierOf(p))}</small>`;
     if(f.wait)return `<tr><td>${name}</td><td colspan="8" style="text-align:left;color:var(--muted)">${T(`Veri toplanıyor: ${Math.floor(f.h/24)}/${MIN_H/24} gün`,`Collecting data: ${Math.floor(f.h/24)}/${MIN_H/24} days`)}</td></tr>`;
@@ -43,6 +48,7 @@ const STRESS=0.2;
 function pfRows(){
   const ps=S.plants.slice().sort((a,b)=>a.t.localeCompare(b.t)||a.k.localeCompare(b.k));
   if(!ps.length)return `<p class="mut" style="margin:0">${NOPL}</p>`;
+  if(ps.every(p=>plantFinance(p).wait))return `<p class="mut" style="margin:0">${NODATA(ps)}</p>`;
   return ps.map(p=>{
     const o=S.sites[p.t],mk=o?.mreg,name=`<b>${o?placeName(o):p.t}</b> <small class="mut">${TECH[p.k].n} ${p.mw} MW</small>`;
     const pf0=plantFinance(p);if(pf0.wait)return `<div class="pfcard"><div>${name}</div><p class="mut" style="margin:4px 0 0">${T("Veri toplanıyor","Collecting data")}</p></div>`;
@@ -144,31 +150,46 @@ function assumptions(){
   </ul></details>`);
 }
 
-// Banka kredileri (oyun parasıyla): kalan anapara, günlük taksit, kalan gün, gerçekleşen DSCR; erken kapama
+// Banka kredileri (oyun parasıyla): kalan anapara, günlük taksit, kalan gün; erken kapama. ⚠: santralin gerçekleşen nakit
+// akışı taksiti karşılamıyor (DSCR < 1; sayı Gelişmiş'te)
 function loanRows(){
-  const L=S.loans||[];if(!L.length)return `<p class="mut">${T(`Kredi yok. Santral kurarken "Kredili" düğmesiyle yatırımın bir kısmını bankadan karşılayabilirsin.`,`No loans. When building a plant, use the "With loan" button to have the bank cover part of the investment.`)}</p>`;
-  return `<div style="overflow-x:auto"><table class="fint"><thead><tr><th>${T("Santral","Plant")}</th><th>${T("Kalan anapara","Remaining principal")}</th><th>${T("Günlük taksit","Daily instalment")}</th><th>${T("Kalan","Remaining")}</th><th title="${T("Gerçekleşen günlük nakit akışı ÷ günlük taksit (sahada o teknolojideki tüm krediler)","Actual daily cash flow ÷ daily instalment (all loans for that technology on the site)")}">DSCR</th><th></th></tr></thead><tbody>${L.map(x=>{
-    const o=S.sites[x.t],d=loanDSCR(x);
-    return `<tr><td>${o?placeName(o):"—"} ${TECH[x.k].n}<small class="mut"> • ${T(`%${nf(x.R*100,1)} yıllık`,`${nf(x.R*100,1)}% a year`)}</small></td><td>${fmt$(x.bal)}</td><td>${fmt$(dueOf(x))}${x.g>0?`<small class="mut"> ${T(`faiz, ${x.g} gün ödemesiz`,`interest only, ${x.g===1?"1 day":`${x.g} days`} without repayment`)}</small>`:""}</td><td>${T(`${x.left} gün`,x.left===1?"1 day":`${x.left} days`)}</td><td>${d==null?"—":nf(d,2)+(d<1?" ⚠":"")}</td><td><button type="button" data-pre="${x.id}" ${S.money<x.bal?"disabled":""}>${T("Kapat","Repay")}</button></td></tr>`;}).join("")}</tbody></table></div>
+  const L=S.loans||[];
+  return `<div style="overflow-x:auto"><table class="fint"><thead><tr><th>${T("Santral","Plant")}</th><th>${T("Kalan anapara","Remaining principal")}</th><th>${T("Günlük taksit","Daily instalment")}</th><th>${T("Kalan","Remaining")}</th><th></th></tr></thead><tbody>${L.map(x=>{
+    const o=S.sites[x.t],d=loanDSCR(x),w=d!=null&&d<1?` <span class="neg" title="${T("Santralin nakit akışı taksiti karşılamıyor; fark nakitten ödeniyor","The plant's cash flow does not cover the instalment; the difference is paid from cash")}">⚠</span>`:"";
+    return `<tr><td>${o?placeName(o):"—"} ${TECH[x.k].n}<small class="mut"> • ${T(`%${nf(x.R*100,1)} yıllık`,`${nf(x.R*100,1)}% a year`)}</small></td><td>${fmt$(x.bal)}</td><td>${fmt$(dueOf(x))}${w}${x.g>0?`<small class="mut"> ${T(`faiz, ${x.g} gün ödemesiz`,`interest only, ${x.g===1?"1 day":`${x.g} days`} without repayment`)}</small>`:""}</td><td>${T(`${x.left} gün`,x.left===1?"1 day":`${x.left} days`)}</td><td><button type="button" data-pre="${x.id}" ${S.money<x.bal?"disabled":""}>${T("Kapat","Repay")}</button></td></tr>`;}).join("")}</tbody></table></div>
     <p class="mut">${T(`Toplam borç ${fmt$(totalDebt())}, günlük taksit ${fmt$(dailyDS())}. Portföy değeri borç düşülerek hesaplanır. Vade ve faiz ekonomik zaman ölçeğiyle çevrilir: 1 yıl ≈ ${nf(ECON_YEAR,1)} oyun günü. ⚠: santralin nakit akışı taksiti karşılamıyor, fark nakitten ödeniyor.`,`Total debt ${fmt$(totalDebt())}, daily instalment ${fmt$(dailyDS())}. Portfolio value is calculated net of debt. Term and interest are converted on the economic time scale: 1 year ≈ ${nf(ECON_YEAR,1)} game days. ⚠: the plant's cash flow does not cover the instalment; the difference is paid from cash.`)}</p>`;
+}
+// Gelişmiş: oyundaki kredilerin gerçekleşen DSCR'ı (günlük nakit akışı ÷ günlük taksit; oran, birimsiz)
+function dscrRows(){
+  const L=S.loans||[];if(!L.length)return `<p class="mut" style="margin:0">${T(`Kredi yok. Santral kurarken "Kredili" düğmesiyle yatırımın bir kısmını bankadan karşılayabilirsin.`,`No loans. When building a plant, use the "With loan" button to have the bank cover part of the investment.`)}</p>`;
+  const r=L.map(x=>{const o=S.sites[x.t],d=loanDSCR(x);return d==null?null:`<tr><td>${o?placeName(o):"—"} ${TECH[x.k].n}</td><td class="${d<1?"neg":""}">${nf(d,2)}${d<1?" ⚠":""}</td></tr>`;}).filter(Boolean);
+  if(!r.length)return `<p class="mut" style="margin:0">${T(`Henüz yeterli veri yok: DSCR için kredili santralin en az ${MIN_H/24} günlük üretimi gerekiyor.`,`Not enough data yet: DSCR needs at least ${MIN_H/24} days of generation from the loan-financed plant.`)}</p>`;
+  return `<div style="overflow-x:auto"><table class="fint"><thead><tr><th>${T("Santral","Plant")}</th><th title="${T("Gerçekleşen günlük nakit akışı ÷ günlük taksit (sahada o teknolojideki tüm krediler)","Actual daily cash flow ÷ daily instalment (all loans for that technology on the site)")}">DSCR</th></tr></thead><tbody>${r.join("")}</tbody></table></div>`;
+}
+// Banka kredileri kutusu (Gelişmiş dışında, oyun parasıyla): yalnızca kredi varken görünür
+let loansHtml="";
+export function renderLoans(){
+  const box=document.getElementById("loanBox"),el=document.getElementById("loans");if(!box||!el)return;
+  const on=!!(S.loans&&S.loans.length);if(box.hidden===on)box.hidden=!on;if(!on){if(loansHtml){loansHtml="";el.innerHTML="";}return;}
+  const h=loanRows();if(h!==loansHtml){loansHtml=h;el.innerHTML=h;}
+  if(!el.dataset.on){el.dataset.on="1";el.addEventListener("click",e=>{const b=e.target.closest("button[data-pre]");if(!b)return;if(prepay(+b.dataset.pre)){save();render();renderFin();}});}
 }
 
 export function renderFin(){
   const el=document.getElementById("fin");if(!el)return;
-  // ilk satışa kadar gizli; sonra kısa bir açıklama ve kapalı "Uzman ayrıntıları" (tutorial.js)
+  renderLoans();
+  // ilk satışa kadar yalnızca kısa bir açıklama (tutorial.js); bölümün kendisi (Gelişmiş) kapalı başlar
   if(!proOn()){if(el.dataset.init!=="0"){el.dataset.init="0";el.innerHTML=`<p class="mut" style="margin:0">${T(`İlk satışından sonra burada santralinin ömür boyu ekonomisi hesaplanır: yatırımın kaç yılda geri döner, MWh başına maliyetin ne olur.`,`After your first sale, your plant's lifetime economics are calculated here: how many years the investment takes to pay back, and what your cost per MWh is.`)}</p>`;}return;}
   if(el.dataset.init!=="1"){el.dataset.init="1";
-    el.innerHTML=`<p class="mut pfnote" style="margin-top:0">${T(`Santralinin gerçekleşen üretimi ve satış fiyatıyla, aynı santralin gerçek dünyada ömrü boyunca ne kazandıracağı tahmin edilir. Terimlerin açıklaması tablonun altında.`,`Using your plant's actual generation and selling price, this estimates what the same plant would earn over its lifetime in the real world. The terms are explained below the table.`)}</p>
-      <details class="expert"><summary>${T(`Uzman ayrıntıları: LCOE, NPV, IRR, PPA ve kredi`,`Expert details: LCOE, NPV, IRR, PPA and loans`)}</summary>
+    el.innerHTML=`<p class="pfnote scale" style="margin-top:0">${T(`<b>Bu bölüm gerçek dünya ölçeğindedir (M$).</b> Aynı santral gerçekte kurulsaydı yatırımı ve ömür boyu getirisi ne olurdu, onu gösterir: üretim ve satış fiyatı oyunda gerçekleşen değerler, maliyetler gerçek dünya varsayımları. Oyundaki bütçen (b$) bu tutarların çok küçük bir kesridir (${scaleNote()}); oyun parası bu bölümde kullanılmaz. Terimlerin açıklaması tablonun altında.`,`<b>This section is at real-world scale (M$).</b> It shows what the investment and lifetime return would be if the same plant were built in reality: generation and selling price are the values achieved in the game, costs are real-world assumptions. Your in-game budget (k$) is a very small fraction of these amounts (${scaleNote()}); game money is not used in this section. The terms are explained below the table.`)}</p>
       <label class="finw">${T("İskonto oranı (WACC):","Discount rate (WACC):")} <b id="finW"></b><input type="range" min="4" max="16" step="0.5" value="${wacc*100}" aria-label="${T("İskonto oranı (WACC), yüzde","Discount rate (WACC), percent")}"></label>
-      <p class="mut pfnote">${T(`<b>Bu tablo gerçek dünya ölçeğindedir (M$).</b> Aynı santral gerçekte kurulsaydı yatırım ve getirisi ne olurdu, onu gösterir; oyundaki bütçen (b$) bu tutarların çok küçük bir kesridir (${scaleNote()}). Üretim ve satış fiyatı oyunda gerçekleşen değerlerdir. Oyun parası yalnızca aşağıdaki Banka kredileri bölümündedir.`,`<b>This table is at real-world scale (M$).</b> It shows what the investment and return would be if the same plant were built in reality; your in-game budget (k$) is a very small fraction of these amounts (${scaleNote()}). Generation and selling price are the values achieved in the game. Game money appears only in the Bank loans section below.`)}</p>
       <div style="overflow-x:auto"><table class="fint"><thead><tr><th>${T("Santral","Plant")}</th><th>CF</th><th>${T("Ort. satış fiyatı","Avg. selling price")}</th><th title="${T("Gerçek dünya karşılığı","Real-world equivalent")}">${T("Yatırım (gerçek)","Investment (real)")}</th><th>LCOE</th><th>NPV</th><th>IRR</th><th>${T("Geri ödeme","Payback")}</th><th>${T("Veri","Data")}</th></tr></thead><tbody id="finRows"></tbody></table></div>
       ${assumptions()}
       <h3 class="pfh">${T("Proje finansmanı","Project finance")} <small class="mut">${T("borç, vergi ve satış sözleşmesi","debt, tax and sales contract")}</small></h3>
       <p class="mut pfnote">${T(`Her santral iki yapıyla: <b>Spot</b>, tüm üretimi piyasaya satar; <b>PPA</b>, ilk yıllarda sabit fiyatla satar, karşılığında banka daha çok borç verir. Alttaki stres satırları spot fiyatın %${STRESS*100} düştüğü kötü senaryodur (borç baz senaryoyla boyutlanır).`,`Each plant is shown in two structures: <b>Spot</b> sells all generation on the market; <b>PPA</b> sells at a fixed price in the first years, and in return the bank lends more. The stress rows below are a bad scenario in which the spot price falls ${STRESS*100}% (debt is sized on the base scenario).`)}</p>
       <div id="pfRows" class="pfbox"></div>
-      <h3 class="pfh">${T("Banka kredileri","Bank loans")} <small class="mut">${T("oyun parasıyla","in game money")}</small></h3>
-      <div id="loanRows"></div>
+      <h3 class="pfh">${T("Oyundaki kredilerin DSCR'ı","DSCR of your in-game loans")} <small class="mut">${T("gerçekleşen nakit akışı ÷ taksit","actual cash flow ÷ instalment")}</small></h3>
+      <div id="dscrRows"></div>
       <details class="findet"><summary>${T(`Finansman varsayımları ve hesap yöntemi`,`Financing assumptions and method`)}</summary>
         ${pfInputs()}
         <p>${T("<b>Hesap</b> (yıllık, gerçek dünya ölçeğinde)","<b>Method</b> (annual, at real-world scale)")}</p>
@@ -180,16 +201,15 @@ export function renderFin(){
           <li>${T(`Stres senaryosu: borç baz senaryoyla boyutlanır, gerçekleşen spot fiyat %${STRESS*100} düşer; PPA yıllarının fiyatı değişmez. ⚠, DSCR'ın 1'in altına indiği (nakdin taksiti karşılamadığı) yıl olduğunu gösterir. Stresin ilk yıllarda yarattığı vergi zararı sonraki yılların vergisini azalttığı için en düşük DSCR bazen baz senaryodan yüksek çıkabilir.`,`Stress scenario: debt is sized on the base scenario, and the achieved spot price falls ${STRESS*100}%; the price in PPA years does not change. ⚠ shows that there is a year in which DSCR falls below 1 (cash does not cover the instalment). Because the tax loss the stress creates in the first years reduces tax in later years, the minimum DSCR can sometimes come out higher than in the base scenario.`)}</li>
         </ul>
         <p class="mut">${T(`Hariç: inşaat dönemi ve inşaat faizi, kredi komisyonları, borç servis rezervi, kur riski (her şey USD), enflasyon, temettü kısıtları. Faiz tabanı ve vergi oranları kaynaklıdır; kredi marjı, borç oranı, vade, DSCR hedefleri, amortisman süresi ve PPA koşulları doğrulanmamış varsayımlardır. Değerler bu tarayıcıda saklanır.`,`Excluded: construction period and construction interest, loan fees, debt service reserve, currency risk (everything in USD), inflation, dividend restrictions. The base interest rate and tax rates are sourced; loan margin, gearing, term, DSCR targets, depreciation period and PPA terms are unverified assumptions. Values are stored in this browser.`)}</p>
-      </details></details>`;
+      </details>`;
     // kaydırıcı yalnızca tabloyu yeniler (sürükleme kesilmez): iskonto oranına duyarlılık
     el.querySelector('input[type="range"]').oninput=e=>{setWacc(+e.target.value/100);renderFin();};
     // finansman varsayımları: geçerli sayı girilince tablo yenilenir (giriş kutuları yeniden çizilmez)
     el.querySelectorAll("input[data-pf]").forEach(inp=>inp.oninput=()=>{const v=+inp.value;if(inp.value!==""&&isFinite(v)&&v>=+inp.min&&v<=+inp.max){setPf(inp.dataset.pf,v);el.querySelector("#pfRows").innerHTML=pfRows();}});
-    el.addEventListener("click",e=>{const b=e.target.closest("button[data-pre]");if(!b)return;if(prepay(+b.dataset.pre)){save();render();renderFin();}});
     el.querySelector(".pfreset").onclick=()=>{resetPf();el.querySelectorAll("input[data-pf]").forEach(i=>i.value=pf[i.dataset.pf]);el.querySelector("#pfRows").innerHTML=pfRows();};
   }
   {const x=nf(wacc*100,1);el.querySelector("#finW").textContent=T("%"+x,x+"%");}
   el.querySelector("#finRows").innerHTML=rows();
   el.querySelector("#pfRows").innerHTML=pfRows();
-  el.querySelector("#loanRows").innerHTML=loanRows();
+  el.querySelector("#dscrRows").innerHTML=dscrRows();
 }

@@ -39,6 +39,7 @@ const r=await p.evaluate(async([u,DAYS])=>{const imp=n=>import(u.find(x=>new URL
   for(let h=0;h<24;h++){const e0=off.ac?off.ac.e:0,r0=off.ac?off.ac.r:0,c0=off.ac?(off.ac.cf||0):0,pr=st.D.E.price[h];sim.tick();close();
     const de=off.ac.e-e0,dr=off.ac.r-r0,dc=(off.ac.cf||0)-c0;if(de>0){if(!near(dr,de*122,1e-9))bad++;if(!near(dc,de*(122-pr),1e-6))bad++;if(pr>122)neg++;else pos++;}sumX+=dc;}
   if(off.ac.e>e00)break;}
+  sumX*=(await imp("config.js")).GELIR_K; // gün toplamı gelir çarpanıyla, santral kaydı ölçeksiz
   out.day={bad,cfd:S.last.cfd,sumX,pos,neg,e:off.ac.e};out.dayOk=bad===0&&near(S.last.cfd,sumX,1e-9)&&off.ac.e>0;
   out.report=((document.getElementById("report")||{}).innerText||"").includes("Fark sözleşmesi");
   // N gün işlet: desteksiz (piyasa) ve destekli IRR (%10 ve %7,5)

@@ -147,19 +147,42 @@ dialog#profileDlg::backdrop{background:rgba(5,10,15,.55)}
 .eqtabs button{padding:6px 12px;font-size:.85rem}
 .eqtabs button.on{background:var(--cf,var(--c));border-color:var(--cf,var(--c));color:var(--co,var(--on-c))}
 .eqcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.eqcard{display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.eqcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:1px solid var(--line);border-radius:12px;padding:9px 10px;background:var(--bg);text-align:left;font-weight:400}
+.eqprice{font-weight:800;font-size:.86rem;margin-top:auto}
 .eqcard.t-pre{border-color:var(--warn)}
+.eqcard.on{border:2px solid var(--ink);padding:8px 9px;background:var(--surface)}
+.eqcard.on .eqtier::after{content:" ✓";color:var(--ink)}
 .eqtier{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .t-pre .eqtier{color:var(--warn-t)}
 .eqname{font-weight:800;font-size:.92rem;line-height:1.2}
 .eqspec{font-size:.75rem;color:var(--muted);line-height:1.3;flex:1}
 .eqstats{display:grid;grid-template-columns:1fr auto;gap:1px 6px;font-size:.76rem;margin:4px 0}
 .eqstats span{color:var(--muted)}
-.eqcard button{margin-top:auto;padding:8px 6px;font-size:.84rem}
-.eqcard button.loan{margin-top:0;background:transparent;color:var(--ink);border:1px solid var(--c)}
+/* kurulum adımları: 1 teknoloji, 2 kademe, 3 onay */
+.step{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.stn{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--surface);font-size:.72rem;letter-spacing:0}
+.eqbuild>.step:first-child,.eqbuild>.sitefull+.step{margin-top:10px}
+.eqtab{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:4px}
+.eqtab th,.eqtab td{padding:3px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.eqtab th[scope=row]{text-align:left;font-weight:500;color:var(--muted)}.eqtab thead th{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+.eqtab thead th.t-pre{color:var(--warn-t)}
+.eqspecs{margin:6px 0 0;padding-left:16px;font-size:.76rem;color:var(--muted);line-height:1.35}
+.eqgo{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.eqsum{font-weight:700;font-size:.9rem;margin-bottom:8px}.eqsum small{font-weight:400;color:var(--muted)}
+.eqbtns{display:flex;flex-wrap:wrap;gap:8px}.eqbtns button{flex:1 1 140px}
+.eqbtns button.loan{background:transparent;color:var(--ink);border:1px solid var(--c)}
+.eqtabs .rst{font-size:.8em}
+/* katlanır bölümler (saha paneli): işaret ▸/▾ */
+details.more{margin-top:8px}
+details.more>summary{cursor:pointer;font-size:.8rem;font-weight:700;color:var(--link);min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+details.more>summary::-webkit-details-marker,details.wx>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"▸";color:var(--muted)}details.more[open]>summary::before{content:"▾"}
+details.more .eqnote{margin-top:2px}
+.rec{margin:2px 0 8px;padding:7px 10px;border-radius:10px;background:var(--bg);font-size:.84rem;line-height:1.35}
+.rec.weak{border-left:3px solid var(--warn)}
 .loannote b{color:var(--ink)}
 .eqnote{font-size:.74rem;color:var(--muted);margin-top:6px}
-@media (max-width:560px){ .eqcards{grid-template-columns:1fr} .pspecs,.pach{grid-template-columns:1fr} }
+@media (max-width:560px){ .pspecs,.pach{grid-template-columns:1fr} }
 
 /* görev çubuğu */
 .mission{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--batt);border-radius:12px;padding:10px 12px;margin-bottom:10px}
@@ -206,6 +229,8 @@ dialog#eventDlg::backdrop{background:rgba(5,10,15,.6)}
 /* hava durumu */
 .wx{margin:6px 0 8px;padding:8px 10px;border-radius:10px;background:var(--bg)}
 .wxnow{display:flex;align-items:center;gap:8px;font-size:.86rem}
+details.wx>summary{cursor:pointer;list-style:none;min-height:32px}
+details.wx>summary::after{content:"▸";margin-left:auto;color:var(--muted);padding-left:6px}details.wx[open]>summary::after{content:"▾"}
 .wxi{font-size:1.4rem;line-height:1}
 .wxfc{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin-top:6px;text-align:center}
 .wxfc div{display:flex;flex-direction:column;align-items:center;font-size:.95rem;line-height:1.15}
@@ -551,7 +576,7 @@ dialog.confirm p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
   /* panel geniş ekranda büyür (rapor tabloları sığsın): en az 400, en çok 540 piksel */
   .stage{display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,32vw,540px);gap:14px;align-items:start}
   /* proje ekonomisinin uzman ayrıntıları (9 sütunlu tablolar) açıkken panel genişler */
-  .stage:has(#fin details.expert[open]){grid-template-columns:minmax(0,1fr) clamp(400px,46vw,680px)}
+  .stage:has(#advBox[open]){grid-template-columns:minmax(0,1fr) clamp(400px,46vw,680px)}
   .mapwrap{height:calc(100dvh - 256px);min-height:440px;position:sticky;top:12px}
   .side{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding-right:2px}
   .tabs{position:sticky;top:0;z-index:2}
@@ -696,13 +721,13 @@ a.btnlink:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
 @keyframes mdone{0%{box-shadow:0 0 0 0 rgba(60,196,149,.0);background:var(--surface)}25%{box-shadow:0 0 0 3px rgba(60,196,149,.8);background:rgba(60,196,149,.14)}100%{box-shadow:0 0 0 0 rgba(60,196,149,0);background:var(--surface)}}
 /* vurgulanan kontrol: body[data-tut] anahtarı (panel yeniden çizilse de geçerli) */
 body[data-tut="pick"] #potBtn,body[data-tut="land"] #panel button[data-a="land"],body[data-tut="permit"] #panel button[data-a="permit"],
-body[data-tut="tech"] #panel .eqtabs button,body[data-tut="build"] #panel .eqcard.t-std button[data-a="build"]:not(.loan),
+body[data-tut="tech"] #panel .eqtabs button,body[data-tut="build"] #panel .eqgo button[data-a="build"]:not(.loan),
 body[data-tut="speed"] .speedgrp [data-sp="3"],body[data-tut="resume"] #pauseBtn,body[data-tut="report"] .tabs [data-tab="rapor"]{animation:tutpulse 1.6s ease-in-out infinite;position:relative;z-index:1}
 @keyframes tutpulse{0%,100%{box-shadow:0 0 0 0 rgba(242,180,44,0)}50%{box-shadow:0 0 0 4px rgba(242,180,44,.9)}}
 @media (prefers-reduced-motion: reduce){
   .mission.mdone{animation:none}
   body[data-tut="pick"] #potBtn,body[data-tut="land"] #panel button[data-a="land"],body[data-tut="permit"] #panel button[data-a="permit"],
-  body[data-tut="tech"] #panel .eqtabs button,body[data-tut="build"] #panel .eqcard.t-std button[data-a="build"]:not(.loan),
+  body[data-tut="tech"] #panel .eqtabs button,body[data-tut="build"] #panel .eqgo button[data-a="build"]:not(.loan),
   body[data-tut="speed"] .speedgrp [data-sp="3"],body[data-tut="resume"] #pauseBtn,body[data-tut="report"] .tabs [data-tab="rapor"]{animation:none;box-shadow:0 0 0 3px rgba(242,180,44,.9)}}
 .status.tutspot{font-weight:600}
 /* izin reddinden sonra başvuru yolları */
@@ -713,6 +738,20 @@ body[data-tut="speed"] .speedgrp [data-sp="3"],body[data-tut="resume"] #pauseBtn
 @media (max-width:420px){.popts{grid-template-columns:1fr}}
 /* Uzman ayrıntıları (rapor, proje ekonomisi) */
 details.expert{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+/* Rapor: Gelişmiş (gerçek dünya ölçeği) kapalı başlar; başlığı h2 gibi */
+details.adv{margin:20px 0 8px}
+details.adv>summary{cursor:pointer;font-size:1.05rem;font-weight:800;min-height:36px;padding:4px 0}
+details.adv>summary small{display:block;font-size:.75rem;font-weight:500;margin:2px 0 0 1.1em}
+details.adv[open]>summary{margin-bottom:8px}
+.readouts.today{margin:0;grid-template-columns:repeat(2,1fr)}
+/* gün sonu raporu: dar ekranda ve 3D görünümün yan panelinde sütun başlığı kısalır ("Piyasa değeri" → "Piyasa") */
+#report .ths{display:none}
+@media (max-width:560px){#report .thl{display:none}#report .ths{display:inline}}
+body.view3d #report .thl{display:none}body.view3d #report .ths{display:inline}
+#loans>p.mut{font-size:.78rem;margin:6px 0 0}
+#loans .fint td{white-space:normal}#loans .fint td:first-child{min-width:96px}
+.readouts.today .ro b{display:block}
+.tnote{margin:8px 0 0;font-size:.74rem}
 details.expert>summary{cursor:pointer;font-weight:700;font-size:.88rem;min-height:36px;display:flex;align-items:center}
 /* ilk satış kartı */
 dialog.firstdlg{width:min(480px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--surface);color:var(--ink)}

@@ -50,7 +50,8 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   S.eeg={E:{mo:mo-1,s:[40*10,10],w:[70*5,5]}};dg.eegE=1000;dw.eegE=500;const a0={mp:dg.ac.mp||0,mq:dg.ac.mq||0,mv:dg.ac.mv||0,r:dg.ac.r},w0={mp:dw.ac?dw.ac.mp||0:0},m0=S.money;
   S.hour=0;sim.newDay();close();const expG=1000*(aw-40);
   out.pay={mp:st.D.st.mp,expG,dmp:dg.ac.mp-a0.mp,dmq:dg.ac.mq-a0.mq,dmv:dg.ac.mv-a0.mv,dr:dg.ac.r-a0.r,dw:(dw.ac.mp||0)-w0.mp,dwq:dw.ac.mq,reset:[dg.eegE,dw.eegE],last:S.eegLast.E,newMo:S.eeg.E.mo===mo,log:(S.log||[]).slice(0,3).map(x=>typeof x==="string"?x:x.m||x.t||JSON.stringify(x)).join(" | ")};
-  out.payOk=near(st.D.st.mp,expG,1e-9)&&near(out.pay.dmp,expG,1e-9)&&out.pay.dmq===1000&&near(out.pay.dmv,40000,1e-9)&&near(out.pay.dr,expG,1e-9)&&out.pay.dw===0&&out.pay.dwq===500&&dg.eegE===0&&dw.eegE===0&&S.eegLast.E.mo===mo-1&&near(S.eegLast.E.mv.ges,40)&&out.pay.newMo;
+  const K=(await imp("config.js")).GELIR_K; // nakit ve gün toplamı gelir çarpanıyla (balance.js), santral kaydı ölçeksiz
+  out.pay.dayMp=expG*K;out.payOk=near(st.D.st.mp,expG*K,1e-9)&&near(out.pay.dmp,expG,1e-9)&&out.pay.dmq===1000&&near(out.pay.dmv,40000,1e-9)&&near(out.pay.dr,expG,1e-9)&&out.pay.dw===0&&out.pay.dwq===500&&dg.eegE===0&&dw.eegE===0&&S.eegLast.E.mo===mo-1&&near(S.eegLast.E.mv.ges,40)&&out.pay.newMo;
   out.logOk=out.pay.log.includes("Piyasa primi (Almanya)")&&out.pay.log.includes("güneşin piyasa değeri 40 $/MWh");
   for(let h=0;h<24;h++){sim.tick();close();}
   out.last=S.last.mp;out.report=((document.getElementById("report")||{}).innerText||"").includes("Piyasa primi");
@@ -81,7 +82,7 @@ console.log("  · sahalar:",JSON.stringify(r.where));
 ok(r.grantOk,`Almanya GES ve RES hak aldı (${r.grant.aw} $/MWh, ${r.grant.days} gün); Türkiye, Fransa, İspanya ve offshore almadı`+(r.grantOk?"":" "+JSON.stringify(r.grant)));
 ok(r.panelD&&r.panelF.includes("Tamamlayıcı ödeme (Fransa)")&&/Katılmıyorsun|katılmadın/.test(r.panelF),"panel notları: Almanya'da prim, Fransa'da katılım seçilmemiş tamamlayıcı ödeme"+(r.panelD?"":"\n"+r.panelDt));
 ok(r.accOk,`bir gün: uygun üretim = üretim (${f1(r.acc.dq)} MWh; negatif saat ${r.acc.neg}, o saatlerde üretim ${f1(r.acc.eNeg)}); alım garantili sahada birikim ${f1(r.acc.dw)}`);
-ok(r.payOk,`ay sonu: GES 1000 MWh × (${r.grant.aw} − 40) = ${f1(r.pay.expG)} $ ödendi (${f1(r.pay.mp)}), proje gelirine katıldı; RES piyasa değeri 70 > ödül: prim yok`+(r.payOk?"":" "+JSON.stringify(r.pay)));
+ok(r.payOk,`ay sonu: GES 1000 MWh × (${r.grant.aw} − 40) = ${f1(r.pay.expG)} $ santral kaydına, ×1,75 = ${f1(r.pay.mp)} $ nakde ve gün raporuna (gelir çarpanı) ödendi; RES piyasa değeri 70 > ödül: prim yok`+(r.payOk?"":" "+JSON.stringify(r.pay)));
 ok(r.logOk,"ödeme günlükte: "+r.pay.log.slice(0,160));
 ok(r.last>0&&r.report,`günlük raporda piyasa primi satırı (${f1(r.last)} $)`);
 ok(r.monthOk,`gerçek ay geçişi (${r.month.n} gün): piyasa değeri güneş ${f1(r.month.paid&&r.month.paid.mv.ges)} / bağımsız ${f1(r.month.ges)}, rüzgâr ${f1(r.month.paid&&r.month.paid.mv.res)} / ${f1(r.month.res)} $/MWh; prim ${f1(r.month.paid&&r.month.paid.mp)} $`);

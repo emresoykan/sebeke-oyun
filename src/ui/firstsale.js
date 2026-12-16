@@ -28,8 +28,8 @@ function show(done){
     <div class="winstats">${cell(T("Üretilen enerji","Energy generated"),`${nf(f.mwh,f.mwh<10?2:1)} MWh`)}${cell(T("Satış fiyatı","Sale price"),`${f.price} $/MWh`)}${cell(T("Gelir","Revenue"),fmt$(f.rev))}${cell(T("Hava","Weather"),f.wx)}</div>
     <p class="fwx">${f.fx}</p>
     ${t&&t.fit?T(`<p class="frw">Bu proje <b>alım garantisi</b> kapsamında: piyasa fiyatı ${t.fit.p} $/MWh'nin altına düştüğü saatlerde fark sana ödenir (${t.fit.until-S.dayNo+1} gün). Erken büyümeni destekler; sonraki projeler piyasa fiyatıyla satar.</p>`,`<p class="frw">This project has a <b>feed-in tariff</b>: in hours when the market price falls below ${t.fit.p} $/MWh, you are paid the difference (${t.fit.until-S.dayNo+1===1?"1 day":`${t.fit.until-S.dayNo+1} days`}). It supports your early growth; later projects sell at the market price.</p>`):""}
-    ${T(`<p class="frw">Görev ödülleri: <b>+${fmt$(rw)}</b>. Artık <b>kredili kurulum</b> açık: nakit yetmediğinde yatırımın bir kısmını banka karşılar. Rapor sekmesinde proje ekonomisi (Uzman ayrıntıları) da açıldı.</p>
-    <p class="fq">Sırada ne var?</p>`,`<p class="frw">Mission rewards: <b>+${fmt$(rw)}</b>. <b>Loan-financed building</b> is now unlocked: when cash runs short, the bank covers part of the investment. Project economics (Expert details) is also unlocked in the Report tab.</p>
+    ${T(`<p class="frw">Görev ödülleri: <b>+${fmt$(rw)}</b>. Artık <b>kredili kurulum</b> açık: nakit yetmediğinde yatırımın bir kısmını banka karşılar. Rapor sekmesinin Gelişmiş bölümünde proje ekonomisi de açıldı.</p>
+    <p class="fq">Sırada ne var?</p>`,`<p class="frw">Mission rewards: <b>+${fmt$(rw)}</b>. <b>Loan-financed building</b> is now unlocked: when cash runs short, the bank covers part of the investment. Project economics is also unlocked in the Advanced section of the Report tab.</p>
     <p class="fq">What's next?</p>`)}
     <div class="fopts">
       <button type="button" data-v="cap"><b>${T("Kapasiteyi artır","Increase capacity")}</b><span>${T("Aynı sahaya +5 MW daha kur: aynı arazi, daha çok üretim.","Build another +5 MW on the same site: same land, more generation.")}</span></button>

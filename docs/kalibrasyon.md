@@ -1204,3 +1204,64 @@ Kur: 1 € = 1,1199 $ (FRED, 23.10.2026; diğer desteklerle aynı).
 - **İtalya bölgesel fiyatları yok.** Referans, İtalya piyasasının tek fiyatı.
 - **Tarifler enflasyona endekslenmez.** Gerçekte Fransa'da kısmi endeksleme var.
 - **Fransa'nın güneş değeri doğrulanamadı.** CRE kararlarında 77,99–79,48 €/MWh arasında kapsam farkı var.
+
+# Oyun temposu (16.12.2026)
+
+## Neden
+- Hedef: iyi oynayan bir oyuncu ilk kilometre taşına (500 b$) ~10–15, 5 M$'a ~60–90 oyun gününde ulaşsın.
+- Önceki sürümde bot 500 b$'a 30–32, 1 M$'a 55–60. günde ulaşıyordu; 5 M$ 30.11.2026 ölçümünde ~170. gündeydi (README, *Bot ölçümü*).
+- Fiyat modeli gerçek veriye kalibre (yukarıdaki bölümler) ve değişmedi. Tempo, fiyattan değil gelirin yatırıma oranından ayarlandı.
+
+## Bulgu: sıfır fiyatta destekli üretim kesiliyordu
+- `sim.js` güneş santralini fiyat 0 ya da altındayken kısıyordu. Bu kural alım garantili sahaya da uygulanıyordu.
+- Sonuç: ilkbahar öğlelerinde, fiyatın sıfıra indiği saatlerde garanti hiç ödenmiyordu. Gerçekte sabit fiyatlı destekte üretici fiyattan bağımsız ödeme alır.
+- Düzeltme (`market.js` `fixedPay`, `curtails`): alım garantisi, YEKDEM, YEKA, fark sözleşmesi ya da piyasa primi alan santral fiyat 0'da üretir. Desteksiz GES 0 ve altında, her santral eksi fiyatta kısar (değişmedi).
+
+## Yapılan değişiklik (`src/balance.js`)
+- **Gelir çarpanı `GELIR_K = 1,75`:** bir oyun günü 1,75 günlük üretim ve gelir getirir. Saatlik akışlar (satış, destek, dengesizlik, yakıt, işletme gideri) gün sonu sayaçlarına ve nakde 1,75 ile çarpılarak yazılır (`sim.js` `addSt`).
+- **Ölçeklenmeyenler:** yatırım maliyetleri; santral muhasebesi (`p.ac`, proje ekonomisi bunu kullanır, gerçek dünya ölçeğinde kalır); haritadaki canlı görünüm.
+- **Ekonomik yıl:** `ECON_YEAR = CAPEX_YEAR ÷ GELIR_K ≈ 5,81 ÷ 1,75 ≈ 3,32` oyun günü (`loans.js`). Kredi faizi ve vadesi, destek süreleri ve satış değerlemesi bu ölçekle çevrilir; böylece taksitin nakit akışına oranı (DSCR) gerçek dünyadakiyle aynı kalır. YEKA katkı payı yatırımla aynı ölçekte (`CAPEX_YEAR`) kalır.
+- **Alım garantisi:** 90 $/MWh taban, 10 ekonomik yıl (~33 oyun günü; önceden 5 ekonomik yıl, ~29 gün). Yalnızca ilk yenilenebilir projenin sahası.
+- **Rakipler:** büyüme hızları da 1,75 ile çarpıldı; yoksa sıralama anlamsızlaşırdı.
+- **Eski kayıtlar (`state.js`, `econV`):** kalan destek ve YEKA süreleri, kredilerin kalan vadesi, ödemesiz dönemi ve günlük faizi yeni ölçeğe çevrilir; anapara değişmez. Süren alım garantisi başlangıcından itibaren 10 ekonomik yıla uzar. Test: geçiş senaryosu (alım garantisi, fark sözleşmesi, süresi dolmuş prim, kredi) beklenen değerleri verdi.
+
+## Seçim (deneme, 15.12.2026)
+Bot, ayarı kodu değiştirmeden sayfaya verilen değerlerle denedi (`econ_bot.cjs --k --fity`), 3 tohumun ortancası, oyun günü. Garanti fiyatı her satırda 90 $/MWh:
+
+| Senaryo | 500 b$ | 1 M$ | 2 M$ | 5 M$ |
+|---|---|---|---|---|
+| Önceki oyun | 31 | 56 | 114 | 168 |
+| Yalnızca sıfır fiyat düzeltmesi | 20 | 38 | 62 | 131 |
+| K=1,5 + garanti 10 yıl + düzeltme | 15 | 29 | 41 | 74 |
+| **K=1,75 + garanti 10 yıl + düzeltme** (seçilen) | 14 | 24 | 37 | 66 |
+| K=2 + garanti 10 yıl + düzeltme | 13 | 22 | 37 | 59 |
+
+K=1,75 iki hedef bandının (ilk basamak 10–15, hedef 60–90 gün) içinde kalan, ortaya en yakın değer.
+
+## Ölçüm (`scripts/econ_bot.cjs --s base`, tohum 1001–1003, iki koşu)
+Oyun aynı tohumla da tam belirlenimli değil: iki koşu arasında 5 M$ günü 2–7 gün oynadı. Tablo oyun günüdür.
+
+| Koşu | Tohum | 500 b$ | 1 M$ | 2 M$ | 5 M$ |
+|---|---|---|---|---|---|
+| Yeni, 1. koşu | 1001 / 1002 / 1003 | 15 / 14 / 14 | 26 / 24 / 25 | 38 / 37 / 38 | 65 / 63 / 67 |
+| Yeni, 2. koşu | 1001 / 1002 / 1003 | 14 / 14 / 13 | 26 / 23 / 24 | 43 / 37 / 39 | 72 / 66 / 69 |
+| **Yeni, ortanca (6 koşu)** | | **14** | **24,5** | **38** | **66,5** |
+| Önceki oyun (aynı bot, 111 gün) | 1001 / 1002 / 1003 | 32 / 30 / 31 | 60 / 55 / 59 | – / 110 / – | ulaşılmadı |
+
+Gün → portföy (ortanca, $; yeni: 6 koşu, önceki: 3 koşu):
+
+| Gün | 5 | 10 | 15 | 20 | 30 | 40 | 50 | 60 | 90 |
+|---|---|---|---|---|---|---|---|---|---|
+| Önceki oyun | 273.857 | 291.556 | 305.560 | 322.410 | 505.787 | 611.848 | 835.821 | 1.016.595 | 1.401.723 |
+| Yeni oyun | 307.343 | 414.032 | 634.238 | 883.591 | 1.337.795 | 2.357.220 | 3.530.290 | 4.605.604 | (hedef 63–72. günde) |
+
+## Bulgu: alım garantisinin payı yüksek (karar bekliyor)
+- Alım garantisinin birikimli net gelirdeki payı (tohum başına): gün 10 %79–93, gün 20 %86–94, gün 30 %83–90, gün 40 %56–76, gün 60 %28–33. Önceki oyunda da benzerdi (gün 10–30 %74–89, gün 60 ~%28): çarpan bütün geliri eşit büyüttüğü için payı değiştirmez.
+- Hedefe kadar ödenen garanti: yeni oyunda 1,22–1,35 M$ (5 M$ hedefin ~%25'i); önceki oyunda 111 günde 0,22–0,28 M$. Artışın kaynağı: 1,75 çarpanı, iki kat süre ve sıfır fiyat düzeltmesi.
+- Neden: garanti saha düzeyinde ve bot ilk sahaya 40 MW'a kadar kuruyor; bütün bloklar garantiden yararlanıyor.
+- Seçenek (uygulanmadı): garantiyi ilk N MW ile sınırlamak (ör. 10 MW) ve tempoyu korumak için çarpanı biraz artırmak.
+
+## Sınırlamalar
+- Bot en iyi oyuncu gibi oynar: anında karar verir, nakdi bekletmez, yalnızca GES ve RES kurar, kredi kullanmaz. Gerçek oyuncunun daha yavaş olacağı tahmin edilir (ölçülmedi).
+- Tohum başına tek koşu oynaklığı yukarıda: 5 M$ günü 63–72.
+- Çarpan bir oyun dengesi varsayımıdır, gerçek piyasa verisi değildir.

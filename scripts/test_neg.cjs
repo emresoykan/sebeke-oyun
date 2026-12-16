@@ -47,7 +47,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   const r0=a(R),b0=a(B),g0=a(G),h0=a(H2),cu0=D().st.curt;
   sim.tick();close();
   const r1=a(R),b1=a(B),g1=a(G),h1=a(H2);
-  out.hour={eR,eG,res:r1.e-r0.e,ges:g1.e-g0.e,curt:D().st.curt-cu0,batt:b1.r-b0.r,battPlan:M.plan[12],h2:h1.r-h0.r,h2plan:H2.plan[12]};
+  out.hour={eR:eR*cfg.GELIR_K,eG:eG*cfg.GELIR_K,res:r1.e-r0.e,ges:g1.e-g0.e,curt:D().st.curt-cu0,batt:b1.r-b0.r,battPlan:M.plan[12],h2:h1.r-h0.r,h2plan:H2.plan[12]};
   // 4) dengesizlik
   const st0={surp:0,short:0,bBal:0};
   out.imb={surp:mk.settle("E",1,-20,[],{...st0}),short:mk.settle("E",-1,-20,[],{...st0}),surpP:mk.settle("E",1,20,[],{...st0}),shortP:mk.settle("E",-1,20,[],{...st0}),K:[mk.K_SURP,mk.K_SHORT]};

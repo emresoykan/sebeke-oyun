@@ -56,7 +56,8 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   const a0={g:fg.ac.mp||0,w:fw.ac?fw.ac.mp||0:0},m0=S.money;S.hour=0;sim.newDay();close();
   const xg=1000*(88.8-40),xw=500*(86.3-100);
   out.pay={mp:st.D.st.mp,xg,xw,dg:fg.ac.mp-a0.g,dw:(fw.ac.mp||0)-a0.w,last:S.eegLast.R,log:(S.log||[]).slice(0,4).map(x=>typeof x==="string"?x:x.m||x.t||JSON.stringify(x)).join(" | ")};
-  out.payOk=near(out.pay.dg,xg,1e-9)&&near(out.pay.dw,xw,1e-9)&&near(st.D.st.mp,xg+xw,1e-9)&&S.eegLast.R.mo===mo-1&&near(S.eegLast.R.mv.res,100)&&S.eeg.R.mo===mo;
+  const K=(await imp("config.js")).GELIR_K; // gün toplamı gelir çarpanıyla, santral kaydı ölçeksiz
+  out.payOk=near(out.pay.dg,xg,1e-9)&&near(out.pay.dw,xw,1e-9)&&near(st.D.st.mp,(xg+xw)*K,1e-9)&&S.eegLast.R.mo===mo-1&&near(S.eegLast.R.mv.res,100)&&S.eeg.R.mo===mo;
   out.logOk=out.pay.log.includes("Tamamlayıcı ödeme (Fransa)")&&out.pay.log.includes("rüzgârın piyasa değeri 100 $/MWh");
   // eski kayıt: tek birikim (Avrupa) {mo,s,w} → S.eeg.E
   S.eeg={mo:mo,s:[7,1],w:[8,1]};S.eegLast={mo:mo-1,mv:{ges:1,res:2}};sp.eegDay(st.D.R,"R");
@@ -82,7 +83,7 @@ ok(r.grantOk,"katılan Fransa GES (88,8) ve RES (86,3) iki yönlü prim, İtalya
 ok(r.locked&&r.status,"ilk bloktan sonra katılım değişmiyor; saha durumunda tamamlayıcı ödeme");
 ok(r.itOk,`İtalya bir gün: fark ${f1(r.it.got)} $ = üretim ${f1(r.it.de)} MWh × (63,6 − fiyat) (${f1(r.it.exp)}); alım garantili sahada ${f1(r.it.fitCf)}`);
 ok(r.accum.R&&r.accum.L&&r.accum.fgE&&r.accum.fnE,"Fransa ve İtalya piyasa değeri birikiyor; yalnızca katılan Fransa santralinde uygun üretim");
-ok(r.payOk,`Fransa ay sonu: GES 1000 × (88,8 − 40) = ${f1(r.pay.xg)}, RES 500 × (86,3 − 100) = ${f1(r.pay.xw)} $ (geri ödeme); toplam ${f1(r.pay.mp)}`+(r.payOk?"":" "+JSON.stringify(r.pay)));
+ok(r.payOk,`Fransa ay sonu: GES 1000 × (88,8 − 40) = ${f1(r.pay.xg)}, RES 500 × (86,3 − 100) = ${f1(r.pay.xw)} $ (geri ödeme); gün raporunda ×1,75: ${f1(r.pay.mp)} $`+(r.payOk?"":" "+JSON.stringify(r.pay)));
 ok(r.logOk,"günlükte: "+r.pay.log.slice(0,200));
 ok(r.migr,"eski kayıttaki tek birikim Avrupa'ya taşındı");
 ok(r.finOk,`proje ekonomisi: Fransa GES prim ${f1(r.fin.prem)} (tarif − ort. piyasa değeri ${f1(r.fin.exp)}), RES ${f1(r.fin.fw)} (86,3 − 100 = −13,7: iki yönlü, eksi); İtalya sözleşme ${r.fin.strike}`);

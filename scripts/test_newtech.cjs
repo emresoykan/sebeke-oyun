@@ -75,9 +75,9 @@ const ui=await p.evaluate(async()=>{const st=await import("/src/state.js"),w=awa
   const sel=id=>{const o=S.sites[id];S.sel={id,lat:o.lat,lon:o.lon};pn.renderPanel();document.querySelector('#panel button[data-a="tab"][data-k="fpv"]').click();return document.getElementById("panel");};
   // 5 MW HES + 5 MW yüzer GES: göl dolu; 40 MW HES + 10 MW yüzer GES: saha dolu ama yüzer GES eklenebilir
   S.sites.q={...w.describe(40.6,39.9),permit:"ok"};ac.build("q","hes","std");ac.build("q","fpv","std");
-  let el=sel("q");out.note=el.querySelector(".eqnote:last-of-type").textContent;out.dis=[...el.querySelectorAll('button[data-a="build"][data-k="fpv"]')].every(b=>b.disabled);
+  let el=sel("q");out.note=[...el.querySelectorAll(".eqnote")].map(e=>e.textContent).join(" ");out.dis=[...el.querySelectorAll('button[data-a="build"][data-k="fpv"]')].every(b=>b.disabled);
   el=sel("m");out.status=el.querySelector(".status.ok").textContent;out.en=[...el.querySelectorAll('button[data-a="build"][data-k="fpv"]')].some(b=>!b.disabled);out.noFull=!el.querySelector(".sitefull");
-  document.querySelector('#panel button[data-a="tab"][data-k="phs"]').click();out.phs=document.querySelector("#panel .eqcards").textContent;out.full=!!document.querySelector("#panel .sitefull");return out;});
+  document.querySelector('#panel button[data-a="tab"][data-k="phs"]').click();out.phs=document.querySelector("#panel .eqbuild").textContent;out.full=!!document.querySelector("#panel .sitefull");return out;});
 ok(/Göl dolu/.test(ui.note)&&ui.dis,"yüzer GES sekmesi (5 MW HES, 5 MW yüzer): göl dolu notu, düğmeler kapalı");
 ok(ui.en&&ui.noFull,"dolu sahada (40 MW HES) yüzer GES sekmesi açık, saha dolu uyarısı yok");
 ok(/gölde ayrıca 10 MW yüzer GES/.test(ui.status),`saha durumu: "${ui.status.slice(0,90)}…"`);

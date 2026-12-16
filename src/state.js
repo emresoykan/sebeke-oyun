@@ -2,7 +2,8 @@
 // S: kalıcı oyun durumu (localStorage), D: günlük simülasyon verisi (kaydedilmez).
 // ES modül bağlamaları dışarıdan yeniden atanamadığı için atamalar setS/setD ile yapılır.
 // S.sites: satın alınan sahalar (id -> konum, arazi bilgisi, izin durumu); S.sel: seçili nokta {id, lat, lon}.
-import { SAVE_KEY, REG, MARKETS, START_MONEY, START_TOPUP } from "./config.js";
+import { SAVE_KEY, REG, MARKETS, START_MONEY, START_TOPUP, GELIR_K, FIT } from "./config.js";
+import { CAPEX_YEAR, ECON_YEAR, rescaleLoan } from "./loans.js";
 import { describe, placeName } from "./world.js";
 import { landTR, coastKmTR, nearestValid, SHORE_KM } from "./coasttr.js";
 import { renderLog } from "./ui/hud.js";
@@ -15,7 +16,7 @@ export function setD(v){D=v;}
 
 // Türkçe şehir adı düzeltmeleri: eski ad -> yeni ad (Baicheng satırı aslında Baise, Wuzhong satırı Suzhou)
 const CITY_RENAME={"Bükreș":"Bükreş","Yaș":"Yaş","Baicheng":"Baise","Wuzhong":"Suzhou"};
-export function fresh(){const m={};MARKETS.forEach(k=>m[k]=REG[k].s0);return{mktV:3,money:START_MONEY,topup1:1,dayNo:1,hour:0,sites:{},nextId:1,plants:[],mSolar:m,hist:[],last:null,log:[],won:false,sel:{id:null,lat:38.6,lon:33.3},stats:freshStats(),ach:[],mi:0,evDone:0,evCool:0,evHist:[],mods:[],debt:0,tut:3,resV:3,coastV:1,loans:[],mv:4,ms:0,ob:{}};}
+export function fresh(){const m={};MARKETS.forEach(k=>m[k]=REG[k].s0);return{mktV:3,money:START_MONEY,topup1:1,dayNo:1,hour:0,sites:{},nextId:1,plants:[],mSolar:m,hist:[],last:null,log:[],won:false,sel:{id:null,lat:38.6,lon:33.3},stats:freshStats(),ach:[],mi:0,evDone:0,evCool:0,evHist:[],mods:[],debt:0,tut:3,resV:3,coastV:1,loans:[],mv:4,ms:0,ob:{},econV:1};}
 export function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);if(o&&o.plants&&o.sites)return migrate(o);}}catch(e){}return fresh();}
 // Ekipman ve profil öncesi kayıtlar: santraller standart kademe sayılır, istatistikler sıfırdan başlar
 // (görev numarası boş bırakılır; main.js tamamlanmış görevleri ödülsüz geçer)
@@ -73,6 +74,19 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
   if(o.mktV<3){let n=0;Object.values(o.sites).forEach(t=>{if(t.mreg!=="K"||t.sea)return;const d=describe(t.lat,t.lon);if(d&&d.wind!=null&&d.wind!==t.wind){t.wind=d.wind;n++;}});
     if(n)o.log=[T(`Gün ${o.dayNo}: İskandinavya'da rüzgâr üretimi gerçek filo verisine (İsveç, ENTSO-E 2025) göre ayarlandı; ${n} sahanın rüzgâr değeri arttı.`,`Day ${o.dayNo}: Wind generation in Scandinavia was adjusted to real fleet data (Sweden, ENTSO-E 2025); the wind value of ${n===1?"1 site":`${n} sites`} went up.`),...(o.log||[])].slice(0,8);
     o.mktV=3;}
+  // ekonomi v1 (15.12.2026): gelir çarpanı (balance.js GELIR_K): bir oyun günü 1,75 günlük üretim ve gelir, ekonomik yıl
+  // ~5,8 yerine ~3,3 oyun günü. Ekonomik yılla ölçülen kalan süreler (fark sözleşmesi, piyasa primi, hidrojen desteği, YEKA)
+  // aynı sayıda ekonomik yıl kalacak şekilde kısalır, krediler yeni faiz ve vadeye çevrilir (kalan anapara aynı); ilk projenin
+  // alım garantisi yeni kurala geçer (kurulumdan itibaren 10 ekonomik yıl; eskisi 5 yıl)
+  if((o.econV||0)<1){const d=o.dayNo,f=GELIR_K,rs=u=>u>=d?d+Math.round((u-d)/f):u;let n=0,fit=0;
+    o.plants.forEach(p=>{for(const k of ["cfd","eeg","h2s"])if(p[k]&&p[k].until!=null){p[k].until=rs(p[k].until);n++;}});
+    Object.values(o.sites).forEach(t=>{
+      if(t.fit){const from=t.fit.from??t.fit.until-Math.round(5*CAPEX_YEAR);t.fit={p:t.fit.p,from,until:from+Math.round(FIT.years*ECON_YEAR)};n++;if(t.fit.until>=d)fit=1;}
+      if(t.yeka){t.yeka.from=rs(t.yeka.from);t.yeka.until=rs(t.yeka.until);n++;}});
+    (o.loans||[]).forEach(x=>{rescaleLoan(x,f);n++;});
+    if(o.nh)o.nh=o.nh.map(v=>v*f); // son 7 günün neti (görev ödülü) yeni ölçekte
+    if(n||o.plants.length)o.log=[T(`Gün ${d}: Oyun temposu değişti: bir oyun günü artık ${dec(f,2)} günlük üretim ve gelir sayılıyor. Destek ve kredi süreleri yeni ölçeğe çevrildi${fit?`; ilk projenin alım garantisi ${FIT.years} ekonomik yıla uzadı`:""}.`,`Day ${d}: The game pace changed: one game day now counts as ${dec(f,2)} days of generation and revenue. Support and loan terms were converted to the new scale${fit?`; your first project's feed-in tariff was extended to ${FIT.years} economic years`:""}.`),...(o.log||[])].slice(0,8);
+    o.econV=1;}
   o.resV=3;return o;}
 let frozen=false;
 // Kayıt dosyası yüklenirken sayfa yenilenene kadar mevcut durum kaydın üzerine yazılmaz

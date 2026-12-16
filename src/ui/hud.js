@@ -1,7 +1,7 @@
 // --- Grafik ve göstergeler ---
-import { LOC, T } from "../i18n.js";
+import { LOC, T, dec } from "../i18n.js";
 import { wp } from "../perfmark.js";
-import { GOAL, MILESTONES, REG, MARKETS, BANKRUPT_DAYS, H2, priceCap } from "../config.js";
+import { GOAL, MILESTONES, REG, MARKETS, BANKRUPT_DAYS, H2, PROD, GELIR_K, priceCap } from "../config.js";
 import { dayType } from "../daytype.js";
 import { S, D, save, selSite } from "../state.js";
 import { clamp, shape, fmt$, fmtP, cssv } from "../utils.js";
@@ -10,7 +10,7 @@ import { updateButtons } from "./panel.js";
 import { setGameClock } from "./map.js";
 import { CAL, fmtDate, seasonOf } from "../calendar.js";
 import { hasRenew } from "../market.js";
-import { renderFin } from "./finview.js";
+import { renderFin, renderLoans } from "./finview.js";
 import { proOn, inTutorial } from "../tutorial.js";
 import { deskName, gopOnly, mktOn } from "../country.js";
 import { enqueue, onClosed } from "./modal.js";
@@ -54,6 +54,7 @@ function renderImpl(){
   const net=dayNet(st),r=document.getElementById("roRev");r.textContent=fmt$(net);r.className=net<0?"neg":"pos";
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
   const nw=netWorth();renderGoal(nw);
+  const tb=document.getElementById("today");if(tb&&!tb.closest(".tabp")?.hidden)renderToday(nw); // Rapor sekmesi açıkken
   // sıradaki basamağa ulaşıldıysa unvan ekranı (her render'da en çok bir basamak; sonuncusu oyunun hedefi)
   const mi=msDone();if(mi<MILESTONES.length&&nw>=MILESTONES[mi].v){S.ms=mi+1;if(MILESTONES[mi].v>=1e6)S.win1=1;if(S.ms===MILESTONES.length)S.won=true;save();
     const m=MILESTONES[mi];enqueue(done=>showWin(nw,S.ms<MILESTONES.length?m:null,done));}
@@ -64,6 +65,26 @@ function renderImpl(){
 // Kademeli hedefler (config.js MILESTONES): geçilen basamak sayısı. Testler ve eski kayıtlar: S.won hepsini, S.win1 (eski 1 M$
 // ara zaferi) 1 M$'a kadarkileri geçilmiş sayar
 export function msDone(){if(S.won)return MILESTONES.length;const w=S.win1?MILESTONES.filter(m=>m.v<=1e6).length:0;return Math.max(S.ms||0,w);}
+// Rapor sekmesinin "Bugün" kartı (oyun parasıyla): bugünkü üretim ve net gelir (gün sürüyor), son 7 günün net geliri,
+// sıradaki hedefe kalan tutar ve bu hızla tahmini gün sayısı. Tahmin son 7 günün ortalama net gelirinden kredi faizi
+// düşülerek yapılır (portföy değerini artıran kısım; anapara taksiti nakdi ve borcu birlikte azaltır, değeri değiştirmez)
+let todayHtml="";
+export function renderToday(nw=netWorth()){
+  const el=document.getElementById("today");if(!el)return;
+  const st=D.st,E=st?PROD.reduce((a,k)=>a+(st.E[k]||0),0):0,net=st?dayNet(st):0,d7=S.d7||[],n7=d7.reduce((a,x)=>a+x[1],0),e7=d7.reduce((a,x)=>a+x[0],0);
+  const k=msDone(),all=k>=MILESTONES.length,m=MILESTONES[Math.min(k,MILESTONES.length-1)],rem=Math.max(0,m.v-nw),avg=d7.length?d7.reduce((a,x)=>a+x[1]-x[2],0)/d7.length:0;
+  const days=avg>0?Math.ceil(rem/avg):null,hr=String(Math.min(S.hour,24)).padStart(2,"0");
+  const eta=all?T("tüm basamaklar geçildi","all milestones passed"):!d7.length?T("tahmin ilk gün bitince","estimate after the first day"):days==null?T("net gelir artıya geçince tahmin edilir","estimated once net income is positive"):T(`bu hızla ~${days} gün`,`~${days} ${days===1?"day":"days"} at this pace`);
+  const cell=(l,v,sub,cls="")=>`<div class="ro"><small>${l}</small><b class="${cls}">${v}</b>${sub?`<small>${sub}</small>`:""}</div>`;
+  const noPl=!S.plants.length;
+  const h=`<div class="readouts today">${cell(T("Bugünkü üretim","Generation today"),`${Math.round(E).toLocaleString(LOC)} MWh`,noPl?T("henüz santral yok","no plants yet"):S.hour===0?T("gün yeni başladı","the day has just started"):T(`saat ${hr}:00'e kadar`,`up to ${hr}:00`))}
+    ${cell(T("Bugünkü net gelir","Net income today"),fmt$(net),T("satış ve destek − gider","sales and support − costs"),net<0?"neg":net>0?"pos":"")}
+    ${cell(T("Son 7 gün net gelir","Net income, last 7 days"),d7.length?fmt$(n7):"—",d7.length?T(`${d7.length} gün • ${Math.round(e7).toLocaleString(LOC)} MWh`,`${d7.length===1?"1 day":`${d7.length} days`} • ${Math.round(e7).toLocaleString(LOC)} MWh`):T("ilk gün sürüyor","first day in progress"),n7<0?"neg":"")}
+    ${cell(all?T("Hedef","Goal"):T(`Sıradaki hedef: ${m.n}`,`Next goal: ${m.n}`),all?fmt$(GOAL):T(`${fmt$(rem)} kaldı`,`${fmt$(rem)} to go`),eta)}</div>
+    <p class="mut tnote">${T(`Tutarlar oyun parasıyla (b$, M$). Bir oyun günü ${dec(GELIR_K,2)} günlük üretim ve gelir sayılır. Tahmin, son 7 günün ortalama net gelirinden kredi faizi düşülerek yapılır.`,`Amounts are in game money (k$, M$). One game day counts as ${dec(GELIR_K,2)} days of generation and revenue. The estimate uses the last 7 days' average net income minus loan interest.`)}</p>`;
+  if(h!==todayHtml){todayHtml=h;el.innerHTML=h;}
+  renderLoans(); // banka kredileri (oyun parası): taksit ve erken kapama düğmesi nakde göre güncel kalsın
+}
 // Hedef kutusu: sıradaki basamak, önceki basamaktan ona ilerleme çubuğu ve basamak listesi (geçilenler işaretli)
 function renderGoal(nw){
   const k=msDone(),all=k>=MILESTONES.length,m=MILESTONES[Math.min(k,MILESTONES.length-1)],prev=k>0&&!all?MILESTONES[k-1].v:0;
@@ -109,7 +130,7 @@ export function renderLog(){const el=document.getElementById("log");if(!S.log.le
 // rapordaki "Uzman ayrıntıları" (dengesizlik, tahmin, kredi) açık mı: yeniden çizimde korunur
 let repOpen=false;
 export function renderReport(){
-  renderFin();
+  renderFin();renderToday();
   const L=S.last;if(!L)return;
   const rows=T([["ges","GES"],["fpv","GES yüzer"],["spv","GES denizde"],["csp","CSP (erimiş tuz)"],["res","RES karada"],["off","RES offshore"],["flo","RES yüzer"],["hes","HES"],["jes","JES"],["bes","Biyokütle"],["mar","Deniz (destek dahil)"]],
     [["ges","Solar"],["fpv","Floating solar"],["spv","Offshore solar"],["csp","CSP (molten salt)"],["res","Onshore wind"],["off","Offshore wind"],["flo","Floating wind"],["hes","Hydro"],["jes","Geothermal"],["bes","Biomass"],["mar","Marine (incl. support)"]]).map(([k,n])=>L.E[k]>0?`<tr><td>${n}</td><td>${L.E[k].toFixed(0)} MWh</td><td>${fmt$(L.R[k])}</td><td>${fmtP(L.R[k]/L.E[k])}</td></tr>`:"").join("");
@@ -133,7 +154,7 @@ export function renderReport(){
   ${L.bBal>0?`<tr><td>${T("Batarya dengeleme","Battery balancing")}</td><td>${L.bBal.toFixed(0)} MWh</td><td></td><td></td></tr>`:""}
   ${L.fee>0?`<tr><td>${T("Tahmin servisi","Forecast service")}</td><td></td><td class="neg">−${fmt$(L.fee)}</td><td></td></tr>`:""}`;
   document.getElementById("report").innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px"><span>${T("Gün","Day")} ${L.dayNo}</span><span>Net: <b class="${L.net<0?"neg":"pos"}">${fmt$(L.net)}</b></span></div>
-  <div style="overflow-x:auto"><table><tr><th>${T("Santral","Plant")}</th><th>${T("Üretim","Generation")}</th><th>${T("Piyasa değeri","Market value")}</th><th>${T("Ort. fiyat","Avg. price")}</th></tr>${rows||`<tr><td colspan="4" style="text-align:left;color:var(--muted)">${T("Henüz üretim yok.","No generation yet.")}</td></tr>`}
+  <div style="overflow-x:auto"><table><tr><th>${T("Santral","Plant")}</th><th>${T("Üretim","Generation")}</th><th title="${T("Piyasa değeri: üretim × o saatin fiyatı","Market value: generation × that hour's price")}"><span class="thl">${T("Piyasa değeri","Market value")}</span><span class="ths">${T("Piyasa","Market")}</span></th><th>${T("Ort. fiyat","Avg. price")}</th></tr>${rows||`<tr><td colspan="4" style="text-align:left;color:var(--muted)">${T("Henüz üretim yok.","No generation yet.")}</td></tr>`}
   ${L.fuel>0?`<tr><td>${T("Biyokütle yakıtı","Biomass fuel")}</td><td></td><td class="neg">−${fmt$(L.fuel)}</td><td></td></tr>`:""}
   ${L.fit>0?`<tr><td>${T(`Alım garantisi desteği <small class="mut">taban fiyatla piyasa farkı</small>`,`Feed-in tariff support <small class="mut">floor price minus market price</small>`)}</td><td></td><td class="pos">+${fmt$(L.fit)}</td><td></td></tr>`:""}
   ${L.cfd?`<tr><td>${T(`Fark sözleşmesi <small class="mut">deniz üstü RES ve İtalya (FER X), sözleşme fiyatıyla piyasa farkı</small>`,`Contract for difference <small class="mut">offshore wind and Italy (FER X), contract price minus market price</small>`)}</td><td></td><td class="${L.cfd<0?"neg":"pos"}">${L.cfd>0?"+":""}${fmt$(L.cfd)}</td><td></td></tr>`:""}

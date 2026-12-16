@@ -4,6 +4,21 @@
 // Yeni kayıtlar iki dilli yazılır: başlık ve her madde T("Türkçe","English") ile (i18n.js); id'ler çevrilmez (görülen sürüm işareti onlara bakar).
 import { T } from "./i18n.js";
 export const NOTES=[
+  {id:"2026-12-16",t:T("Daha hızlı tempo, Bugün kartı ve adım adım kurulum","Faster pace, Today card and step-by-step building"),items:[
+    T("Oyun temposu hızlandı: bir oyun günü 1,75 günlük üretim ve gelir getiriyor; yatırım maliyetleri aynı. Deneme botuyla ölçülen: 500 b$'a ~14, 1 M$'a ~24, 5 M$'a ~66 günde ulaşılıyor (önceden 500 b$'a ~31, 5 M$'a ~168 gün).",
+      "The game is faster: one game day now brings 1.75 days of generation and revenue; investment costs are unchanged. Measured with a test bot: 500 k$ in ~14 days, 1 M$ in ~24 and 5 M$ in ~66 (before: 500 k$ in ~31, 5 M$ in ~168 days)."),
+    T("Başlangıç desteği (alım garantisi) 10 ekonomik yıl, ~33 oyun günü sürüyor. Alım garantisi, YEKDEM, YEKA, fark sözleşmesi ya da piyasa primi alan santraller fiyat sıfıra indiğinde üretimi kesmiyor; önceden ilkbahar öğlelerinde destek hiç ödenmiyordu.",
+      "Starter support (feed-in tariff) lasts 10 economic years, ~33 game days. Plants with a feed-in tariff, YEKDEM, YEKA, a contract for difference or a market premium no longer curtail when the price falls to zero; before, the support was not paid at all on spring middays."),
+    T("Kredi vadesi, faiz ve destek süreleri yeni ölçekte: 1 ekonomik yıl ≈ 3,3 oyun günü. Kayıtlı oyunlarda kalan süreler ve krediler kendiliğinden çevrilir; süren alım garantisi uzar.",
+      "Loan terms, interest and support periods use the new scale: 1 economic year ≈ 3.3 game days. In saved games, remaining periods and loans are converted automatically; a running feed-in tariff is extended."),
+    T("Rapor sekmesinin başında \"Bugün\" kartı: bugünkü üretim ve net gelir, son 7 günün net geliri, sıradaki hedefe kalan tutar ve tahmini gün. Banka kredileri ayrı kutuda.",
+      "A \"Today\" card at the top of the Report tab: today's generation and net income, net income over the last 7 days, the amount left to the next goal and an estimate in days. Bank loans have their own box."),
+    T("NPV, IRR, LCOE, WACC, DSCR ve proje finansmanı kapalı \"Gelişmiş\" bölümünde. Bu bölüm gerçek dünya ölçeğinde (M$) ve bu açıkça yazıyor; oyunun geri kalanı oyun parasıyla. Verisi henüz olmayan tablolar yerine \"Henüz yeterli veri yok\" yazıyor.",
+      "NPV, IRR, LCOE, WACC, DSCR and project finance are in a closed \"Advanced\" section. That section is at real-world scale (M$) and says so; the rest of the game uses game money. Tables without enough data yet show \"Not enough data yet\" instead."),
+    T("Saha paneli: kaynak puanlarının altında kısa özet (en güçlü kaynak ve ona uygun teknoloji, ★ ile işaretli). Kurulum üç adım: teknoloji, ekipman kademesi, onay. Kademe yüzdeleri \"Detay\"da; hava tahmini, kredi koşulları ve teknoloji açıklaması katlanıyor.",
+      "Site panel: a short summary under the resource scores (the strongest resource and the technology that suits it, marked with ★). Building takes three steps: technology, equipment tier, confirm. Tier percentages are under \"Details\"; the weather forecast, loan terms and technology description fold away."),
+    T("Gün sonu raporunda dar ekranda ve 3D görünümde sütun başlığı \"Piyasa\": artık kesilmiyor.",
+      "In the end-of-day report, the column header is shortened to \"Market\" on narrow screens and in the 3D view, so it is no longer cut off.")]},
   {id:"2026-12-15",t:T("Pencere sırası, haber dili ve küçük düzeltmeler","Window queue, news language and small fixes"),items:[
     T("Olay kartları, gün öncesi masası ve hedef pencereleri sıraya giriyor: aynı anda en çok biri açık. Pencere açıkken oyun bekliyor, sonuncusu kapanınca önceki hızla (ör. 8x) sürüyor. 8x'te kartlar artık üst üste binmiyor; Sürüm notları ya da Sözlük açıkken masa onun üstüne açılmıyor, kapanınca açılıyor.",
       "Event cards, the day-ahead desk and goal windows now queue up: at most one is open at a time. While a window is open the game waits, and when the last one closes it continues at the previous speed (e.g. 8x). At 8x, cards no longer stack; the desk no longer opens on top of Release notes or the Glossary and opens once they are closed."),

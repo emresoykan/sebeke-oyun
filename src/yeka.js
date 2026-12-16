@@ -6,13 +6,13 @@
 // 2026 yarışmalarının illerinden biri. Fiyat taban fiyattır; oyuncu yalnızca katkı payını seçer. Rakibin en iyi teklifi 2026'nın
 // gerçek kazanan katkı paylarından biridir; ondan yüksek teklif kazanır. Kazanınca izni hazır, sınırı yarışmaya göre bir saha
 // gelir. Serbest piyasa dönemi ve sabit fiyat süresi ekonomik yılla ölçülür (loans.js ECON_YEAR, başlangıç desteği gibi);
-// katkı payı yatırım maliyetiyle aynı ölçekte (gerçek tutar × ECON_YEAR/365). Sabit fiyat oranla taşınır (config.js YEKA).
+// katkı payı yatırım maliyetiyle aynı ölçekte (gerçek tutar × CAPEX_YEAR/365). Sabit fiyat oranla taşınır (config.js YEKA).
 // Basitleştirmeler: başvuru ve teminat yok, yapım yükümlülüğü yok, katkı payı kazanınca bir kerede ödenir; YEKA sahası
 // YEKDEM'e ayrıca başvuramaz; sözleşme yalnızca yarışmanın teknolojisine (RES ya da GES) uygulanır.
 import { S, D, addLog, save } from "./state.js";
 import { CAL, fmtDate } from "./calendar.js";
 import { YEKA, SITE_MIN_KM } from "./config.js";
-import { ECON_YEAR } from "./loans.js";
+import { ECON_YEAR, CAPEX_YEAR } from "./loans.js";
 import { describe, km } from "./world.js";
 import { rivalSites } from "./rivals.js";
 import { fullOn } from "./tutorial.js";
@@ -25,7 +25,7 @@ import { hasMkt } from "./country.js";
 const trn=(x,d=1)=>dec(x,d); // dilin ondalık ayırıcısıyla
 export const yekaPrice=k=>YEKA[k].p; // $/MWh (config.js)
 export const yekaCap=mw=>Math.max(10,Math.round(mw/3/5)*5);
-const feeGame=(kEur,mw)=>Math.round(kEur*1000*YEKA.eur*mw*ECON_YEAR/365); // oyun $
+const feeGame=(kEur,mw)=>Math.round(kEur*1000*YEKA.eur*mw*CAPEX_YEAR/365); // oyun $ (yatırım ölçeği)
 // rakibin en iyi teklifinden yüksek teklif kazanır (rakip: 2026'nın gerçek kazanan katkı paylarından biri)
 export const winOdds=(k,bid)=>YEKA[k].fees.filter(f=>f<bid).length/YEKA[k].fees.length;
 

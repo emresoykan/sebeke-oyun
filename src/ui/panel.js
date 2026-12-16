@@ -1,7 +1,7 @@
 // --- Panel ---
 import { LOC, EN, T, dec, num } from "../i18n.js";
 import { wp } from "../perfmark.js";
-import { EU, BLOCK, SITE_MIN_KM, REG, TECH, TER_N, MAR_UNLOCK, MAR_PREMIUM, FLO_UNLOCK, FLOAT_KM, PHS_H, H2, CSP, FPV_COOL, SPV_GAIN, SPV_KM, YEKDEM, GRID, capexMul } from "../config.js";
+import { EU, BLOCK, SITE_MIN_KM, REG, TECH, TER_N, MAR_UNLOCK, MAR_PREMIUM, FLO_UNLOCK, FLOAT_KM, PHS_H, H2, CSP, FPV_COOL, SPV_GAIN, SPV_KM, YEKDEM, GRID, GELIR_K, capexMul } from "../config.js";
 import { S, selSite, save } from "../state.js";
 import { allowed, locked, totalMW, landCost, permitFee, permitProb, oddsTxt, ministry, tooSteep, slopeOfSite, SLOPE, baseAllowed, siteCap, permitOptions, siteBlock, capMW, fits, whyText } from "../rules.js";
 import { spotCheck, ob, proOn, inTutorial, fullOn } from "../tutorial.js";
@@ -23,7 +23,7 @@ import { siteWx, siteForecast } from "../wxsite.js";
 import { wxLabel, dirName, expectedCF, windSpeedOf, windClass } from "../weather.js";
 import { rivalNear } from "../rivals.js";
 import { km } from "../world.js";
-import { loanTerms, NEW_GEAR } from "../loans.js";
+import { loanTerms, NEW_GEAR, ECON_YEAR } from "../loans.js";
 import { pf } from "../finance.js";
 import { CAP, DERATE, H2SUB, CFD, EEG, PREM, FERX, capDay, h2Grant, cfdGrant, cfdRate, eegGrant, eegOn, eegMV, eegLastOf, supScheme, supJoined, supToggle, premOf } from "../support.js";
 import { yekEligible, yekStatus, yekApplyNext, yekJoinNow, yekYear } from "../yekdem.js";
@@ -34,38 +34,68 @@ import { saleTxt, deskName } from "../country.js";
 
 const coord=(v,p,n)=>dec(Math.abs(v),2)+"°"+(v>=0?p:n);
 const near=t=>t.cityKm<5?`${cityOf(t)}`:`${cityOf(t)} (${t.cityKm} km)`;
-let tab=null; // ekipman kartlarında seçili teknoloji
+let tab=null,tier="std"; // kurulum adımlarında seçili teknoloji ve ekipman kademesi
+let wxOpen=false,detOpen=false,aboutOpen=false,loanOpen=false; // katlanır bölümler: panel yeniden çizilince açık kalır
 // İngilizce gün sayısı (tekil/çoğul)
 const dys=n=>n===1?"1 day":`${n} days`;
 
-// Anlık hava ve günün kalan saatleri için 3 saatlik tahmin şeridi
-function wxHtml(t){
+// Anlık hava (katlanır bölümün başlığı) ve açılınca günün kalan saatleri için 3 saatlik tahmin şeridi
+function wxNow(t){
   const w=siteWx(t),l=wxLabel(w,shape(Math.min(S.hour,23))===0),rain=w.rain>0.25?T(" • Yağış var"," • Rain"):"";
-  const fc=siteForecast(t,Math.min(S.hour,23)).map(({h,w})=>{const x=wxLabel(w,shape(h)===0);return `<div title="${String(h).padStart(2,"0")}:00 ${x.t}, ${T("rüzgâr","wind")} ${w.hub.toFixed(0)} m/s"><small>${String(h).padStart(2,"0")}</small><span>${x.i}</span><small>${w.hub.toFixed(0)} m/s</small></div>`;}).join("");
-  return `<div class="wx"><div class="wxnow"><span class="wxi">${l.i}</span><span><b>${l.t}</b> • ${T("Rüzgâr","Wind")} ${w.hub.toFixed(0)} m/s ${dirName(w.dir)} (${T("türbin yüksekliği","hub height")})${rain}</span></div><div class="wxfc" aria-label="${T("Hava tahmini","Weather forecast")}">${fc}</div></div>`;
+  return `<span class="wxi">${l.i}</span><span><b>${l.t}</b> • ${T("Rüzgâr","Wind")} ${w.hub.toFixed(0)} m/s ${dirName(w.dir)} (${T("türbin yüksekliği","hub height")})${rain}</span>`;
 }
+const wxFc=t=>siteForecast(t,Math.min(S.hour,23)).map(({h,w})=>{const x=wxLabel(w,shape(h)===0);return `<div title="${String(h).padStart(2,"0")}:00 ${x.t}, ${T("rüzgâr","wind")} ${w.hub.toFixed(0)} m/s"><small>${String(h).padStart(2,"0")}</small><span>${x.i}</span><small>${w.hub.toFixed(0)} m/s</small></div>`;}).join("");
+const wxHtml=t=>`<details class="wx fold" id="wxBox"${wxOpen?" open":""}><summary class="wxnow" id="wxNow" title="${T("Günün kalan saatleri için hava tahmini","Weather forecast for the rest of the day")}">${wxNow(t)}</summary><div class="wxfc" id="wxFc" aria-label="${T("Hava tahmini","Weather forecast")}">${wxOpen?wxFc(t):""}</div></details>`;
 const pctTxt=v=>{const x=(Math.round(v*1000)/10).toLocaleString(LOC);return T("%"+x,x+"%");};
 
-// Banka kredisi açıklaması (standart kademe için): borç oranı, onu sınırlayan kural, faiz, vade ve taksit
+// Banka kredisi açıklaması (seçili kademe için, katlanır): borç oranı, onu sınırlayan kural, faiz, vade ve taksit
 const pc=v=>v.toLocaleString(LOC,{maximumFractionDigits:2});
-function loanNote(t,k){
-  const L=loanTerms(S.sel.id,k,"std");if(!L||L.debt<=0)return "";
+function loanNote(t,k,q){
+  const L=loanTerms(S.sel.id,k,q);if(!L||L.debt<=0)return "";
   const why=L.bind==="new"?T(`ilk projede gerçekleşmiş üretim verisi yok, banka en çok %${Math.round(NEW_GEAR*100)} verir; bu piyasada bu teknolojide 3 günlük üretimden sonra nakit akışına göre boyutlandırılır`,
       `no actual generation data yet for the first project, so the bank lends at most ${Math.round(NEW_GEAR*100)}%; in this market and technology the loan is sized on cash flow after 3 days of generation`)
     :L.bind==="gear"?T(`üst sınır %${pf.gear}; gerçekleşen nakit akışıyla DSCR ${pc(L.dscr)}`,`cap ${pf.gear}%; DSCR ${pc(L.dscr)} on actual cash flow`)
     :T(`DSCR ${pc(pf.dscrM)} hedefi bağlıyor (gerçekleşen günlük nakit akışı ${fmt$(L.cfads)})`,`the DSCR target of ${pc(pf.dscrM)} is binding (actual daily cash flow ${fmt$(L.cfads)})`);
-  return `<div class="eqnote loannote">`+T(`<b>Banka kredisi:</b> borç %${Math.round(L.gear*100)} (${why}). Faiz yıllık %${pc(L.R*100)}, vade ${pf.tenor} yıl (oyunda ${L.n} gün). İlk ${L.g} gün ödemesiz: yalnızca faiz, günde ${fmt$(L.dsG)}; sonra günlük taksit ${fmt$(L.ds)}. Oyunda yatırımlar gerçeğin ~1/63'ü olduğundan 1 ekonomik yıl ≈ 5,8 oyun günü sayılır. Taksit gün sonunda nakitten düşer; ödenemezse iflas kuralı işler.`,
-    `<b>Bank loan:</b> debt ${Math.round(L.gear*100)}% (${why}). Interest ${pc(L.R*100)}% a year, term ${pf.tenor} years (${dys(L.n)} in the game). First ${dys(L.g)} without repayment: interest only, ${fmt$(L.dsG)} a day; then a daily instalment of ${fmt$(L.ds)}. Investments in the game are ~1/63 of real ones, so 1 economic year counts as ≈ 5.8 game days. The instalment is deducted from cash at the end of the day; if it cannot be paid, the bankruptcy rule applies.`)+`</div>`;
+  return `<details class="more" data-f="loan"${loanOpen?" open":""}><summary>${T("Kredi koşulları","Loan terms")}</summary><div class="eqnote loannote">`+T(`<b>Banka kredisi:</b> borç %${Math.round(L.gear*100)} (${why}). Faiz yıllık %${pc(L.R*100)}, vade ${pf.tenor} yıl (oyunda ${L.n} gün). İlk ${L.g} gün ödemesiz: yalnızca faiz, günde ${fmt$(L.dsG)}; sonra günlük taksit ${fmt$(L.ds)}. Oyunda yatırımlar gerçeğin ~1/63'ü ve bir oyun günü ${dec(GELIR_K,2)} günlük gelir getirdiğinden 1 ekonomik yıl ≈ ${dec(ECON_YEAR,1)} oyun günü sayılır. Taksit gün sonunda nakitten düşer; ödenemezse iflas kuralı işler.`,
+    `<b>Bank loan:</b> debt ${Math.round(L.gear*100)}% (${why}). Interest ${pc(L.R*100)}% a year, term ${pf.tenor} years (${dys(L.n)} in the game). First ${dys(L.g)} without repayment: interest only, ${fmt$(L.dsG)} a day; then a daily instalment of ${fmt$(L.ds)}. Investments in the game are ~1/63 of real ones and one game day brings ${dec(GELIR_K,2)} days of revenue, so 1 economic year counts as ≈ ${dec(ECON_YEAR,1)} game days. The instalment is deducted from cash at the end of the day; if it cannot be paid, the bankruptcy rule applies.`)+`</div></details>`;
 }
-// Ekipman seçimi: teknoloji sekmeleri ve her kademe için bir kart (marka, özellik, üretim, arıza riski, maliyet)
+// Özet öneri: sahanın en güçlü kaynağı (0–5 puan, paneldeki noktalarla aynı ölçek) ve ona uygun teknoloji.
+// Yalnızca kaynak düzeyini söyler; kârlılık fiyata, desteğe ve maliyete de bağlıdır. Biyokütle sıralamaya girmez: noktaları
+// hammadde bolluğunu gösterir, üretim verimini değil, ve santral yakıt yakar (yalnızca fiyat yakıt maliyetini aşınca çalışır).
+const REC=[["ges","sun"],["spv","sun"],["res","wind"],["off","wind"],["flo","wind"],["hes","hydro"],["jes","geo"],["mar","tide"]];
+const resN=r=>({sun:T("güneş","sun"),wind:T("rüzgâr","wind"),hydro:T("hidro","hydro"),geo:T("jeotermal","geothermal"),tide:T("gelgit","tide")})[r];
+function recOf(t){
+  const ok=allowed(t),wc=windClass(expectedCF(windSpeedOf(t))),sc={sun:Math.round((t.solar||0)*5),wind:wc,hydro:Math.round((t.hydro||0)*5),geo:Math.round((t.geo||0)*5),tide:Math.round((t.tide||0)*5)};
+  const c=REC.filter(([k])=>ok.includes(k)&&!locked(k)).map(([k,r])=>({k,r,n:sc[r]}));if(!c.length)return {ks:[],top:[]};
+  const m=Math.max(...c.map(x=>x.n)),top=c.filter(x=>x.n===m).filter((x,i,a)=>a.findIndex(y=>y.r===x.r)===i).slice(0,2);
+  return {m,top,ks:m>=3?c.filter(x=>x.n===m).map(x=>x.k):[]};
+}
+function recHtml(t){
+  const r=recOf(t);if(!r.top.length)return "";
+  const nm=r.top.map(x=>resN(x.r)).join(T(" ve "," and ")),tk=r.top.map(x=>TECH[x.k].n).join(T(" ya da "," or "));
+  return r.m>=3?`<div class="rec">${T(`<b>Özet:</b> en güçlü kaynak ${nm} (${r.m}/5). Bu sahada ${tk} öne çıkar.`,`<b>Summary:</b> the strongest resource is ${nm} (${r.m}/5). ${tk} stands out on this site.`)}</div>`
+    :`<div class="rec weak">${T(`<b>Özet:</b> kaynaklar zayıf (en iyisi ${nm}, ${r.m}/5); üretim düşük olur. Potansiyel haritasında daha güçlü bir yer arayabilirsin.`,`<b>Summary:</b> resources are weak (best: ${nm}, ${r.m}/5), so generation would be low. You can look for a stronger spot on the potential map.`)}</div>`;
+}
+// Kurulum üç adımda: 1) teknoloji, 2) ekipman kademesi (yüzdeler "Detay" altında), 3) maliyetin göründüğü onay.
+// Teknolojinin uzun açıklaması ve kredi koşulları katlanır; teknoloji kilitliyse ya da bu sahada kurulamıyorsa nedeni açık görünür.
+// Destek, bağlantı ve maliyet notları açık kalır: kurulumdan önce verilecek kararı (ör. sözleşmeye katılım) etkilerler.
+const stp=(n,l)=>`<div class="step"><span class="stn" aria-hidden="true">${n}</span>${l}</div>`;
+const mwhOf=k=>k==="batt"?" / 10 MWh":k==="phs"?` / ${5*PHS_H} MWh`:"";
 function buildHtml(t){
-  const ks=allowed(t);if(!ks.length)return `<div class="status bad">${steepTxt(t)}${T(" Bu sahaya yeni tesis kurulamaz."," No new plant can be built on this site.")}</div>`;if(!ks.includes(tab))tab=ks[0];
-  let h=`<div class="eqtabs" role="tablist">`+ks.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?"on":""}" style="${techVars(TECH[k].c)}" data-a="tab" data-k="${k}">${TECH[k].n}</button>`).join("")+`</div>`;
-  h+=`<div class="eqcards">`+TIER_ORDER.map(q=>{const e=EQUIP[tab][q],c=capexOf(tab,q,t.mreg);
-    const perf=tab==="batt"||tab==="phs"?`<span>${T("Verim","Efficiency")}</span><b>${pctTxt(e.rte)}</b><span>${T("Süre","Duration")}</span><b>${tab==="phs"?PHS_H:2} ${T("saat","hours")}</b>`:tab==="h2"?`<span>${T("Tüketim","Consumption")}</span><b>${Math.round(H2.kwh/e.perf)} kWh/kg</b>`:`<span>${T("Üretim","Generation")}</span><b>${pctTxt(e.perf)}</b>`;
-    return `<div class="eqcard t-${q}"><div class="eqtier">${TIERS[q]}</div><div class="eqname">${eqName(tab,q)}</div><div class="eqspec">${e.spec}</div>
-      <div class="eqstats">${perf}<span>${T("Arızasız gün","Availability")}</span><b>${pctTxt(e.avail)}</b><span>${T("İşletme gideri","Operating cost")}</span><b>${pctTxt(e.opex)}</b></div>
-      <button class="tech" style="${techVars(TECH[tab].c)}" data-a="build" data-k="${tab}" data-q="${q}" data-c="${c}">+5 MW${tab==="batt"?" / 10 MWh":tab==="phs"?` / ${5*PHS_H} MWh`:""} • ${fmt$(c)}</button>${(()=>{if(!proOn())return "";const L=loanTerms(S.sel.id,tab,q);return L&&L.debt>0?`<button class="tech loan" style="${techVars(TECH[tab].c)}" data-a="build" data-loan="1" data-k="${tab}" data-q="${q}" data-c="${L.equity}" title="${T(`${fmt$(L.debt)} banka kredisi; ilk ${L.g} gün faiz ${fmt$(L.dsG)}/gün, sonra taksit ${fmt$(L.ds)}/gün`,`${fmt$(L.debt)} bank loan; first ${dys(L.g)} interest ${fmt$(L.dsG)}/day, then instalment ${fmt$(L.ds)}/day`)}">${T(`Kredili • ${fmt$(L.equity)} peşin`,`With loan • ${fmt$(L.equity)} upfront`)}</button>`:"";})()}</div>`;}).join("")+`</div>`;
+  const ks=allowed(t);if(!ks.length)return `<div class="status bad">${steepTxt(t)}${T(" Bu sahaya yeni tesis kurulamaz."," No new plant can be built on this site.")}</div>`;if(!ks.includes(tab))tab=ks[0];if(!TIER_ORDER.includes(tier))tier="std";
+  const rk=recOf(t).ks;
+  let h=stp(1,T("Teknoloji","Technology"))+`<div class="eqtabs" role="tablist">`+ks.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?"on":""}" style="${techVars(TECH[k].c)}" data-a="tab" data-k="${k}"${rk.includes(k)?` title="${T("Bu sahanın en güçlü kaynağına uygun","Suits this site's strongest resource")}"`:""}>${TECH[k].n}${rk.includes(k)?`<span class="rst" aria-label="${T("önerilen","recommended")}"> ★</span>`:""}</button>`).join("")+`</div>`;
+  h+=stp(2,T("Ekipman kademesi","Equipment tier"))+`<div class="eqcards" role="radiogroup" aria-label="${T("Ekipman kademesi","Equipment tier")}">`+TIER_ORDER.map(q=>
+    `<button class="eqcard t-${q}${q===tier?" on":""}" role="radio" aria-checked="${q===tier}" data-a="tier" data-q="${q}"><span class="eqtier">${TIERS[q]}</span><span class="eqname">${eqName(tab,q)}</span><span class="eqprice">${fmt$(capexOf(tab,q,t.mreg))}</span></button>`).join("")+`</div>`;
+  const Q=TIER_ORDER.map(q=>EQUIP[tab][q]),row=(l,f)=>`<tr><th scope="row">${l}</th>${Q.map(e=>`<td>${f(e)}</td>`).join("")}</tr>`;
+  const perf=tab==="batt"||tab==="phs"?row(T("Verim","Efficiency"),e=>pctTxt(e.rte))+row(T("Süre","Duration"),()=>`${tab==="phs"?PHS_H:2} ${T("saat","hours")}`)
+    :tab==="h2"?row(T("Tüketim","Consumption"),e=>`${Math.round(H2.kwh/e.perf)} kWh/kg`):row(T("Üretim","Generation"),e=>pctTxt(e.perf));
+  h+=`<details class="more eqdet" data-f="det"${detOpen?" open":""}><summary>${T("Detay: kademeleri karşılaştır","Details: compare tiers")}</summary>`+
+    `<table class="eqtab"><thead><tr><th></th>${TIER_ORDER.map(q=>`<th scope="col" class="t-${q}">${TIERS[q]}</th>`).join("")}</tr></thead><tbody>`+
+    perf+row(T("Arızasız gün","Availability"),e=>pctTxt(e.avail))+row(T("İşletme gideri","Operating cost"),e=>pctTxt(e.opex))+`</tbody></table>`+
+    `<ul class="eqspecs">${TIER_ORDER.map((q,i)=>`<li><b>${TIERS[q]}:</b> ${Q[i].spec}</li>`).join("")}</ul>`+
+    `<div class="eqnote">${T("Yüzdeler standart kademeye göre. Ekonomi aynı parayla daha çok MW kurdurur; premium 40 MW'lık saha sınırında en çok üretimi verir.",
+    "Percentages are relative to the standard tier. Economy gets you more MW for the same money; premium gives the most generation within the 40 MW site limit.")}</div></details>`;
   const TN={jes:T(`Jeotermal sürekli üretir ve tahmin hatası yoktur. İlk blokta sondaj yapılır: rezervuar beklenenin %55–110'u çıkabilir${t.well!=null?` (bu sahada %${Math.round(t.well*100)})`:""}.`,
       `Geothermal generates continuously and has no forecast error. The first block includes drilling: the reservoir can turn out at 55–110% of expectations${t.well!=null?` (${Math.round(t.well*100)}% on this site)`:""}.`),
     bes:T(`Biyokütle yakıt yakar: yalnızca fiyat yakıt maliyetini aştığı saatlerde çalışır. Hammadde bolluğu yakıtı ucuzlatır.`,
@@ -87,14 +117,19 @@ function buildHtml(t){
       `Mirrors focus sunlight on the receiver on the tower; heat is stored in molten salt for ${CSP.h} hours, and the turbine generates in the most expensive hours of the day (evening peak, night). Only direct sunlight works: collection drops quickly in cloudy weather. Investment is ~5 times that of solar PV.`),
     mar:locked("mar")?T(`Gelişmekte olan teknoloji: toplam ${MAR_UNLOCK} MW kurulu güce ulaşınca açılır (şu an ${totalMW()} MW).`,`Emerging technology: it unlocks when you reach ${MAR_UNLOCK} MW of total installed capacity (now ${totalMW()} MW).`)
       :T(`Gelgit günde iki kez güçlenir ve önceden hesaplanır; dalga havaya bağlıdır. Üretime MWh başına +${MAR_PREMIUM} $ yenilik desteği ödenir.`,`Tides strengthen twice a day and can be calculated in advance; waves depend on the weather. An innovation subsidy of +${MAR_PREMIUM} $ per MWh is paid on generation.`)};
-  if(proOn())h+=loanNote(t,tab); // kredi ilk satıştan sonra açılır (tutorial.js)
   h+=supportNote(t,tab)+gridNote(t,tab)+capexNote(t,tab);
+  const c=capexOf(tab,tier,t.mreg),L=proOn()?loanTerms(S.sel.id,tab,tier):null; // kredi ilk satıştan sonra açılır (tutorial.js)
+  h+=stp(3,T("Onay","Confirm"))+`<div class="eqgo"><div class="eqsum">+${BLOCK} MW${mwhOf(tab)} ${TECH[tab].n} • ${TIERS[tier]} <small>(${eqName(tab,tier)})</small></div><div class="eqbtns">`+
+    `<button class="tech" style="${techVars(TECH[tab].c)}" data-a="build" data-k="${tab}" data-q="${tier}" data-c="${c}">${T("Kur","Build")} • ${fmt$(c)}</button>`+
+    (L&&L.debt>0?`<button class="tech loan" style="${techVars(TECH[tab].c)}" data-a="build" data-loan="1" data-k="${tab}" data-q="${tier}" data-c="${L.equity}" title="${T(`${fmt$(L.debt)} banka kredisi; ilk ${L.g} gün faiz ${fmt$(L.dsG)}/gün, sonra taksit ${fmt$(L.ds)}/gün`,`${fmt$(L.debt)} bank loan; first ${dys(L.g)} interest ${fmt$(L.dsG)}/day, then instalment ${fmt$(L.ds)}/day`)}">${T(`Kredili • ${fmt$(L.equity)} peşin`,`With loan • ${fmt$(L.equity)} upfront`)}</button>`:"")+`</div></div>`;
+  if(L)h+=loanNote(t,tab,tier);
   // saha dolu: düğmeler kapalı; nedeni açıkça yazılır (batarya da saha sınırına sayılır)
   const used=capMW(S.sel.id),cap=siteCap(t);
   if(tab!=="fpv"&&used+BLOCK>cap)h=`<div class="status wait sitefull">${T(`Saha dolu: ${used}/${cap} MW kurulu. Saha sınırına batarya dahil tüm tesisler sayılır; bu sahaya yeni blok eklenemez. Batarya ya da yeni santral için başka bir saha aç.`,
     `Site full: ${used}/${cap} MW installed. All facilities, batteries included, count toward the site limit; no new block can be added to this site. Open another site for a battery or a new plant.`)}</div>`+h;
-  return h+`<div class="eqnote">${TN[tab]?TN[tab]+" ":""}${T("Yüzdeler standart kademeye göre. Ekonomi aynı parayla daha çok MW kurdurur; premium 40 MW'lık saha sınırında en çok üretimi verir.",
-    "Percentages are relative to the standard tier. Economy gets you more MW for the same money; premium gives the most generation within the 40 MW site limit.")}</div>`;
+  const tn=TN[tab];
+  if(tn)h+=locked(tab)||siteBlock(S.sel.id,tab)?`<div class="eqnote">${tn}</div>`:`<details class="more" data-f="about"${aboutOpen?" open":""}><summary>${T(`${TECH[tab].n} hakkında`,`About ${TECH[tab].n}`)}</summary><div class="eqnote">${tn}</div></details>`;
+  return `<div class="eqbuild">${h}</div>`;
 }
 
 // Piyasaya göre yatırım maliyeti notu (config.js CAPEX_M): katsayı 1 değilse
@@ -191,8 +226,8 @@ function sellHtml(id,o){
       ${f.debt>0?`<tr><th scope="row">${T("Kredi kapama","Loan repayment")}</th><td></td><td>−${fmt$(f.debt)}</td></tr><tr class="sum"><th scope="row">${T("Nakde geçecek","Net to cash")}</th><td></td><td>${fmt$(f.net)}</td></tr>`:""}
     </tbody></table>
     <p class="sellp">${gl}</p>
-    <p class="sellnote">${T(`Alıcı her santralin oyunda gerçekleşen günlük nakit akışını (gelir − yakıt − işletme gideri) bir yıla çevirip ömrü boyunca %${pct(SALE.wacc)} iskonto oranıyla bugüne indirger (1 ekonomik yıl ≈ 5,8 oyun günü). Alım garantisi ve dengesizlik maliyeti hesaba katılmaz. Satış geri alınamaz; saha, santralleri ve kredileri portföyden çıkar.`,
-      `The buyer annualises each plant's actual daily cash flow in the game (revenue − fuel − operating cost) and discounts it over the plant's lifetime at a ${pct(SALE.wacc)}% discount rate (1 economic year ≈ 5.8 game days). The feed-in tariff and imbalance cost are not taken into account. The sale cannot be undone; the site, its plants and its loans leave the portfolio.`)} <button type="button" class="hlink" data-gloss="book">${T("Defter değeri nedir?","What is book value?")}</button></p>
+    <p class="sellnote">${T(`Alıcı her santralin oyunda gerçekleşen günlük nakit akışını (gelir − yakıt − işletme gideri) bir yıla çevirip ömrü boyunca %${pct(SALE.wacc)} iskonto oranıyla bugüne indirger (1 ekonomik yıl ≈ ${dec(ECON_YEAR,1)} oyun günü). Alım garantisi ve dengesizlik maliyeti hesaba katılmaz. Satış geri alınamaz; saha, santralleri ve kredileri portföyden çıkar.`,
+      `The buyer annualises each plant's actual daily cash flow in the game (revenue − fuel − operating cost) and discounts it over the plant's lifetime at a ${pct(SALE.wacc)}% discount rate (1 economic year ≈ ${dec(ECON_YEAR,1)} game days). The feed-in tariff and imbalance cost are not taken into account. The sale cannot be undone; the site, its plants and its loans leave the portfolio.`)} <button type="button" class="hlink" data-gloss="book">${T("Defter değeri nedir?","What is book value?")}</button></p>
     ${f.ok?"":`<div class="status bad">${T(`Nakit, sahanın kredisini kapatmaya yetmiyor (${fmt$(-f.net)} eksik).`,`Your cash is not enough to repay the site's loan (${fmt$(-f.net)} short).`)}</div>`}
     <div class="actions"><button class="dangerbtn" data-a="sell"${f.ok?"":" disabled"}>${T("Teklifi kabul et","Accept the offer")} • ${f.net>=0?"+":""}${fmt$(f.net)}</button></div></details>`;
 }
@@ -294,8 +329,8 @@ function renderPanelImpl(){
     `${sunL}<span class="dots">${dots(t.solar)} ${ghi}</span>${windL}<span class="dots">${wd} ${ws}</span><span>${T("Hidro","Hydro")}</span><span class="dots">${t.hydro?dots(t.hydro):T("–  (yalnızca dağlık bölgeler)","–  (mountainous regions only)")}</span>`+
     `<span>${T("Jeotermal","Geothermal")}</span><span class="dots">${t.geo>=0.3?dots(t.geo):T("–  (yalnızca jeotermal kuşaklar)","–  (geothermal belts only)")}</span><span>${T("Biyokütle","Biomass")}</span><span class="dots">${t.bio>=0.4?dots(t.bio):T("–  (hammadde yok)","–  (no feedstock)")}</span>`+
     `<span>${T("Eğim","Slope")}</span><span>${slopeRow(t)}</span>`)+`</div>`;
-  if(!(t.urban&&!o))measureSlope(t,id);
-  html+=`<div id="wxBox">${wxHtml(t)}</div>`;
+  if(!(t.urban&&!o)){measureSlope(t,id);html+=recHtml(t);}
+  html+=wxHtml(t);
   const p=permitProb(t),rv=o?null:rivalNear(t.lat,t.lon);
   if(rv){const {r,s:x}=rv,d=km(t.lat,t.lon,x.lat,x.lon);
     html+=`<div class="rival" style="--rc:${r.c}"><b>${r.n}</b> • ${x.mw} MW ${TECH[x.k].n} ${x.build>0?T(`(inşaat, ${x.build} gün)`,`(under construction, ${dys(x.build)})`):T(`(Gün ${x.day}'den beri işletmede)`,`(operating since day ${x.day})`)}<br><small>${T(`${x.city} yakını, ${x.country} • ${REG[x.mreg].n} piyasası${d>=1?` • ${d.toFixed(0)} km uzakta`:""}`,`near ${cityOf(x)}, ${countryOf(x)} • ${REG[x.mreg].n} market${d>=1?` • ${d.toFixed(0)} km away`:""}`)}</small></div>`;
@@ -351,8 +386,11 @@ function renderPanelImpl(){
   if(o&&fullOn())html+=sellHtml(id,o);
   el.innerHTML=html;
   const sd=el.querySelector("details.sell");if(sd)sd.ontoggle=()=>{sellOpen=sd.open?id:null;};
+  const wb=el.querySelector("#wxBox");if(wb)wb.ontoggle=()=>{wxOpen=wb.open;if(wb.open)document.getElementById("wxFc").innerHTML=wxFc(t);};
+  el.querySelectorAll("details[data-f]").forEach(d=>{d.ontoggle=()=>{const v=d.open,f=d.dataset.f;if(f==="det")detOpen=v;else if(f==="about")aboutOpen=v;else if(f==="loan")loanOpen=v;};});
   el.querySelectorAll("button[data-a]").forEach(b=>{b.onclick=()=>{const a=b.dataset.a;if(a==="fly")flyToSite(S.sel.id);else if(a==="cine")orbitSite(S.sel.id);else if(a==="land")buyLand();else if(a==="undo")undoLast();else if(a==="permit")applyPermit(S.sel.id,b.dataset.o);else if(a==="sell")askSell(S.sel.id);else if(a==="supJ"){supToggle(S.sel.id,b.dataset.k);renderPanel();}else if(a==="yekNow"){yekJoinNow(S.sel.id);renderPanel();}else if(a==="yekNext"){yekApplyNext(S.sel.id);renderPanel();}
-    else if(a==="tab"){tab=b.dataset.k;if(o&&o.permit==="ok"&&!ob().tech){ob().tech=1;checkMissions();}renderPanel();}else build(S.sel.id,b.dataset.k,b.dataset.q,b.dataset.loan==="1");};});
+    else if(a==="tab"){tab=b.dataset.k;if(o&&o.permit==="ok"&&!ob().tech){ob().tech=1;checkMissions();}renderPanel();}
+    else if(a==="tier"){tier=b.dataset.q;renderPanel();document.querySelector(`#panel .eqcard.t-${tier}`)?.focus();}else build(S.sel.id,b.dataset.k,b.dataset.q,b.dataset.loan==="1");};});
   updateButtons();
 }
-export function updateButtons(){const wb=document.getElementById("wxBox");if(wb){const t=selSite();if(t&&t.lat!=null)wb.innerHTML=wxHtml(t);}const ls=document.getElementById("liveStatus");if(ls&&S.sel.id)ls.textContent=statusText(plantStatus(S.sel.id));document.querySelectorAll("#panel button[data-c]").forEach(b=>{let d=S.money<+b.dataset.c||!!b.dataset.wait;if(b.dataset.a==="build"&&(!fits(S.sel.id,b.dataset.k,BLOCK)||locked(b.dataset.k)||siteBlock(S.sel.id,b.dataset.k)))d=true;b.disabled=d;});}
+export function updateButtons(){const wn=document.getElementById("wxNow");if(wn){const t=selSite();if(t&&t.lat!=null){wn.innerHTML=wxNow(t);if(wxOpen)document.getElementById("wxFc").innerHTML=wxFc(t);}}const ls=document.getElementById("liveStatus");if(ls&&S.sel.id)ls.textContent=statusText(plantStatus(S.sel.id));document.querySelectorAll("#panel button[data-c]").forEach(b=>{let d=S.money<+b.dataset.c||!!b.dataset.wait;if(b.dataset.a==="build"&&(!fits(S.sel.id,b.dataset.k,BLOCK)||locked(b.dataset.k)||siteBlock(S.sel.id,b.dataset.k)))d=true;b.disabled=d;});}

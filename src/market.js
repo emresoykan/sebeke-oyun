@@ -14,13 +14,25 @@ import { siteWx } from "./wxsite.js";
 import { sunRel, sunRelRaw, powerCurve } from "./weather.js";
 import { CAL, noonAmp } from "./calendar.js";
 import { spec } from "./profile.js";
-import { PV_GAIN, PV_K, CSP } from "./config.js";
+import { PV_GAIN, PV_K, CSP, YEKDEM, GELIR_K } from "./config.js";
+import { yekOn, yekYear } from "./yekdem.js";
+import { yekaOn } from "./yeka.js";
+import { cfdRate, eegOn } from "./support.js";
 import { T } from "./i18n.js";
 
 export const K_SHORT=0.35, K_SURP=0.30;
 export const RENEW=["ges","res","off","flo","mar","fpv","spv"];
-// Güneş paneli (öğle fiyatı sıfırsa kısılır, GÖP'te o saat teklif edilmez)
+// Güneş paneli (öğle fiyatı sıfırsa kısılır, GÖP'te o saat teklif edilmez; destekli santral hariç: fixed)
 export const PV=["ges","fpv","spv"];
+// Santral bugün fiyattan bağımsız bir destek alıyor mu: ilk projenin alım garantisi, YEKDEM, YEKA, fark sözleşmesi ya da
+// piyasa primi. Destek gerçekleşen üretime ödendiği için böyle bir güneş santrali sıfır fiyatta da üretir (gerçekte de
+// sabit fiyatlı santral kısılmadıkça üretir); desteksiz güneş sıfır fiyatta kısılır. Negatif fiyatta herkes kısar
+export function fixedPay(p,t,Y=yekYear()){
+  if(t.fit&&S.dayNo<=t.fit.until)return true;
+  if(YEKDEM.kinds.includes(p.k)&&yekOn(p.t,Y))return true;
+  return yekaOn(t,p.k)||cfdRate(p)!=null||eegOn(p);
+}
+export const curtails=(p,sp,fixed)=>sp<0||(PV.includes(p.k)&&sp<=0&&!fixed);
 export const FC_FEE=4; // premium tahmin servisi: yenilenebilir MW başına günlük ücret ($)
 export const deskDefaults=()=>({ratio:1,fc:"std",batt:"arb",auto:false});
 
@@ -77,12 +89,13 @@ export function applyDesk(from=0){
     if(!RENEW.includes(p.k)){p.fc=p.cm=null;return;}
     if(!p.fz)return; // gün ortasında kurulan santral: taahhüt yok, üretimi tahmin hatasız sayılır
     if(!p.fc)p.fc=Array(24).fill(0),p.cm=Array(24).fill(0);
-    const t=S.sites[p.t],M=D[t.mreg];
+    const t=S.sites[p.t],M=D[t.mreg],fx=fixedPay(p,t);
     for(let h=from;h<24;h++){const e=production(p,h).e,f=clamp(e*(1+k*p.sg[h]*p.fz[h]),0,p.mw);p.fc[h]=f;
-      const sp=salePrice(t.mreg,p.k,h,M.price[h]);p.cm[h]=sp<0||(PV.includes(p.k)&&sp<=0)?0:f*d.ratio;}
+      const sp=salePrice(t.mreg,p.k,h,M.price[h]);p.cm[h]=curtails(p,sp,fx)?0:f*d.ratio;}
   });
 }
-// Masada gösterilecek özet: toplam tahmin, taahhüt, fiyat (seçili piyasa), beklenen GÖP geliri, belirsizlik
+// Masada gösterilecek özet: toplam tahmin, taahhüt, fiyat (seçili piyasa), beklenen GÖP geliri, belirsizlik. Saatlik
+// diziler simüle edilen günün (MW); günlük toplamları (tot), gelir ve servis ücreti oyun gününe çevrilmiş (× GELIR_K)
 export function deskSummary(){
   const fc=Array(24).fill(0),cm=Array(24).fill(0),band=Array(24).fill(0),pw=Array(24).fill(0);let rev=0,mw=0,su=0,n=0;
   const k=fcK();
@@ -91,7 +104,7 @@ export function deskSummary(){
       rev+=p.cm[h]*salePrice(t.mreg,p.k,h,M.price[h]);if(p.fc[h]>0.05){su+=p.sg[h]*k;n++;}}});
   // fiyat: santrallerin kurulu gücüyle ağırlıklı ortalama piyasa fiyatı
   const price=pw.map(v=>mw?v/mw:0);
-  return {fc,cm,band,price,rev,mw,unc:n?su/n:0,fee:Math.round(mw*FC_FEE)};
+  return {fc,cm,band,price,rev:rev*GELIR_K,mw,unc:n?su/n:0,fee:Math.round(mw*FC_FEE*GELIR_K),tot:a=>a.reduce((x,y)=>x+y,0)*GELIR_K};
 }
 export const uncLabel=u=>u<0.1?T("Düşük","Low"):u<0.2?T("Orta","Medium"):T("Yüksek","High");
 // Saatlik uzlaştırma: piyasa başına sapma (gerçek − taahhüt); dengeleme modundaki batarya sapmayı kapatır

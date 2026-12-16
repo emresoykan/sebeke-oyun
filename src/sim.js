@@ -1,5 +1,5 @@
 // Simülasyon: günlük fiyat üretimi, saatlik tick, gün sonu kapanışı
-import { BASE, EFF, BLOCK, REG, MARKETS, TECH, PROD, GEO_CF, BIO_FUEL, MAR_PREMIUM, BANKRUPT_DAYS, PRICE, PHS_H, H2, CSP, FLEET_CF, YEKDEM, priceCap, priceFloor } from "./config.js";
+import { BASE, EFF, BLOCK, REG, MARKETS, TECH, PROD, GEO_CF, BIO_FUEL, MAR_PREMIUM, BANKRUPT_DAYS, PRICE, PHS_H, H2, CSP, FLEET_CF, YEKDEM, GELIR_K, priceCap, priceFloor } from "./config.js";
 import { payLoans, totalDebt } from "./loans.js";
 import { placeName } from "./world.js";
 import { S, D, setD, save, addLog } from "./state.js";
@@ -20,7 +20,7 @@ import { dayFx, celebrate, toast } from "./ui/fx.js";
 import { initWx, stepWx, forecast, sampleWx, clearFactor, setSeason } from "./weather.js";
 import { CAL, setCalendar, noonAmp, demandOf, seasonOf, seasonNote, fmtDate, doyOf, AYLAR } from "./calendar.js";
 import { MREF, siteWx, clock, fleetWind } from "./wxsite.js";
-import { RENEW, PV, production, cspHeat, dayAhead, settle, deskSummary } from "./market.js";
+import { RENEW, PV, production, cspHeat, dayAhead, settle, deskSummary, fixedPay, curtails } from "./market.js";
 import { openDesk } from "./ui/desk.js";
 import { acc } from "./finance.js";
 import { rivalsDay, rivalCap } from "./rivals.js";
@@ -35,6 +35,11 @@ import { gridDay } from "./grid.js";
 import { mktOn } from "./country.js";
 
 const site=id=>S.sites[id];
+// günün sayaçları (D.st): üretim (E) ve gelir (R) teknoloji başına, diğer kalemler toplam
+const zeroSt=()=>{const z=()=>Object.fromEntries(PROD.map(k=>[k,0]));
+  return {E:z(),R:z(),imb:0,bNet:0,pNet:0,cap:0,h2kg:0,h2R:0,h2C:0,h2Z:0,h2Sub:0,h2G:0,curt:0,opex:0,sBase:0,da:0,dev:0,short:0,surp:0,bBal:0,fcErr:0,fcE:0,fee:0,fuel:0,fit:0,yek:0,yeka:0,cfd:0,mp:0};};
+// saatin sayaçlarını güne ekle: simüle edilen saat GELIR_K saatlik üretim ve gelir sayılır (balance.js)
+function addSt(d,x,k){for(const key in x){const v=x[key];if(typeof v==="object"){for(const q in v)d[key][q]+=v[q]*k;}else d[key]+=v*k;}}
 export function newDay(){
   // takvim ve mevsim: gün uzunluğu, güneş yüksekliği, hava sistemlerinin enlemi ve talep
   const prev=seasonOf(CAL.date);setCalendar(S.dayNo);setSeason(CAL.decl,doyOf(CAL.date));
@@ -44,8 +49,7 @@ export function newDay(){
   yekDay();hydDay();gridDay();cfdMigrate();eegMigrate();realNews();if(mktOn("T"))dayNews(CAL.date,S,news); // YEKDEM yıl geçişi ve son başvuru hatırlatması; yılın hidrolojisi; bağlantı kontenjanı; gerçek dünyadan tarihli haberler; Türkiye'nin tatil haberi (Türkiye'de sahası olana)
   if(fresh)rivalsDay();
   if(!S.wx)S.wx=initWx();
-  const z=()=>Object.fromEntries(PROD.map(k=>[k,0]));
-  setD({st:{E:z(),R:z(),imb:0,bNet:0,pNet:0,cap:0,h2kg:0,h2R:0,h2C:0,h2Z:0,h2Sub:0,h2G:0,curt:0,opex:0,sBase:0,da:0,dev:0,short:0,surp:0,bBal:0,fcErr:0,fcE:0,fee:0,fuel:0,fit:0,yek:0,yeka:0,cfd:0,mp:0},wxf:forecast(S.wx,24)});
+  setD({st:zeroSt(),wxf:forecast(S.wx,24)});
   eegPay(); // Almanya piyasa primi: ay değiştiyse biten ayın primi (support.js)
   MARKETS.forEach(k=>{
     // piyasanın temsilî noktasındaki saatlik hava tahmini: bulut güneş üretimini, rüzgâr rüzgâr üretimini, sıcak hava akşam talebini belirler
@@ -99,8 +103,10 @@ function dailyNews(){
 // çalışan ünite sayısı (u: üreten, şarj/deşarj eden ya da elektrik çeken santralin 5 MW'lık blokları)
 export const LIVE={};
 const live=(id,e,r,p)=>{const o=LIVE[id]||(LIVE[id]={mw:0,r:0,u:0});o.mw+=e;o.r+=r;if(p&&Math.abs(e)>0.01)o.u+=Math.max(1,Math.round(p.mw/BLOCK));};
+// Oyun saati: her santral bu saatte üretir, satar, gider öder. Nakit ve günün sayaçları gelir çarpanıyla (GELIR_K) işlenir;
+// proje ekonomisi kaydı (acc), saha canlı görünümü (LIVE) ve piyasa üretimi (M.gen) simüle edilen saatin gerçek değerleriyle
 export function tick(){
-  const h=S.hour, st=D.st; let cash=0;
+  const h=S.hour, st=zeroSt(); let cash=0;
   for(const k in LIVE)delete LIVE[k];
   const dev={},val={},batts={},bm=S.desk?S.desk.batt:"arb"; // piyasa başına sapma (gerçek − taahhüt) ve değeri
   const ren={},h2s=[]; // saha başına bu saatin rüzgâr/güneş/deniz üretimi (kısıntı öncesi) ve elektrolizörler (yeşil hidrojen desteği)
@@ -120,7 +126,9 @@ export function tick(){
     if(w.snow&&PV.includes(p.k))t.snowDays=2; // paneller karla kaplanır
     if(RENEW.includes(p.k)){
       let {e,v}=production(p,h);if(p.k==="res"||p.k==="off"||p.k==="flo")stormCheck(p,t,v);ren[p.t]=(ren[p.t]||0)+e;
-      if(sp<0||(PV.includes(p.k)&&sp<=0)){st.curt+=e;e=0;} // negatif fiyatta (Avrupa, İberya) üreten para öder: bütün yenilenebilirler kısar
+      // negatif fiyatta (Avrupa, İberya) üreten para öder: bütün yenilenebilirler kısar; sıfır fiyatta desteksiz güneş kısar
+      // (destekli santral destek ödemesini alır, market.js fixedPay)
+      if(curtails(p,sp,fixedPay(p,t,Y))){st.curt+=e;e=0;}
       const c=p.cm?p.cm[h]:e; // GÖP taahhüdü (gün ortasında kurulan santralde üretimin kendisi)
       cash+=c*sp;st.da+=c*sp;dev[m]=(dev[m]||0)+e-c;val[m]=(val[m]||0)+(e-c)*sp;
       ac.e+=e;ac.r+=e*sp;live(p.t,e,e*sp,p);st.E[p.k]+=e;st.R[p.k]+=e*sp;st.fcErr+=Math.abs(e-(p.fc?p.fc[h]:e));st.fcE+=e;
@@ -173,7 +181,7 @@ export function tick(){
   if(Object.keys(ag).length){const x=yekaSettle(ag,av);if(x){cash+=x;st.yeka+=x;}}
   // dengesizlik uzlaştırması: piyasa başına net sapma; dengeleme modundaki batarya önce sapmayı kapatır
   for(const m in dev){const c=settle(m,dev[m],D[m].price[h],batts[m]||[],st);st.dev+=Math.abs(dev[m]);cash+=c;st.imb+=val[m]-c;}
-  S.money+=cash;
+  addSt(D.st,st,GELIR_K);S.money+=cash*GELIR_K;
   if(noteHour(h,LIVE)){checkMissions();if(ob().sale&&!ob().card)window.dispatchEvent(new CustomEvent("sebeke:firstsale"));}
   S.hour++;stepWx(S.wx,1);clock.at=performance.now();
   if(S.hour>=24)endDay();
@@ -211,6 +219,8 @@ export function endDay(){
   rollOutages();ageMods();
   // banka kredisi taksitleri (loans.js): gün sonunda nakitten düşer, iflas denetiminden önce
   S.last.loan=payLoans();
+  // son 7 gün (rapor sekmesindeki Bugün kartı): [üretim MWh, net gelir, kredi faizi]
+  S.d7=(S.d7||[]).concat([[Math.round(mwh),Math.round(net),Math.round(S.last.loan.int||0)]]).slice(-7);
   if(ob().sale&&mwh>0)ob().repReady=1; // ilk satıştan sonra üretimli ilk gün: rapor görevi açılır
   S.dayNo++;S.hour=0;newDay();awardAch();checkMissions();
   // iflas: gün sonu nakit (görev ve rozet ödüllerinden sonra) art arda BANKRUPT_DAYS gün eksi kalırsa şirket batar
@@ -254,11 +264,12 @@ export function siteMW(id){return S.plants.filter(p=>p.t===id).reduce((a,p)=>a+p
 // piyasa değeri) ödenir; proje gelirine (ac) katılır. ac.mq ve ac.mv (uygun üretim ve piyasa değeriyle çarpımı) proje
 // ekonomisinin fiyat stresinde primi yeniden hesaplaması için (finance.js)
 // Fransa'nın tamamlayıcı ödemesi aynı yolla, iki yönlü: piyasa değeri tarifin üstündeyse fark geri ödenir (eksi)
+// Uygun üretim (eegE) gerçek saatlerle birikir; ödeme oyun gününe çevrilir (× GELIR_K), proje kaydına gerçek tutar
 function eegPay(){const r=eegSettle();if(!r||!r.length)return;let tot=0;
   r.forEach(({p,q,mv,x})=>{const ac=acc(p);ac.mp=(ac.mp||0)+x;ac.mq=(ac.mq||0)+q;ac.mv=(ac.mv||0)+q*mv;ac.r+=x;tot+=x;});
-  S.money+=tot;D.st.mp+=tot;
+  S.money+=tot*GELIR_K;D.st.mp+=tot*GELIR_K;
   Object.values(PREM).forEach(s=>{const rs=r.filter(o=>(o.m||"E")===s.m&&o.p.eeg&&(s.two?o.p.eeg.two:!o.p.eeg.two));if(!rs.length)return;
-    const L=S.eegLast[s.m],ks=[...new Set(rs.map(o=>o.p.k))],x=rs.reduce((a,o)=>a+o.x,0);
+    const L=S.eegLast[s.m],ks=[...new Set(rs.map(o=>o.p.k))],x=rs.reduce((a,o)=>a+o.x,0)*GELIR_K;
     addLog(T(`${s.n} (${s.cn}), ${AYLAR[L.mo%12]}: ${ks.map(k=>`${k==="ges"?"güneşin":"rüzgârın"} piyasa değeri ${fmtP(L.mv[k])}, ${s.two?"tarif":"ödül değeri"} ${num(s[k].aw,3)} $/MWh`).join("; ")}. ${x>0?`${fmt$(x)} ${s.two?"ödendi":"prim ödendi"}.`:x<0?`Piyasa değeri tarifin üstünde: ${fmt$(-x)} geri ödendi.`:"Piyasa değeri ödülün üstünde: prim yok."}`,
       `${s.n} (${s.cn}), ${AYLAR[L.mo%12]}: ${ks.map(k=>`${k==="ges"?"solar":"wind"} market value ${fmtP(L.mv[k])}, ${s.two?"tariff":"award value"} ${num(s[k].aw,3)} $/MWh`).join("; ")}. ${x>0?`${fmt$(x)} ${s.two?"paid":"premium paid"}.`:x<0?`Market value above the tariff: ${fmt$(-x)} paid back.`:"Market value above the award value: no premium."}`));});}
 

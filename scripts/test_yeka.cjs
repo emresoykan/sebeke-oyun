@@ -36,7 +36,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   if(d1)[...d1.querySelectorAll("button[data-i]")].pop().click();await wait(100);const okb=d1&&d1.querySelector('[data-a="ok"]');if(okb)okb.click();
   S.dayNo++;sim.newDay();await wait(300);out.again=!!(dlg()&&dlg().open);close();
   // 2) kart içeriği (RES): dört seçenek, katkı payı ve ihtimal
-  const fee=(k,mw)=>Math.round(k*1000*C.eur*K.yekaCap(mw)*ln.ECON_YEAR/365);
+  const fee=(k,mw)=>Math.round(k*1000*C.eur*K.yekaCap(mw)*ln.CAPEX_YEAR/365); // katkı payı tek seferlik: yatırımla aynı ölçek
   out.odds=[K.winOdds("res",20),K.winOdds("res",45),K.winOdds("res",90),K.winOdds("ges",20),K.winOdds("ges",45),K.winOdds("ges",90)];
   out.price=[K.yekaPrice("res"),K.yekaPrice("ges")];
   // 3) kazanma: rakip ilk kazanan teklif (RES 30 bin €/MW) olsun; orta teklif (45) kazanır
@@ -63,6 +63,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   S.dayNo=o.yeka.from;S.hour=0;sim.newDay();close();let exp=0;
   for(let h=0;h<24;h++){const e0=res.map(q=>q.ac?q.ac.e:0),r0=res.map(q=>q.ac?q.ac.r:0);sim.tick();close();
     res.forEach((q,i)=>{exp+=(q.ac.e-e0[i])*o.yeka.p-(q.ac.r-r0[i]);});}
+  exp*=cfg.GELIR_K; // gün toplamı gelir çarpanıyla (balance.js), santral kaydı ölçeksiz
   out.fixed={yeka:S.last.yeka,exp,e:res.reduce((a,q)=>a+q.ac.e,0)};out.fixedOk=near(S.last.yeka,exp,1e-9)&&out.fixed.e>0&&S.last.yeka!==0;
   out.report=(document.getElementById("report")||{}).innerText||"";
   // 7) panel

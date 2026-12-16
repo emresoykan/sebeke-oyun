@@ -75,9 +75,9 @@ async function flow(b, vp, tag) {
   s = await st(p); ok(s.mi === 4, "teknoloji seçildi, 5. adım (kur)");
   ok(!(await p.$('#panel button.loan')), "kredili kurulum ilk satıştan önce gizli");
   await p.waitForTimeout(1200);
-  ok(await p.evaluate(() => { const r = document.querySelector('#panel .eqcard.t-std button[data-a="build"]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "kur düğmesi kaydırmadan görünür alanda");
+  ok(await p.evaluate(() => { const r = document.querySelector('#panel .eqgo button[data-a="build"]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "kur düğmesi kaydırmadan görünür alanda");
   if (OUT) await p.screenshot({ path: `${OUT}/${tag}-2-kur.png` });
-  await p.click('#panel .eqcard.t-std button[data-a="build"]:not(.loan)'); lap("santral kuruldu");
+  await p.click('#panel .eqgo button[data-a="build"]:not(.loan)'); lap("santral kuruldu");
   s = await st(p); ok(s.plants === 1 && s.mi >= 5, "santral kuruldu, 6. adıma geçildi");
   // 6–7. ilk üretim ve satış: sonuç kartı
   await waitFor(p, () => document.querySelector("#firstDlg[open]"), 60000); lap("ilk satış kartı");
@@ -97,7 +97,8 @@ async function flow(b, vp, tag) {
   await p.click("#mission .mact"); // "Raporu aç"
   s = await st(p); ok(s.mi >= 8 && s.ob.rep === 1, `rapor açıldı: eğitim tamam (sıradaki görev ${s.mi + 1})`);
   ok(await p.isVisible("#report details.expert"), "raporda Uzman ayrıntıları (kapalı)");
-  ok(await p.isVisible("#fin details.expert"), "proje ekonomisi Uzman ayrıntıları altında");
+  ok(await p.isVisible("#today .readouts.today"), "raporun başında Bugün kartı");
+  ok(await p.evaluate(() => { const d = document.querySelector("#advBox"); return !!d && !d.open && !!d.querySelector("#fin"); }), "proje ekonomisi kapalı Gelişmiş bölümünde");
   if (OUT) await p.screenshot({ path: `${OUT}/${tag}-4-rapor.png` });
   await layout(p, "rapor");
   // GÖP masası: ilk açılışta giriş kutusu açık, sonra kapalı

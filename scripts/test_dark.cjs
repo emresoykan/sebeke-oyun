@@ -87,7 +87,7 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   // 6. sekmeler
   for(const [t,n] of [["piyasa","08-piyasa"],["rapor","09-rapor"],["ayar","10-ayarlar"]]){
     await p.evaluate(async t=>{(await import("/src/ui/sheet.js")).openSheet(t);document.querySelector(`section.tabp[data-tab="${t}"]`)?.scrollTo?.(0,0);},t);
-    if(t==="rapor")await p.evaluate(()=>document.querySelectorAll("#report details,#fin details").forEach(d=>d.open=true));
+    if(t==="rapor")await p.evaluate(()=>document.querySelectorAll("#report details,#advBox,#fin details").forEach(d=>d.open=true));
     await p.waitForTimeout(600);await audit(p,`${W} ${t} sekmesi`,`section.tabp[data-tab="${t}"]`);await shot(p,`${W}-${n}`);}
   // 7. pencereler (olay kartı önce: GÖP masası zorla kapatılınca pencere kuyruğu kilitli kalır, oyuncu masayı düğmeyle kapatır)
   const dlgs=[

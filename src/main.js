@@ -5,7 +5,7 @@ import { S, setS, fresh, load, save, clearSelCache, selSite } from "./state.js";
 import { newDay, tick } from "./sim.js";
 import { initMap, drawMap, initMap3DUI, initMapEngine } from "./ui/map.js";
 import { renderPanel } from "./ui/panel.js";
-import { render, renderLog, renderReport, drawChart } from "./ui/hud.js";
+import { render, renderLog, renderReport, drawChart, renderToday } from "./ui/hud.js";
 import { initProfile } from "./ui/profile.js";
 import { PROFILE_KEY } from "./profile.js";
 import { skipDone, checkMissions } from "./missions.js";
@@ -93,7 +93,7 @@ document.addEventListener("keydown",e=>{
 const mis=document.getElementById("mission");mis.onclick=()=>mis.setAttribute("aria-expanded",String(mis.classList.toggle("open")));
 // eğitim: ilk raporun açılması (Rapor sekmesine geçince ya da sekme açıkken gün kapanınca)
 const repSeen=()=>{if(inTutorial()&&ob().repReady&&!ob().rep){ob().rep=1;checkMissions();save();}};
-initSheet({onTab:t=>{if(t==="piyasa")drawChart();if(t==="rapor")repSeen();}});
+initSheet({onTab:t=>{if(t==="piyasa")drawChart();if(t==="rapor"){renderToday();repSeen();}}});
 window.addEventListener("sebeke:dayend",()=>{const r=document.querySelector('.tabp[data-tab="rapor"]');if(r&&!r.hidden&&(!matchMedia("(max-width:899.98px)").matches||document.getElementById("side").dataset.state!=="peek"))repSeen();renderMission();});
 // eğitim: ilk proje için iyi bir yer seçildi (satın alınmamış nokta)
 window.addEventListener("sebeke:select",()=>{if(inTutorial()&&!ob().pick&&!S.sel.id&&spotCheck(selSite()).ok){ob().pick=1;checkMissions();save();}});

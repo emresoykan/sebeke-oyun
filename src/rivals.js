@@ -3,7 +3,7 @@
 // günlük yatırım bütçesi birikir; yeterince biriktiğinde yeni saha açar ya da mevcut sahasını büyütür. Yeni saha 3 gün
 // inşaatta kalır, sonra piyasaya girer: rakip güneşi öğle fiyatlarını, rakip rüzgârı rüzgârlı saatlerin fiyatını düşürür.
 // Rakip sahalarının 20 km yakınında oyuncu saha açamaz. DOM'a bağımlı değildir.
-import { BLOCK, SITE_LIMIT, SITE_MIN_KM, REG, TECH } from "./config.js";
+import { BLOCK, SITE_LIMIT, SITE_MIN_KM, REG, TECH, GELIR_K } from "./config.js";
 import { describe, km, cityOf, countryOf } from "./world.js";
 import { allowed } from "./rules.js";
 import { S } from "./state.js";
@@ -82,7 +82,8 @@ export function rivalsDay(){
   initRivals();
   RIVALS.forEach(r=>{const o=S.rivals[r.id];
     o.sites.forEach(s=>{if(s.build>0&&--s.build===0)news("⚡",()=>T(`${r.n}: ${s.city} yakınındaki ${s.mw} MW ${TECH[s.k].n} devreye girdi.`,`${r.n}: the ${s.mw} MW ${TECH[s.k].n} plant near ${cityOf(s)} is now online.`),"rival");});
-    o.cash+=r.rate*(0.6+0.8*rnd())*(1+S.dayNo/150); // şirket büyüdükçe yatırım hızı artar
+    // şirket büyüdükçe yatırım hızı artar; bütçe ve büyüme oyuncunun geliri gibi gelir çarpanıyla (balance.js GELIR_K)
+    o.cash+=r.rate*GELIR_K*(0.6+0.8*rnd())*(1+S.dayNo*GELIR_K/150);
     if(rnd()>0.35)return; // her gün yatırım yapmaz
     const k=pickK(r),grow=o.sites.filter(s=>s.k===k&&!(s.build>0)&&s.mw+10<=SITE_LIMIT);
     if(grow.length&&rnd()<0.4){const s=grow[Math.floor(rnd()*grow.length)],c=TECH[k].capex*10/BLOCK;

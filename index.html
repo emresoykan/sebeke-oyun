@@ -90,10 +90,14 @@
         </div></div>
       </section>
       <section class="tabp" data-tab="rapor" hidden>
+        <h2 data-en="Today">Bugün</h2>
+        <div class="report" id="today"></div>
         <h2><span data-en="Yesterday's report">Dünün raporu</span> <button type="button" class="hlink" data-gloss="" data-en="Terms: Glossary">Terimler: Sözlük</button></h2>
         <div class="report" id="report"><p style="margin:0;color:var(--muted)" data-en="When the first day ends, you will see your plants' generation, revenue and costs here.">İlk gün bitince burada santrallerinin üretimini, gelirini ve giderlerini göreceksin.</p></div>
-        <h2><span data-en="Project economics">Proje ekonomisi</span> <small class="mut" data-en="real-world equivalent">gerçek dünya karşılığı</small></h2>
-        <div class="report" id="fin"></div>
+        <div id="loanBox" hidden><h2><span data-en="Bank loans">Banka kredileri</span> <small class="mut" data-en="in game money">oyun parasıyla</small></h2>
+        <div class="report" id="loans"></div></div>
+        <details class="adv" id="advBox"><summary><span data-en="Advanced">Gelişmiş</span> <small class="mut" data-en="project economics, finance, NPV, IRR, LCOE, DSCR, PPA · real-world scale (M$)">proje ekonomisi ve finansman: NPV, IRR, LCOE, DSCR, PPA · gerçek dünya ölçeği (M$)</small></summary>
+        <div class="report" id="fin"></div></details>
         <h2 data-en="Notifications">Bildirimler</h2>
         <div class="report"><ul class="log" id="log"><li style="color:var(--muted)" data-en="Pan and zoom the map and tap a point; buy the land and apply for a permit.">Haritayı kaydır, yakınlaştır ve bir noktaya dokun; araziyi satın al ve izin başvurusu yap.</li></ul></div>
       </section>

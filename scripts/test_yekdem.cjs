@@ -36,6 +36,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   // 4) bir gün: fark, üretim kaydından yeniden hesaplanır (bataryasız)
   const ges=S.plants.find(q=>q.t==="TR1"&&q.k==="ges");if(!ges)throw new Error("Türkiye GES kurulamadı: "+JSON.stringify(S.plants.map(q=>q.t+":"+q.k)));sim.newDay();let exp=0;
   for(let h=0;h<24;h++){const e0=ges.ac?ges.ac.e:0,r0=ges.ac?ges.ac.r:0;sim.tick();exp+=(ges.ac.e-e0)*P-(ges.ac.r-r0);document.querySelectorAll("dialog[open]").forEach(d=>d.close());}
+  exp*=cfg.GELIR_K; // gün toplamı gelir çarpanıyla (balance.js), santral kaydı ölçeksiz
   out.day1={yek:S.last.yek,exp,e:ges.ac.e};out.day1Ok=near(S.last.yek,exp,1e-9)&&ges.ac.e>0;
   out.report=(document.getElementById("report")||{}).innerText||"";
   // 5) bataryalı gün: her saat yeşil pay ≤ dolum; fark, GES ve batarya kaydından yeniden hesaplanır
@@ -46,6 +47,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
     const de=ges.ac.e-e0,dr=ges.ac.r-r0,ds=bt.soc-so,g1=bt.gsoc||0;if(g1>bt.soc+1e-9)inv=false;
     let avail=de,x=0;if(ds>0){const g=Math.min(ds,avail);avail-=g;}if(ds<0){const e=-ds,rr=(bt.ac.r-ar0)/(e*pr),gOut=g0-g1;x+=gOut*rr*(PS-pr);gDown+=gOut;}
     if(g1>g0)gUp+=g1-g0;if(de>0)x+=avail*(P-dr/de);exp+=x;document.querySelectorAll("dialog[open]").forEach(d=>d.close());}
+  exp*=cfg.GELIR_K;
   out.day2={yek:S.last.yek,exp,gUp,gDown,inv};out.day2Ok=near(S.last.yek,exp,1e-6)&&inv;
   // 6) başlangıç desteği süren yeni Türkiye sahası: o yıl katılamaz; ertesi yıla başvurur, yıl geçişinde destek biter
   mk("TR2",38.95,34.3);ac.build("TR2","res","std");S.sites.TR2.fit={p:90,until:S.dayNo+500}; // Kırşehir kırsalı
@@ -59,7 +61,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   // 8) gerçek dünya haberi: tarihi geçince bir kez
   go(S.dayNo+1);out.real=(S.news||[]).filter(n=>/157 sayılı İlke Kararı/.test(n.t)).length;out.rn=S.rn;
   // 9) sözlük ve kayıt
-  out.gloss=gl.TERMS.some(t=>t.k==="yekdem")&&/~29 oyun günü/.test(gl.TERMS.find(t=>t.k==="fit").g);
+  out.fitDays=Math.round(cfg.FIT.years*(await imp("loans.js")).ECON_YEAR);out.gloss=gl.TERMS.some(t=>t.k==="yekdem")&&gl.TERMS.find(t=>t.k==="fit").g.includes(`~${out.fitDays} oyun günü`);
   st.save();out.saved=Object.keys(localStorage).some(k=>{const v=localStorage.getItem(k)||"";return v.includes('"TR2"')&&v.includes('"yek":{"2027":1}');});
   return out;},u);
 ok(r.calcOk,`uzlaştırma hesabı: doğrudan ${r.calc[0].toFixed(2)}, yeşil boşaltma ${r.calc[1].toFixed(2)}, şebekeden dolum ${r.calc[2]}`);
@@ -74,7 +76,7 @@ ok(r.y2027.on2&&!r.y2027.on1&&r.y2027.fitEnded&&r.y2027.news&&r.y2027.log,"yıl 
 ok(r.remind&&r.openNov,"1 Kasım'dan sonra ertesi yıl başvurusu hatırlatması");
 ok(!r.closed.open&&!r.closed.apply,"30 Kasım'dan sonra başvuru kapalı");
 ok(r.real===1,`157 sayılı İlke Kararı haberi bir kez (${r.real})`);
-ok(r.gloss,"sözlükte YEKDEM terimi; başlangıç desteğinin süresi doğru (~29 oyun günü)");
+ok(r.gloss,`sözlükte YEKDEM terimi; başlangıç desteğinin süresi doğru (~${r.fitDays} oyun günü)`);
 ok(r.saved,"başvuru kayda yazılıyor");
 ok(!errs.length,"sayfa hatası yok"+(errs.length?": "+errs.join(" | "):""));
 await b.close();console.log(fails?`\n${fails} başarısız`:"\nhepsi geçti");process.exit(fails?1:0);})();

@@ -19,7 +19,7 @@ const siteAct=()=>S.sel.id&&S.sites[S.sel.id]&&panelOpen()?null:{l:T("Sahaya git
 const click=id=>()=>document.getElementById(id)?.click();
 const mobile=matchMedia("(max-width:899.98px)");
 // vurgulanan panel kontrolü (style.css'teki seçicilerle aynı)
-const SEL={land:'#panel button[data-a="land"]',permit:'#panel button[data-a="permit"],#panel .popt',tech:"#panel .eqtabs",build:'#panel .eqcard.t-std button[data-a="build"]:not(.loan)'};
+const SEL={land:'#panel button[data-a="land"]',permit:'#panel button[data-a="permit"],#panel .popt',tech:"#panel .eqtabs",build:'#panel .eqgo button[data-a="build"]:not(.loan)'};
 // vurgulanan kontrol panelde görünmüyorsa görünür alana kaydırılır (masaüstünde panel uzun; mobilde kart yarı açık)
 function reveal(hl){const q=SEL[hl];if(!q)return;setTimeout(()=>{const e=document.querySelector(q);if(!e)return;const r=e.getBoundingClientRect();
   if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},mobile.matches?380:60);}

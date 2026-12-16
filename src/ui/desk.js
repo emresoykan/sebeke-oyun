@@ -113,8 +113,8 @@ function paint(from){
   const tot=a=>a.reduce((q,v)=>q+v,0),u=s.unc;
   document.getElementById("ratioV").textContent=TL("%"+Math.round(S.desk.ratio*100),Math.round(S.desk.ratio*100)+"%");
   document.getElementById("deskStats").innerHTML=`
-    <div><small>${TL("Tahmini üretim","Forecast generation")}</small><b>${tot(s.fc).toFixed(0)} MWh</b></div>
-    <div><small>${TL("Teklif","Bid")}</small><b>${tot(s.cm).toFixed(0)} MWh</b></div>
+    <div><small>${TL("Tahmini üretim","Forecast generation")}</small><b>${s.tot(s.fc).toFixed(0)} MWh</b></div>
+    <div><small>${TL("Teklif","Bid")}</small><b>${s.tot(s.cm).toFixed(0)} MWh</b></div>
     <div><small>${TL(`Beklenen ${gopOnly()?"GÖP":"gün öncesi"} geliri`,`Expected ${gopOnly()?"DAM (GÖP)":"day-ahead"} revenue`)}</small><b>${fmt$(s.rev)}</b></div>
     <div><small>${TL("Tahmin belirsizliği","Forecast uncertainty")}</small><b>${uncLabel(u)} ${TL(`(±%${Math.round(u*100)})`,`(±${Math.round(u*100)}%)`)}</b></div>
     <div><small>${TL("Ağırlıklı ort. fiyat","Weighted avg. price")}</small><b>${fmtP(tot(s.price)/24)}</b></div>`;

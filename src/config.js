@@ -1,27 +1,15 @@
 // Oyun sabitleri, piyasalar ve teknoloji tanımları
 import { T, L2, bi } from "./i18n.js";
+import { MILESTONES } from "./balance.js";
 // SITE_LIMIT: bir sahadaki azami kurulu güç; SITE_MIN_KM: iki saha arasındaki asgari mesafe
 export const SAVE_KEY="sebeke-world-v3", BLOCK=5, SITE_LIMIT=40, SITE_MIN_KM=20, EFF=0.88, IMB=0.12;
 // FLOAT_KM: yüzer rüzgârın kurulabildiği derin deniz bandının dış sınırı (kıyıya mesafe; derinlik verisi yok, sade kural)
 export const COAST_KM=150, SHALLOW_KM=200, FLOAT_KM=350;
-// Başlangıç nakdi: arazi + izinden sonra bir RES ve bir GES kurmaya yeter (eski 150 b$ ile RES için uzun süre beklemek gerekiyordu)
-export const START_MONEY=250000, START_TOPUP=100000;
+// Oyun dengesi (başlangıç nakdi, gelir çarpanı, alım garantisi, kademeli hedefler, görev ödülü) balance.js'te
+export { START_MONEY, START_TOPUP, GELIR_K, FIT, MILESTONES, REWARD_DAYS, REWARD_MIN } from "./balance.js";
 // Satın almayı geri alma süresi (ms) ve iflas: nakit art arda bu kadar gün sonu eksi kalırsa oyun biter
 export const UNDO_MS=10000, BANKRUPT_DAYS=7;
-// Kademeli hedefler: portföy değeri her basamağa ulaşınca unvan ekranı açılır; sonuncusu oyunun hedefidir (GOAL).
-// Basamaklar oyun botuyla ölçülen tempoya göre aşağı yukarı eşit aralıklı oyun günlerine düşer (scripts/econ_bot.cjs --s base,
-// 3 tohum, 30.11.2026, gelire oranlı görev ödülüyle; medyan gün: 0,5 M$ 31 • 1 M$ 58 • 1,5 M$ ~92 • 2,5 M$ 132 • 5 M$ 170;
-// kredili büyümede 2,5 M$ 109, 5 M$ 160). Bot iyi bir oyuncudur (hiç beklemeden yeniden yatırım yapar); insan oyuncu daha yavaş.
-// Eski kayıt: S.win1 (eski 1 M$ ara zaferi) 1 M$'a kadarki basamakları geçilmiş sayar
-export const MILESTONES=[{v:5e5,n:L2("Yerel üretici","Local producer")},{v:1e6,n:L2("Bölgesel oyuncu","Regional player")},{v:1.5e6,n:L2("Ulusal oyuncu","National player")},{v:2.5e6,n:L2("Uluslararası oyuncu","International player")},{v:5e6,n:L2("Enerji devi","Energy giant")}];
-MILESTONES.forEach(m=>bi(m,"n"));
 export const GOAL=MILESTONES[MILESTONES.length-1].v;
-// Görev ödülü (eğitimden sonraki görevler): son 7 günün ortalama net kazancının bu kadar günlüğü, en az REWARD_MIN $
-export const REWARD_DAYS=2, REWARD_MIN=1000;
-// İlk projeye alım garantisi (başlangıç desteği, oyun dengesi için; gerçek YEKDEM aşağıda): ilk yenilenebilir santralin
-// kurulduğu saha, p $/MWh'nin altında kalan saatlerde farkı alır; süre ekonomik yıl cinsinden (oyunda ~5,8 gün/yıl).
-// Bot ölçümü: scripts/econ_bot.cjs --s fit2
-export const FIT={p:90,years:5};
 // YEKDEM (Türkiye, yekdem.js): EPİAŞ YEKDEM fiyat tablosu, Ekim 2026 (ikincil kaynaktan; EPİAŞ'ın kendi tablosu bu oturumdan
 // doğrulanamadı): GES ve karasal RES 289,74, rüzgâr/güneşle bütünleşik depolamadan verilen enerji 341,74 kuruş/kWh.
 // Kur: EPİAŞ'ın 1 Ekim 2026 PTF dolar karşılığı (48,91 TL/$) → p 59,2 ve store 69,9 $/MWh. Başvuru her yıl 30 Kasım'a kadar
