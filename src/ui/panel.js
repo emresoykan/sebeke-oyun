@@ -274,6 +274,9 @@ function renderPanelImpl(){
   if(t.sea&&!t.shallow&&!t.deep){el.innerHTML=`<h3>${T("Açık okyanus","Open ocean")}</h3><div class="loc">${latS} ${lonS} • ${nearS} ${near(t)}</div><div class="status bad">${T(`Kıyıya ${FLOAT_KM} km'den uzak: şebeke bağlantısı kurulamaz. Kıyıya 200 km'ye kadar sığ sularda sabit tabanlı ya da yüzer türbin, ${FLOAT_KM} km'ye kadar derin suda yüzer türbin kurulabilir.`,
     `More than ${FLOAT_KM} km from the coast: no grid connection is possible. Fixed-bottom or floating turbines can be built in shallow water up to 200 km from the coast, and floating turbines in deep water up to ${FLOAT_KM} km.`)}</div>`;return;}
   if(t.reg==="X"){el.innerHTML=`<h3>${T("Antarktika","Antarctica")}</h3><div class="loc">${latS} ${lonS}</div><div class="status bad">${T("Antarktika Antlaşması gereği ticari enerji tesisi kurulamaz. Arazi satışa kapalı.","Under the Antarctic Treaty, no commercial energy facility can be built. Land is not for sale.")}</div>`;return;}
+  if(S.challenge?.kind==="turkey"&&t.mreg!=="T"){
+    el.innerHTML=`<div class="status wait">${T("Türkiye senaryosunda yatırımlar Türkiye piyasasıyla sınırlı.","In this scenario, invest in the Turkish market only.")}</div>`;return;
+  }
   if(t.reg==="G"){el.innerHTML=`<h3>${T("Grönland buz örtüsü","Greenland ice sheet")}</h3><div class="loc">${latS} ${lonS}</div><div class="status bad">${T("Buz örtüsü üzerinde tesis izni verilmez ve şebeke bağlantısı yok.","No plant permits are granted on the ice sheet, and there is no grid connection.")}</div>`;return;}
   const cn=countryOf(t);
   title=t.urban&&!o?`${cn} • ${T("Yerleşim alanı","Built-up area")}`:t.sea?`${cn} • ${t.deep?T("Derin deniz","Deep sea"):T("Sığ deniz","Shallow sea")}`:`${cn} • ${TER_N[t.ter]}${t.park?" ("+parkName(t.park)+")":""}`;
@@ -348,11 +351,15 @@ function renderPanelImpl(){
     if(steepTxt(t)&&allowed(t).length)html+=`<div class="status wait">${steepTxt(t)}</div>`;
     html+=buildHtml(t);
   }
+  if(!o&&!t.sea&&!rv&&allowed(t).some(k=>k==="ges"||k==="res"))html+=`<button class="plan-link" data-plan="pin">${T("＋ Saha karşılaştır","＋ Compare sites")}</button>`;
+  if(o&&fullOn()&&siteMW(id))html+=`<button class="plan-link" data-plan="contracts">${T("Satış sözleşmeleri","Power contracts")}</button>`;
   if(o&&fullOn())html+=sellHtml(id,o);
   el.innerHTML=html;
   const sd=el.querySelector("details.sell");if(sd)sd.ontoggle=()=>{sellOpen=sd.open?id:null;};
   el.querySelectorAll("button[data-a]").forEach(b=>{b.onclick=()=>{const a=b.dataset.a;if(a==="fly")flyToSite(S.sel.id);else if(a==="cine")orbitSite(S.sel.id);else if(a==="land")buyLand();else if(a==="undo")undoLast();else if(a==="permit")applyPermit(S.sel.id,b.dataset.o);else if(a==="sell")askSell(S.sel.id);else if(a==="supJ"){supToggle(S.sel.id,b.dataset.k);renderPanel();}else if(a==="yekNow"){yekJoinNow(S.sel.id);renderPanel();}else if(a==="yekNext"){yekApplyNext(S.sel.id);renderPanel();}
-    else if(a==="tab"){tab=b.dataset.k;if(o&&o.permit==="ok"&&!ob().tech){ob().tech=1;checkMissions();}renderPanel();}else build(S.sel.id,b.dataset.k,b.dataset.q,b.dataset.loan==="1");};});
+    else if(a==="tab"){tab=b.dataset.k;if(o&&o.permit==="ok"&&!ob().tech){ob().tech=1;checkMissions();}renderPanel();
+      if(document.body.dataset.tut==="build")el.querySelector('.eqcard.t-std button[data-a="build"]')?.scrollIntoView({block:"center",behavior:"instant"});
+    }else build(S.sel.id,b.dataset.k,b.dataset.q,b.dataset.loan==="1");};});
   updateButtons();
 }
 export function updateButtons(){const wb=document.getElementById("wxBox");if(wb){const t=selSite();if(t&&t.lat!=null)wb.innerHTML=wxHtml(t);}const ls=document.getElementById("liveStatus");if(ls&&S.sel.id)ls.textContent=statusText(plantStatus(S.sel.id));document.querySelectorAll("#panel button[data-c]").forEach(b=>{let d=S.money<+b.dataset.c||!!b.dataset.wait;if(b.dataset.a==="build"&&(!fits(S.sel.id,b.dataset.k,BLOCK)||locked(b.dataset.k)||siteBlock(S.sel.id,b.dataset.k)))d=true;b.disabled=d;});}

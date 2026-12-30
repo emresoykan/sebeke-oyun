@@ -3,6 +3,7 @@
 // yanıp sönen bir çerçeve. Panel sık yeniden çizildiği için vurgu sınıf yerine bu öznitelikle seçilir. Görevin kendi
 // düğmesi (Paneli aç, Raporu aç…) özellikle mobilde kapalı karttaki kontrole tek dokunuşla ulaştırır.
 import { S } from "../state.js";
+import { paths } from "../strategy.js";
 import { MISSIONS, rewardOf } from "../missions.js";
 import { GOAL, REWARD_DAYS } from "../config.js";
 import { fmt$ } from "../utils.js";
@@ -22,7 +23,7 @@ const mobile=matchMedia("(max-width:899.98px)");
 const SEL={land:'#panel button[data-a="land"]',permit:'#panel button[data-a="permit"],#panel .popt',tech:"#panel .eqtabs",build:'#panel .eqcard.t-std button[data-a="build"]:not(.loan)'};
 // vurgulanan kontrol panelde görünmüyorsa görünür alana kaydırılır (masaüstünde panel uzun; mobilde kart yarı açık)
 function reveal(hl){const q=SEL[hl];if(!q)return;setTimeout(()=>{const e=document.querySelector(q);if(!e)return;const r=e.getBoundingClientRect();
-  if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});},mobile.matches?380:60);}
+  if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:"center",behavior:"instant"});},mobile.matches?300:30);}
 // panel düğmesi: seçili sahada ve panel görünürken gereksiz (mobilde kart kapalıyken ya da başka sahadayken gösterilir)
 const panelOpen=()=>!mobile.matches||sheetState()!=="peek";
 // görev → [vurgu anahtarı, kart düğmesi {l, run}]
@@ -43,12 +44,18 @@ let last="",act=null;
 export function renderMission(){
   const el=document.getElementById("mission");if(!el)return;
   const i=S.mi||0,n=MISSIONS.length,tut=i<TUT_N;let html,hl=null;act=null;
-  if(i>=n)html=T(`<div class="mtop"><span class="mstep">Görevler tamam</span></div><b class="mtitle">Hedef: ${fmt$(GOAL)} portföy</b><div class="mdesc">Tüm görevleri bitirdin. Büyümeye ve olaylara karşı portföyünü korumaya devam et.</div>`,`<div class="mtop"><span class="mstep">Missions complete</span></div><b class="mtitle">Goal: ${fmt$(GOAL)} portfolio</b><div class="mdesc">You have completed every mission. Keep growing and keep protecting your portfolio against events.</div>`);
+  if(S.won||(i>=n&&S.challenge)){
+    const path=paths.find(p=>p.id===S.path);
+    const progress=path?(S.completedPaths?.includes(path.id)?"✓":`${path.value()}/${path.goal} ${path.unit}`):"";
+    const title=S.challenge?T("Senaryo","Challenge"):T("Enerji devi","Energy giant");
+    html=`<div class="mtop">${title}</div><b class="mtitle">${path?path.name+" "+progress:T("Yeni bir strateji dene","Try a new strategy")}</b><button class="mact">${T("Kariyer","Career")}</button>`;
+    act={run:()=>window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}))};
+  }else if(i>=n)html=T(`<div class="mtop"><span class="mstep">Görevler tamam</span></div><b class="mtitle">Hedef: ${fmt$(GOAL)} portföy</b><div class="mdesc">Tüm görevleri bitirdin. Büyümeye ve olaylara karşı portföyünü korumaya devam et.</div>`,`<div class="mtop"><span class="mstep">Missions complete</span></div><b class="mtitle">Goal: ${fmt$(GOAL)} portfolio</b><div class="mdesc">You have completed every mission. Keep growing and keep protecting your portfolio against events.</div>`);
   else{const m=MISSIONS[i],d=typeof m.d==="function"?m.d():m.d;
     if(tut)[hl,act]=hint(m);
     const step=tut?T(`İlk adımlar ${i+1}/${TUT_N}`,`First steps ${i+1}/${TUT_N}`):T(`Görev ${i-TUT_N+1}/${n-TUT_N}`,`Mission ${i-TUT_N+1}/${n-TUT_N}`),pct=tut?i/TUT_N:(i-TUT_N)/(n-TUT_N);
-    html=`<div class="mtop"><span class="mstep">${step}</span><span class="mreward" title="${m.r!=null?T("Sabit ödül","Fixed reward"):T(`Son 7 günün ortalama net kazancının ${REWARD_DAYS} günlüğü`,`${REWARD_DAYS} days of your average net earnings over the last 7 days`)}">${T("Ödül","Reward")} ${m.r!=null?"":"≈ "}${fmt$(rewardOf(m))}</span></div>
-      <b class="mtitle">${m.n}</b><div class="mdesc">${d}</div>${act?`<button type="button" class="mact">${act.l}</button>`:""}<div class="mbar"><div style="width:${Math.round(pct*100)}%"></div></div>`;}
+    html=`<div class="mtop"><span class="mstep">${step}</span><span class="mreward" title="${m.r!=null?T("Sabit ödül","Fixed reward"):T(`Son 7 günün ortalama net kazancının ${REWARD_DAYS} günlüğü`,`${REWARD_DAYS} days of your average net earnings over the last 7 days`)}">${T("Ödül","Reward")} ${m.r!=null?"":"≈ "}${fmt$(S.paidMissions?.[i]?0:rewardOf(m))}</span></div>
+      <b class="mtitle">${m.id==="pick"?`<span class="pick-long">${m.n}</span><span class="pick-short">${T("İyi bir yer seç","Choose a site")}</span>`:m.n}</b><div class="mdesc">${d}</div>${act?`<button type="button" class="mact">${act.l}</button>`:""}<div class="mbar"><div style="width:${Math.round(pct*100)}%"></div></div>`;}
   // yalnızca değişince yeniden çizilir (aria-live aynı metni tekrar okumasın)
   if(html!==last){last=html;el.innerHTML=html;const b=el.querySelector(".mact");if(b)b.onclick=e=>{e.stopPropagation();act&&act.run();};}
   el.classList.toggle("tut",tut);

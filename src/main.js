@@ -1,8 +1,8 @@
 // Giriş noktası: oyun döngüsü, kontroller ve ilk yükleme
 import { applyStatic, T } from "./i18n.js";
 import { wp } from "./perfmark.js";
-import { S, setS, fresh, load, save, clearSelCache, selSite } from "./state.js";
-import { newDay, tick } from "./sim.js";
+import { S, setS, fresh, load, save, replaceGame, clearSelCache, selSite } from "./state.js";
+import { resumeDay, tick } from "./sim.js";
 import { initMap, drawMap, initMap3DUI, initMapEngine } from "./ui/map.js";
 import { renderPanel } from "./ui/panel.js";
 import { render, renderLog, renderReport, drawChart } from "./ui/hud.js";
@@ -31,6 +31,7 @@ import { loadUrban } from "./urban.js";
 import { initGuide, restartGuide } from "./ui/guide.js";
 import { showLose } from "./ui/hud.js";
 import { initHelp } from "./ui/help.js";
+import { initPlanner } from "./ui/planner.js";
 import { initLang } from "./ui/lang.js";
 
 applyStatic(); // sayfa dili ve index.html sabit metinleri (İngilizce seçiliyse)
@@ -39,7 +40,7 @@ let timer=null, speed=1, paused=false, held=0; // held: açık bekletici pencere
 
 // Zaman ilk arazi alınana kadar işlemez: oyuncu haritayı incelerken gün ilerlemez
 const waiting=()=>!Object.keys(S.sites).length;
-function loop(){const stop=paused||held||waiting();clearInterval(timer);clock.ms=500/speed;clock.paused=stop;clock.at=performance.now();if(!stop)timer=setInterval(()=>{const t=performance.now();tick();renderMission();wp("oyun saati (sim + arayüz)",t);},500/speed);}
+function loop(){const stop=S.over||paused||held||waiting();clearInterval(timer);clock.ms=500/speed;clock.paused=stop;clock.at=performance.now();if(!stop)timer=setInterval(()=>{const t=performance.now();tick();renderMission();wp("oyun saati (sim + arayüz)",t);},500/speed);}
 window.addEventListener("sebeke:land",loop);
 // held bir sayaçtır: pencere sırası ve kazanma/kaybetme ekranı ayrı ayrı bekletebilir; biri kapanınca diğeri açıkken oyun sürmesin
 window.addEventListener("sebeke:hold",()=>{held++;loop();});
@@ -48,7 +49,7 @@ initSound(document.getElementById("soundBtn"));initAmbient();initGfxToggle(docum
 const pauseBtn=document.getElementById("pauseBtn"),speedBtns=[...document.querySelectorAll(".speedgrp [data-sp]")];
 const ICON={pause:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>',
   play:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>'};
-function setPaused(v){paused=v;pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.setAttribute("aria-label",paused?T("Devam et","Resume"):T("Duraklat","Pause"));loop();}
+function setPaused(v){paused=v;S.paused=v;if(v)save();pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.setAttribute("aria-label",paused?T("Devam et","Resume"):T("Duraklat","Pause"));loop();}
 // hız: üç ayrı düğme (1x, 3x, 8x); seçili olan basılı görünür (aria-pressed)
 function setSpeed(v){speed=v;speedBtns.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sp===v)));loop();}
 pauseBtn.onclick=()=>setPaused(!paused);pauseBtn.innerHTML=ICON.pause;
@@ -61,18 +62,25 @@ if(new URLSearchParams(location.search).has("perf"))import("./ui/perfprobe.js").
     :T("Önceki açılış tamamlanamadı: gerçek santraller ve potansiyel katmanları kapatıldı. Harita düğmelerinden yeniden açabilirsin.","The previous start did not complete: the real plants and potential layers were turned off. You can turn them back on with the map buttons.")),1500);}
 // takvimin yanındaki "×3": dokununca açıklama açılır (fareyle üzerine gelmek telefonda olmadığı için)
 {const b=document.getElementById("calX"),t=document.getElementById("calTip");
-  const set=v=>{t.hidden=!v;b.setAttribute("aria-expanded",String(v));};
+  const set=v=>{t.hidden=!v;document.getElementById("miniDate").setAttribute("aria-expanded",String(v));b.setAttribute("aria-expanded",String(v));};
   b.onclick=e=>{e.stopPropagation();set(t.hidden);};
+  const date=document.getElementById("miniDate"),text=t.textContent;
+  date.onclick=e=>{
+    e.stopPropagation();t.textContent=document.getElementById("dayLbl").textContent+" · "+text;
+    set(t.hidden);date.setAttribute("aria-expanded",String(!t.hidden));
+  };
   document.addEventListener("click",e=>{if(!t.hidden&&!t.contains(e.target))set(false);});
   document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false);});}
 // iflas ekranındaki "Yeni oyun" onay sormaz (sebeke:reset, detail.force) ve şirket profilini de siler (kurulum ekranı açılır)
-async function reset(e){const force=e instanceof CustomEvent&&e.detail&&e.detail.force===true;
+async function reset(e){
+  if(S.challenge){window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}));return;}const force=e instanceof CustomEvent&&e.detail&&e.detail.force===true;
   const r=force?{ok:true,checked:true}:await confirmBox(T("Yeniden başla","Restart"),T("Oyundaki tüm ilerleme (para, sahalar, santraller, krediler, rozetler) silinsin mi? Bu işlem geri alınamaz. Şirket profilin (ad, şirket, renk, uzmanlık) da silinir ve kurulum ekranı yeniden açılır; profili tutmak istersen aşağıdaki kutunun işaretini kaldır.",
     "Delete all game progress (money, sites, plants, loans, badges)? This cannot be undone. Your company profile (name, company, colour, specialisation) is also deleted and the setup screen opens again; untick the box below to keep your profile."),
     T("Sil","Delete"),true,T("Şirket profilini de sil ve kurulum ekranını yeniden aç","Also delete the company profile and reopen the setup screen"),true);
   if(!r.ok)return;
+  if(!replaceGame(fresh())){window.dispatchEvent(new Event("sebeke:saveerror"));return;}
   if(r.checked)try{localStorage.removeItem(PROFILE_KEY);}catch(err){}
-  setS(fresh());save();newDay();location.reload();}
+  location.reload();}
 document.getElementById("resetBtn").onclick=reset;
 initSaveFile(document.getElementById("saveExport"),document.getElementById("saveImport"));initFeedback(document.getElementById("fbBtn"));
 initCloudUI();initCloud();
@@ -90,7 +98,15 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Escape"&&!document.body.classList.contains("view3d"))collapseSheet();
 });
 // mobilde görev açıklaması dokununca açılır/kapanır
-const mis=document.getElementById("mission");mis.onclick=()=>mis.setAttribute("aria-expanded",String(mis.classList.toggle("open")));
+const compact=matchMedia("(max-width:899.98px)");
+function arrangeHeader(){
+  const ticker=document.getElementById("ticker"),header=document.querySelector("main header");
+  if(compact.matches)header.append(ticker);else header.after(ticker);
+}
+compact.addEventListener("change",arrangeHeader);arrangeHeader();
+const mis=document.getElementById("mission");
+mis.onkeydown=e=>{if(e.target===mis&&["Enter"," "].includes(e.key)){e.stopPropagation();e.preventDefault();mis.click();}};
+mis.onclick=()=>mis.setAttribute("aria-expanded",String(mis.classList.toggle("open")));
 // eğitim: ilk raporun açılması (Rapor sekmesine geçince ya da sekme açıkken gün kapanınca)
 const repSeen=()=>{if(inTutorial()&&ob().repReady&&!ob().rep){ob().rep=1;checkMissions();save();}};
 initSheet({onTab:t=>{if(t==="piyasa")drawChart();if(t==="rapor")repSeen();}});
@@ -100,4 +116,7 @@ window.addEventListener("sebeke:select",()=>{if(inTutorial()&&!ob().pick&&!S.sel
 window.addEventListener("resize",drawChart);
 
 // ilk açılışta oyun, oyuncu şirketini kurduktan sonra başlar
-setS(load());if(S.mi==null){S.mi=0;skipDone();}initHelp();initInstall(document.getElementById("installBtn"));S.hour=0;newDay();renderMission();initMap();drawMap();renderPanel();renderLog();renderReport();render();initTicker();initProfile(()=>{if(S.over){showLose();return;}loop();initGuide();openDesk(false,true);initLeague();initFirstSale();});
+window.addEventListener("sebeke:saveerror",()=>toast(T("Oyun kaydedilemedi","Game not saved"),T("Ayarlar’dan kaydını indir ve depolama alanını kontrol et.","Download a save from Settings and check your storage."),"neg"));
+window.addEventListener("pagehide",()=>save(true));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save(true);});
+setS(load());if(S.mi==null){S.mi=0;skipDone();}initHelp();initInstall(document.getElementById("installBtn"));resumeDay();initPlanner();renderMission();initMap();drawMap();renderPanel();renderLog();renderReport();render();initTicker();initProfile(()=>{if(S.challenge?.result){window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}));return;}if(S.over){showLose();return;}setPaused(!!S.paused);initGuide();openDesk(false,true);initLeague();initFirstSale();});

@@ -5,7 +5,7 @@ const q=[];let busy=false;
 export function enqueue(open){q.push(open);if(!busy)next();}
 function next(){
   const f=q.shift();if(!f){busy=false;hold(false);return;}
-  busy=true;hold(true);
+  if(!busy){busy=true;hold(true);}
   let fin=false;f(()=>{if(fin)return;fin=true;setTimeout(next,0);});
 }
 export const modalBusy=()=>busy;

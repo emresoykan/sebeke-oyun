@@ -13,6 +13,8 @@ const assets = lite
   : ["Assets"];
 
 export default defineConfig({
+  // Görsel testlerde ilk 3B isteğinin bağımlılık taramasını yeniden başlatmasını önle.
+  optimizeDeps: { include: ["three", "three/examples/jsm/environments/RoomEnvironment.js"] },
   resolve: { alias: [{ find: /^cesium$/, replacement: fileURLToPath(new URL(`./${C}/index.js`, import.meta.url)) }] },
   plugins: [viteStaticCopy({
     targets: [...assets, "Workers", "ThirdParty", "Widgets"].map(src => ({ src: `${C}/${src}`, dest: "cesium", rename: { stripBase: 4 } })),

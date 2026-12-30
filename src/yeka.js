@@ -1,3 +1,6 @@
+import { moveCash } from "./state.js";
+import { draw } from "./random.js";
+const rnd=()=>draw("auction");
 // --- YEKA (Türkiye): Yenilenebilir Enerji Kaynak Alanı yarışmaları ---
 // Gerçekte: Bakanlık belirli illerde saha ve şebeke bağlantı kapasitesi için yarışma açar. 2026'da RES (2 Kasım) ve GES
 // (3 Kasım) yarışmalarının hepsi taban fiyatta kapandı; kazananı MW başına katkı payı belirledi. Kazanan imzadan sonra RES'te
@@ -16,7 +19,7 @@ import { ECON_YEAR } from "./loans.js";
 import { describe, km } from "./world.js";
 import { rivalSites } from "./rivals.js";
 import { fullOn } from "./tutorial.js";
-import { rnd, fmt$ } from "./utils.js";
+import { fmt$ } from "./utils.js";
 import { dec, T as TL } from "./i18n.js";
 import { news } from "./news.js";
 import { showEvent } from "./ui/eventcard.js";
@@ -41,7 +44,7 @@ export function yekaStatus(t){
 }
 
 // yarışma sahası: 2026 listesinden, oyuncunun ya da rakiplerin sahasına SITE_MIN_KM'den yakın olmayan biri
-function pickSite(k){
+function pickSite(k,rnd){
   const taken=[...Object.values(S.sites).map(o=>[o.lat,o.lon]),...rivalSites().map(x=>[x.s.lat,x.s.lon])];
   const free=YEKA[k].sites.filter(([,,la,lo])=>taken.every(([a,b])=>km(la,lo,a,b)>=SITE_MIN_KM));
   return free.length?free[Math.floor(rnd()*free.length)]:null;
@@ -49,15 +52,17 @@ function pickSite(k){
 
 // kazanınca: izni hazır saha ve sözleşme
 function award(k,s,bid,y){
-  const [nm,mw,la,lo]=s,cap=yekaCap(mw),fee=feeGame(bid,cap),id="s"+(S.nextId++);S.money-=fee;
+  const [nm,mw,la,lo]=s,cap=yekaCap(mw),fee=feeGame(bid,cap),id="s"+(S.nextId++);moveCash("investment",-fee);
   const from=S.dayNo+Math.round(YEKA[k].merch*ECON_YEAR),until=from+Math.round(YEKA.years*ECON_YEAR)-1;
   S.sites[id]={...describe(la,lo),permit:"ok",cap,yeka:{k,p:yekaPrice(k),from,until,fee,bid,y,n:`${YEKA[k].n}-${y} ${nm}`}};
   return {id,cap,fee};
 }
 
 // kart: yılın yarışması (yalnızca bir kez); çıkmazsa false
-export function yekaCard(k=rnd()<0.5?"res":"ges"){
-  const y=CAL.date.getUTCFullYear(),s=pickSite(k);if(!s)return false;
+export function yekaCard(k,random=rnd){
+  const rnd=random;
+  k??=rnd()<0.5?"res":"ges";
+  const y=CAL.date.getUTCFullYear(),s=pickSite(k,rnd);if(!s)return false;
   const [nm,mw]=s,cap=yekaCap(mw),P=yekaPrice(k),T=YEKA[k],merchD=Math.round(T.merch*ECON_YEAR),fixD=Math.round(YEKA.years*ECON_YEAR);
   const real=T.ec*10*YEKA.eur,avg=D.T?D.T.avg:null,title=`YEKA ${T.n}-${y}: ${nm}`;
   const text=TL(`Bakanlık ${nm} için ${mw} MWe'lık bir ${k==="res"?"rüzgâr":"güneş"} sahası ve şebeke bağlantı kapasitesi tahsis ediyor (oyunda ${cap} MW). Teklifler 5,50 €c/kWh tavandan iner; 2026'da bütün yarışmalar taban fiyatta (${trn(T.ec,2)} €c/kWh) kapandı, kazananı MW başına katkı payı belirledi. Kazanırsan izni hazır sahayı alırsın (bağlantı kontenjanına sayılmaz): ${T.merch} ekonomik yıl (~${merchD} gün) serbest piyasada satarsın, sonra ${YEKA.years} yıl (~${fixD} gün) ${trn(P)} $/MWh sabit fiyat${avg!=null?`; bugün Türkiye ortalaması ${trn(avg)} $/MWh`:""}.${y>2026?" Koşullar 2026 yarışmalarındaki gibi varsayıldı.":""}`,

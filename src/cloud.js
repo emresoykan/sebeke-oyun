@@ -4,8 +4,8 @@
 // Bu yüzden kod bir şifre gibi saklanmalıdır. Başka cihazda ya da tarayıcı verisi silindikten sonra kodla geri yüklenir.
 // Eşitleme: açıkken oyun günü bittikçe en fazla 90 saniyede bir, sekme gizlenirken de bir kez yazılır (yazma kotasını
 // korur). Buluttan yükleme yalnızca oyuncu isteyince olur; yerel ilerleme sessizce ezilmez.
-import { SAVE_KEY } from "./config.js";
-import { S, save, freezeSave } from "./state.js";
+import { mode } from "./modes.js";
+import { S, save, gameSnapshot, replaceGame } from "./state.js";
 import { PROFILE_KEY, getProfile } from "./profile.js";
 import { fbSetup } from "./league.js";
 import { T } from "./i18n.js";
@@ -18,7 +18,7 @@ const sig=()=>`${S.dayNo}:${S.hour}:${Math.round(S.money)}:${S.plants.length}:${
 
 const emit=()=>window.dispatchEvent(new CustomEvent("sebeke:cloud"));
 const store=()=>{try{CL.code?localStorage.setItem(KEY,JSON.stringify({code:CL.code,last:CL.last,lastDay:CL.lastDay})):localStorage.removeItem(KEY);}catch(e){}};
-export const cloudAvailable=()=>!!fbSetup();
+export const cloudAvailable=()=>!mode&&!!fbSetup();
 export const normSave=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
 export const saveCodeOk=c=>/^[A-HJ-NP-Z2-9]{16}$/.test(c);
 export const fmtCode=c=>c?c.match(/.{1,4}/g).join("-"):"";
@@ -32,7 +32,7 @@ function why(e){const c=e&&e.code||"";
 
 async function conn(){if(api)return api;const f=fbSetup();if(!f)throw new Error("Firebase yapılandırılmamış");const m=await import("./net/fb.js");api=await m.connect(f.cfg,f.emu);return api;}
 function payload(){
-  save();const s=JSON.stringify(S),p=getProfile();
+  save();const s=JSON.stringify(gameSnapshot()),p=getProfile();
   if(s.length>800000)throw Object.assign(new Error("Kayıt çok büyük"),{code:"too-big"});
   const d={s,v:VER,day:Math.max(1,Math.round(S.dayNo||1))};if(p)d.p=JSON.stringify(p).slice(0,4000);return d;
 }
@@ -72,9 +72,10 @@ export async function fetchByCode(raw){
 }
 // Getirilen kaydı yerel kaydın yerine koy ve sayfayı yenile; bu cihaz da aynı kodla eşitlemeye devam eder
 export function applyFetched(r){
-  freezeSave();stopAuto();
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify(r.state));if(r.profile&&r.profile.company)localStorage.setItem(PROFILE_KEY,JSON.stringify(r.profile));
-    localStorage.setItem(KEY,JSON.stringify({code:r.code,last:r.at,lastDay:r.day}));}catch(e){return false;}
+  const extra=[[KEY,{code:r.code,last:r.at,lastDay:r.day}]];
+  if(r.profile?.company)extra.push([PROFILE_KEY,r.profile]);
+  if(!replaceGame(r.state,extra))return false;
+  stopAuto();
   location.reload();return true;
 }
 

@@ -38,9 +38,16 @@ export function initInstall(btn){
     showHelp();};
   // iPhone/iPad Safari: oyuna ısındıktan sonra (3. gün) bir kez ipucu
   let seen=false;try{seen=!!localStorage.getItem(HINT_KEY);}catch(e){}
-  if(isIOS()&&!seen&&S.dayNo>=3)setTimeout(()=>{
+  if(!isIOS()||seen)return;
+  const suggest=()=>{
+    if(S.dayNo<3)return;
+    window.removeEventListener("sebeke:dayend",suggest);
+    setTimeout(()=>{
     try{localStorage.setItem(HINT_KEY,"1");}catch(e){}
     toast(T("Uygulama gibi oyna","Play it like an app"),T("Paylaş ▸ Ana Ekrana Ekle: tam ekran, hızlı açılış. Ayrıntı: Ayarlar ▸ Ana ekrana ekle.","Share ▸ Add to Home Screen: full screen, quick start. Details: Settings ▸ Add to home screen."));},8000);
+  };
+  window.addEventListener("sebeke:dayend",suggest);
+  suggest();
 }
 
 // çevrimdışı önbellek: yalnızca derlenmiş sürümde (geliştirme sunucusunda dosyalar değişip durur)

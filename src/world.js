@@ -40,7 +40,17 @@ function coastKm(lon,lat){const m=degM(COAST_KM,lat);let best=Infinity;CO.forEac
 function nearestShore(lon,lat,maxKm){const m=degM(maxKm,lat);let best=null,bd=Infinity;
   C.forEach(c=>{if(!inBB(c.bb,lon,lat,m))return;c.polys.forEach(p=>{const d=segKm(lat,lon,p[0]);if(d<bd){bd=d;best=c;}});});return bd<=maxKm?{c:best,km:bd}:{c:null,km:Infinity};}
 const nearestCountry=(lon,lat,maxKm)=>nearestShore(lon,lat,maxKm).c;
-export function nearestCity(lat,lon){let best=null,bd=Infinity;for(const c of cities){const d=km(lat,lon,c[2],c[3]);if(d<bd){bd=d;best=c;}}return{n:best[0],a3:best[1],km:bd};}
+export function nearestCity(lat,lon){
+  let best=null,bd=Infinity;
+  for(const c of cities){
+    // İki enlem arasındaki yay, küre üzerindeki uzaklığın alt sınırıdır.
+    // Aynı uzaklıkta önceki dosya sırasını koru.
+    if(Math.abs(lat-c[2])*111>bd)continue;
+    const d=km(lat,lon,c[2],c[3]);
+    if(d<bd){bd=d;best=c;}
+  }
+  return {n:best[0],a3:best[1],km:bd};
+}
 
 // Jeotermal kuşaklar (levha sınırları ve volkanik bölgeler, kaba): [enlem, boylam, yarıçap km, kaynak gücü]
 const GEO_ZONES=[[38.0,28.4,190,1.0],[39.6,26.2,70,0.6],[38.7,30.5,90,0.5],[64.9,-18.7,260,1.0],[43.2,10.9,70,0.9],[40.8,14.1,50,0.6],

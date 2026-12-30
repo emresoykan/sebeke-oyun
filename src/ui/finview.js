@@ -184,6 +184,7 @@ export function renderFin(){
     // kaydırıcı yalnızca tabloyu yeniler (sürükleme kesilmez): iskonto oranına duyarlılık
     el.querySelector('input[type="range"]').oninput=e=>{setWacc(+e.target.value/100);renderFin();};
     // finansman varsayımları: geçerli sayı girilince tablo yenilenir (giriş kutuları yeniden çizilmez)
+    if(S.challenge)el.querySelectorAll("input[data-pf],.pfreset").forEach(inp=>inp.disabled=true);
     el.querySelectorAll("input[data-pf]").forEach(inp=>inp.oninput=()=>{const v=+inp.value;if(inp.value!==""&&isFinite(v)&&v>=+inp.min&&v<=+inp.max){setPf(inp.dataset.pf,v);el.querySelector("#pfRows").innerHTML=pfRows();}});
     el.addEventListener("click",e=>{const b=e.target.closest("button[data-pre]");if(!b)return;if(prepay(+b.dataset.pre)){save();render();renderFin();}});
     el.querySelector(".pfreset").onclick=()=>{resetPf();el.querySelectorAll("input[data-pf]").forEach(i=>i.value=pf[i.dataset.pf]);el.querySelector("#pfRows").innerHTML=pfRows();};

@@ -4,6 +4,7 @@
 // lige duyuru düşer; diğer oyuncuların duyuruları haber bandında ve bildirim balonunda görünür.
 // Sunucu: Firebase (Firestore + anonim giriş). Yapılandırma VITE_FIREBASE_CONFIG ile gelir; yoksa lig gizlenir.
 // Skorlar oyuncunun tarayıcısında hesaplanır; sunucu kuralları biçimi ve sıklığı denetler ama hileyi tamamen önleyemez.
+import { mode } from "./modes.js";
 import { GOAL } from "./config.js";
 import { S } from "./state.js";
 import { netWorth } from "./sim.js";
@@ -28,7 +29,7 @@ const CFG=parseCfg(import.meta.env.VITE_FIREBASE_CONFIG);
 const EMU=import.meta.env.DEV?new URLSearchParams(location.search).get("fbemu"):null; // yalnızca yerel testte
 // önizleme derlemesi (sunucusuz sayfa): tarayıcı içinde örnek oyuncularla çalışan demo lig
 export const DEMO=import.meta.env.VITE_LEAGUE_DEMO==="1";
-export const leagueAvailable=()=>!!CFG||!!EMU||DEMO;
+export const leagueAvailable=()=>!mode&&(!!CFG||!!EMU||DEMO);
 // bulut kayıt aynı Firebase projesini kullanır (demo derlemede sunucu yok)
 export const fbSetup=()=>CFG||EMU?{cfg:CFG||{apiKey:"demo",projectId:"demo-sebeke",appId:"demo"},emu:EMU}:null;
 

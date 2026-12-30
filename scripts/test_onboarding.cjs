@@ -136,16 +136,16 @@ async function logic(b) {
     // uygun ilk saha: 30 yeni oyunda hep onay
     let okN = 0;
     for (let i = 0; i < 30; i++) {
-      st.setS(st.fresh()); S().money = 1e6; S().sel = { id: null, lat: P.lat, lon: P.lon }; ac.buyLand(); const id = S().sel.id;
+      st.setS(st.fresh()); sim.newDay(); for(const r of Object.values(S().rivals))r.sites=[]; S().money = 1e6; S().sel = { id: null, lat: P.lat, lon: P.lon }; ac.buyLand(); const id = S().sel.id;
       ac.applyPermit(id); for (let d = 0; d < 4 && S().sites[id].permit === "pending"; d++) sim.endDay(); if (S().sites[id].permit === "ok") okN++;
     }
     out.easy = okN;
     // orman: kolaylık uygulanmaz (ihtimal ve süre normal)
-    st.setS(st.fresh()); S().money = 1e6;
+    st.setS(st.fresh()); sim.newDay(); for(const r of Object.values(S().rivals))r.sites=[]; S().money = 1e6;
     // aynı ovadaki sahanın arazi tipi orman yapılır (izin ihtimali %30: ilk proje için uygun değil)
     { S().sel = { id: null, lat: P.lat, lon: P.lon }; ac.buyLand(); const id = S().sel.id; S().sites[id].ter = "f"; ac.applyPermit(id); out.forest = { tg: S().sites[id].tg || 0, days: S().sites[id].days, g: S().ob.g || 0 }; }
     // ikinci proje: kolaylık kullanılmış, red sonrası dört yol
-    st.setS(st.fresh()); S().money = 1e6; S().ob = { g: 1, pick: 1 }; S().mi = 8;
+    st.setS(st.fresh()); sim.newDay(); for(const r of Object.values(S().rivals))r.sites=[]; S().money = 1e6; S().ob = { g: 1, pick: 1 }; S().mi = 8;
     S().sel = { id: null, lat: P.lat, lon: P.lon }; ac.buyLand(); const id2 = S().sel.id; ac.applyPermit(id2);
     out.second = { tg: S().sites[id2].tg || 0 };
     Object.assign(S().sites[id2], { permit: "rejected", why: "test" });

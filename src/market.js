@@ -5,6 +5,7 @@
 // teklif ettikleri miktarı (taahhüt) GÖP fiyatından satar. Gerçekleşen üretim taahhütten saparsa fark dengesizlik
 // fiyatından kapanır: eksik üretim için PTF'nin %35 fazlası ödenir, fazla üretim PTF'nin %30 altından satılır.
 // (Gerçek piyasada dengesizlik fiyatı PTF ile SMF'den türetilir; oran oyun dengesi için temsilîdir.)
+import { variableMWh, imbalance } from "./economy.js";
 import { S, D } from "./state.js";
 import { fillRes } from "./world.js";
 import { clamp, gauss, shape } from "./utils.js";
@@ -27,9 +28,12 @@ export const deskDefaults=()=>({ratio:1,fc:"std",batt:"arb",auto:false});
 // Bir santralin o saatteki gerçek üretimi (MWh), hava ve olay etkileriyle; tahmin ve tick aynı formülü kullanır
 export function production(p,h){
   if(p.down)return {e:0,w:siteWx(S.sites[p.t],h)};
-  const t=S.sites[p.t],q=eqOf(p),of=factor("out",t.mreg,p.k,h),w=siteWx(t,h);
-  if(PV.includes(p.k))return {e:p.mw*(t.solar||0)*shape(h)*noonAmp(t.lat,CAL.decl)*sunRel(w,w.base)*PV_K*q.perf*of*(t.snowDays>0?0.25:1)*(PV_GAIN[p.k]||1),w};
-  if(p.k==="res"||p.k==="off"||p.k==="flo")return {e:p.mw*clamp(powerCurve(w.hub)*q.perf*of,0,1),w,v:w.hub};
+  return productionAt(S.sites[p.t],p,h);
+}
+export function productionAt(t,p,h){
+  const q=eqOf(p),of=factor("out",t.mreg,p.k,h),w=siteWx(t,h);
+  if(PV.includes(p.k))return {e:variableMWh(p.mw,(t.solar||0)*shape(h)*noonAmp(t.lat,CAL.decl)*sunRel(w,w.base)*PV_K*(t.snowDays>0?0.25:1)*(PV_GAIN[p.k]||1),q.perf,of,false),w};
+  if(p.k==="res"||p.k==="off"||p.k==="flo")return {e:variableMWh(p.mw,powerCurve(w.hub),q.perf,of,true),w,v:w.hub};
   if(p.k==="mar"){const m=marine(t,h,w);return {e:p.mw*clamp((m.tide+m.wave)*q.perf*of,0,1),w,tide:m.tide,wave:m.wave};}
   return {e:0,w};
 }
@@ -101,7 +105,7 @@ export function settle(m,dev,pr,batts,st){
     if(x<0){const e=Math.min(b.mw,b.soc*r,-x);b.soc-=e/r;x+=e;st.bBal+=e;}
     else if(x>0){const e=Math.min(b.mw,cap-b.soc,x);b.soc+=e;x-=e;st.bBal+=e;}}
   // fazla PTF'nin K_SURP altından satılır, eksik K_SHORT üstünden alınır; negatif fiyatta da sapma sapanın aleyhine işler
-  const cash=x>0?x*(pr-K_SURP*Math.abs(pr)):x*(pr+K_SHORT*Math.abs(pr));
+  const cash=imbalance(x,pr,K_SHORT,K_SURP);
   if(x>0)st.surp+=x;else st.short-=x;
   return cash;
 }

@@ -1,4 +1,5 @@
 // --- Grafik ve göstergeler ---
+import { cashSummary } from "./cash.js";
 import { LOC, T } from "../i18n.js";
 import { wp } from "../perfmark.js";
 import { GOAL, MILESTONES, REG, MARKETS, BANKRUPT_DAYS, H2, priceCap } from "../config.js";
@@ -42,6 +43,7 @@ function renderImpl(){
   const h=Math.min(S.hour,23),k=selMarket(),M=D[k],st=D.st;
   document.getElementById("cash").textContent=fmt$(S.money);
   const sn=seasonOf(CAL.date);const dl=document.getElementById("dayLbl");const dty=dayType(CAL.date);dl.textContent=`${sn.i} ${fmtDate(CAL.date)} ${dty.g3}${dty.n&&mktOn("T")?" · "+dty.n:""}`; // Türkiye tatili yalnızca Türkiye'de sahası olana (country.js)
+  document.getElementById("miniDate").textContent=fmtDate(CAL.date).split(" ").slice(0,2).join(" ");
   document.getElementById("dayNo").textContent=T(`Gün ${S.dayNo}`,`Day ${S.dayNo}`);
   document.getElementById("clockTop").textContent=String(S.hour%24).padStart(2,"0")+":00";
   document.getElementById("clock").textContent=T(REG[k].n+" piyasası",REG[k].n+" market")+" • "+String(S.hour%24).padStart(2,"0")+":00";
@@ -53,7 +55,7 @@ function renderImpl(){
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
   const nw=netWorth();renderGoal(nw);
   // sıradaki basamağa ulaşıldıysa unvan ekranı (her render'da en çok bir basamak; sonuncusu oyunun hedefi)
-  const mi=msDone();if(mi<MILESTONES.length&&nw>=MILESTONES[mi].v){S.ms=mi+1;if(MILESTONES[mi].v>=1e6)S.win1=1;if(S.ms===MILESTONES.length)S.won=true;save();
+  const mi=msDone();if(!S.challenge&&mi<MILESTONES.length&&nw>=MILESTONES[mi].v){S.ms=mi+1;if(MILESTONES[mi].v>=1e6)S.win1=1;if(S.ms===MILESTONES.length)S.won=true;save();
     const m=MILESTONES[mi];setTimeout(()=>showWin(nw,S.ms<MILESTONES.length?m:null),50);}
   const cb=document.getElementById("captureBox");if(cb&&cb.hidden===proOn())cb.hidden=!proOn(); // capture oranı ilk satıştan sonra
   const db=document.getElementById("deskBtn");db.disabled=!(hasRenew()||S.plants.some(p=>p.k==="batt"));db.textContent=deskName(); // Türkiye'de GÖP masası (country.js)
@@ -67,6 +69,13 @@ function renderGoal(nw){
   const k=msDone(),all=k>=MILESTONES.length,m=MILESTONES[Math.min(k,MILESTONES.length-1)],prev=k>0&&!all?MILESTONES[k-1].v:0;
   document.getElementById("nw").textContent=fmt$(nw);
   const t=document.getElementById("goalText"),tx=all?T(`Hedefe ulaştın: <b>${m.n}</b> (${fmt$(GOAL)} portföy).`,`Goal reached: <b>${m.n}</b> (${fmt$(GOAL)} portfolio).`):T(`Sıradaki hedef: <b>${m.n}</b>, ${fmt$(m.v)} portföy${k===MILESTONES.length-1?" (oyunun hedefi)":""}.`,`Next goal: <b>${m.n}</b>, ${fmt$(m.v)} portfolio${k===MILESTONES.length-1?" (the game's goal)":""}.`);
+  if(S.challenge){
+    const c=S.challenge;
+    t.textContent=T(`Gün ${S.dayNo}/${c.days} · İki üretim teknolojisi ve pozitif nakit`,`Day ${S.dayNo}/${c.days} · Two generating technologies and positive cash`);
+    document.getElementById("goalBar").style.width=Math.min(100,S.dayNo/c.days*100)+"%";
+    document.getElementById("goalSteps").hidden=true;
+    return;
+  }
   if(t&&t.innerHTML!==tx)t.innerHTML=tx;
   document.getElementById("goalBar").style.width=(all?100:clamp((nw-prev)/(m.v-prev)*100,0,100))+"%";
   const l=document.getElementById("goalSteps"),lx=MILESTONES.map((x,i)=>`<li${i<k?' class="ok"':i===k?' class="cur"':""}>${i<k?"✓ ":""}${fmt$(x.v)}<small>${x.n}</small></li>`).join("");
@@ -102,7 +111,7 @@ export function showLose(){
   d.oncancel=e=>e.preventDefault();
   window.dispatchEvent(new CustomEvent("sebeke:hold"));d.showModal();d.querySelector('[data-v="new"]').focus();
 }
-export function renderLog(){const el=document.getElementById("log");if(!S.log.length)return;el.innerHTML=S.log.map(l=>`<li>${l}</li>`).join("");}
+export function renderLog(){const el=document.getElementById("log");el.replaceChildren(...S.log.map(l=>{const li=document.createElement("li");li.textContent=l;return li;}));}
 // rapordaki "Uzman ayrıntıları" (dengesizlik, tahmin, kredi) açık mı: yeniden çizimde korunur
 let repOpen=false;
 export function renderReport(){
@@ -129,13 +138,14 @@ export function renderReport(){
   const xrows=`<tr><td>${T("Dengesizlik","Imbalance")}${L.err?T(` <small class="mut">tahmin hatası %${Math.round(L.err*100)}</small>`,` <small class="mut">forecast error ${Math.round(L.err*100)}%</small>`):""}</td><td>${L.short!=null&&(L.short||L.surp)?`−${L.short.toFixed(0)} / +${L.surp.toFixed(0)} MWh`:""}</td><td class="neg">−${fmt$(L.imb)}</td><td></td></tr>
   ${L.bBal>0?`<tr><td>${T("Batarya dengeleme","Battery balancing")}</td><td>${L.bBal.toFixed(0)} MWh</td><td></td><td></td></tr>`:""}
   ${L.fee>0?`<tr><td>${T("Tahmin servisi","Forecast service")}</td><td></td><td class="neg">−${fmt$(L.fee)}</td><td></td></tr>`:""}`;
-  document.getElementById("report").innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px"><span>${T("Gün","Day")} ${L.dayNo}</span><span>Net: <b class="${L.net<0?"neg":"pos"}">${fmt$(L.net)}</b></span></div>
+  document.getElementById("report").innerHTML=`<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px"><span>${T("Gün","Day")} ${L.dayNo}</span></div>${cashSummary(L)}
   <div style="overflow-x:auto"><table><tr><th>${T("Santral","Plant")}</th><th>${T("Üretim","Generation")}</th><th>${T("Piyasa değeri","Market value")}</th><th>${T("Ort. fiyat","Avg. price")}</th></tr>${rows||`<tr><td colspan="4" style="text-align:left;color:var(--muted)">${T("Henüz üretim yok.","No generation yet.")}</td></tr>`}
   ${L.fuel>0?`<tr><td>${T("Biyokütle yakıtı","Biomass fuel")}</td><td></td><td class="neg">−${fmt$(L.fuel)}</td><td></td></tr>`:""}
   ${L.fit>0?`<tr><td>${T(`Alım garantisi desteği <small class="mut">taban fiyatla piyasa farkı</small>`,`Feed-in tariff support <small class="mut">floor price minus market price</small>`)}</td><td></td><td class="pos">+${fmt$(L.fit)}</td><td></td></tr>`:""}
   ${L.cfd?`<tr><td>${T(`Fark sözleşmesi <small class="mut">deniz üstü RES ve İtalya (FER X), sözleşme fiyatıyla piyasa farkı</small>`,`Contract for difference <small class="mut">offshore wind and Italy (FER X), contract price minus market price</small>`)}</td><td></td><td class="${L.cfd<0?"neg":"pos"}">${L.cfd>0?"+":""}${fmt$(L.cfd)}</td><td></td></tr>`:""}
   ${L.mp?`<tr><td>${T(`Piyasa primi <small class="mut">Almanya ve Fransa, geçen ayın üretimine: ödül değeriyle piyasa değeri farkı${L.mp<0?" (Fransa'da piyasa değeri tarifin üstündeyse geri ödeme)":""}</small>`,`Market premium <small class="mut">Germany and France, on last month's generation: award value minus market value${L.mp<0?" (in France, paid back when the market value is above the tariff)":""}</small>`)}</td><td></td><td class="${L.mp<0?"neg":"pos"}">${L.mp>0?"+":""}${fmt$(L.mp)}</td><td></td></tr>`:""}
   ${L.yeka?`<tr><td>${T(`YEKA farkı <small class="mut">sözleşme fiyatıyla piyasa farkı</small>`,`YEKA difference <small class="mut">contract price minus market price</small>`)}</td><td></td><td class="${L.yeka<0?"neg":"pos"}">${L.yeka>0?"+":""}${fmt$(L.yeka)}</td><td></td></tr>`:""}
+  ${L.ppa?`<tr><td>${T("Uzun vadeli satış farkı","PPA settlement")}</td><td></td><td>${fmt$(L.ppa)}</td><td></td></tr>`:""}
   ${L.yek?`<tr><td>${T(`YEKDEM farkı <small class="mut">sabit fiyatla piyasa farkı</small>`,`YEKDEM difference <small class="mut">fixed price minus market price</small>`)}</td><td></td><td class="${L.yek<0?"neg":"pos"}">${L.yek>0?"+":""}${fmt$(L.yek)}</td><td></td></tr>`:""}
   ${L.bNet||S.plants.some(p=>p.k==="batt")?`<tr><td>${T("Batarya (BESS) arbitrajı","Battery (BESS) arbitrage")}</td><td></td><td>${fmt$(L.bNet)}</td><td></td></tr>`:""}
   ${L.pNet||S.plants.some(p=>p.k==="phs")?`<tr><td>${T("Pompaj HES arbitrajı","Pumped hydro arbitrage")}</td><td></td><td>${fmt$(L.pNet||0)}</td><td></td></tr>`:""}

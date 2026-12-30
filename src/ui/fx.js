@@ -56,9 +56,9 @@ export function celebrate(title,sub){
 // Gün sonu: kazanç balonu ve nakit göstergesinde renkli vuruş
 export function dayFx(L){
   if(!L)return;
-  const pos=L.net>=0;
+  const cash=L.cash?.delta??L.net,pos=cash>=0;
   // henüz gelir/gider yokken her gün "Net +0 $" balonu çıkmasın
-  if(Math.abs(L.net)>=1)toast(T(`Gün ${L.dayNo} kapandı`,`Day ${L.dayNo} closed`),`Net ${pos?"+":""}${fmt$(L.net)}`,pos?"pos":"neg");
+  if(Math.abs(cash)>=1 || Math.abs(L.net)>=1)toast(T(`Gün ${L.dayNo} kapandı`,`Day ${L.dayNo} closed`),`${T("Nakit","Cash")} ${pos?"+":""}${fmt$(cash)} · ${T("Faaliyet","Operating")} ${fmt$(L.net)}`,pos?"pos":"neg");
   const c=document.getElementById("cash");if(c){c.classList.remove("flash-pos","flash-neg");void c.offsetWidth;c.classList.add(pos?"flash-pos":"flash-neg");}
   if(pos&&L.net>0)sfx("coin");
 }

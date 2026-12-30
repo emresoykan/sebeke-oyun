@@ -33,7 +33,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   // 3) aynı gün, aynı hava ve rastgelelik: Türkiye fiyatı yalnızca hidrolojiyle değişir; HES su bütçesi w ile ölçeklenir
   S.sites.m={...w.describe(40.95,39.75),permit:"ok"};ac.build("m","hes","std");const hes=S.plants.find(q=>q.t==="m"&&q.k==="hes");
   S.dayNo=dayFor(2026,3,15);S.hour=0;S.newsDay=S.dayNo; // yeni gün haberleri ve rakip hamleleri tekrarlanmasın
-  const wx0=JSON.stringify(S.wx),mR=Math.random,run=(W)=>{S.wx=JSON.parse(wx0);S.hyd[2026]={w:W,ref:0};hes.wet=0.35;let i=0;Math.random=()=>((i++*0.6180339887)%1);
+  const seq0={...S.sequences},wx0=JSON.stringify(S.wx),mR=Math.random,run=(W)=>{S.wx=JSON.parse(wx0);Object.assign(S.sequences,seq0);S.hyd[2026]={w:W,ref:0};hes.wet=0.35;let i=0;Math.random=()=>((i++*0.6180339887)%1);
     sim.newDay();Math.random=mR;return {T:[...D().T.price],E:[...D().E.price],hes:hes.plan.reduce((a,x)=>a+x,0)};};
   const a=run(1),b=run(1.27),mult=cfg.REG.T.mult,sh=C.depth*C.mon[3]*0.27*mult;
   const top=cfg.priceCap("T")-0.01,kept=a.T.map((x,h)=>[x,b.T[h],h]).filter(([x,y])=>y>0.01&&x<top&&y<top),diffs=kept.map(([x,y])=>x-y);

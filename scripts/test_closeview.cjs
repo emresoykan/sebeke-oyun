@@ -18,7 +18,7 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
     S.sel={id:null,lat:38.1,lon:32.6};ac.buyLand();const id=S.sel.id;S.sites[id].permit="ok";["ges","ges","res","res","batt"].forEach(k=>ac.build(id,k,"std"));});
   await p.waitForTimeout(1500);
   const open=async()=>p.evaluate(async()=>{window.__lt.length=0;const t=performance.now();const b=document.querySelector('#panel button[data-a="fly"]');b.scrollIntoView();b.click();
-    await new Promise(r=>{const c=()=>{const e=document.querySelector(".cv .cvpic");if(e&&e.style.visibility!=="hidden"&&e.offsetWidth>50&&!document.querySelector(".cv").hidden)r();else setTimeout(c,50);};c();});
+    await new Promise((r,reject)=>{const c=()=>{if(performance.now()-t>60000)return reject(Error("Saha görüntüsü 60 saniyede yüklenemedi"));const e=document.querySelector(".cv .cvpic");if(e&&e.style.visibility!=="hidden"&&e.offsetWidth>50&&!document.querySelector(".cv").hidden)r();else setTimeout(c,50);};c();});
     const ms=Math.round(performance.now()-t);await new Promise(r=>setTimeout(r,1500)); // pervaneler ve yerleşim otursun
     const pic=document.querySelector(".cvpic").getBoundingClientRect(),info=document.querySelector(".cvinfo").getBoundingClientRect();
     return {ms,lt:Math.max(0,...window.__lt),rotors:document.querySelectorAll(".cv .mk-rotor:not(.mk-rotsh)").length,shadows:document.querySelectorAll(".cv .mk-rotsh").length,cesium:!!window.__viewer,fits:pic.bottom<=info.top+1&&pic.width>50};});

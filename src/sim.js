@@ -1,5 +1,9 @@
 // Simülasyon: günlük fiyat üretimi, saatlik tick, gün sonu kapanışı
 import { BASE, EFF, BLOCK, REG, MARKETS, TECH, PROD, GEO_CF, BIO_FUEL, MAR_PREMIUM, BANKRUPT_DAYS, PRICE, PHS_H, H2, CSP, FLEET_CF, YEKDEM, priceCap, priceFloor } from "./config.js";
+import { finishDay, recordResult } from "./modes.js";
+import { dayNet, closeLedger, contractDifference } from "./economy.js";
+import { validDay } from "./checkpoint.js";
+import { draw } from "./random.js";
 import { payLoans, totalDebt } from "./loans.js";
 import { placeName } from "./world.js";
 import { S, D, setD, save, addLog } from "./state.js";
@@ -38,7 +42,24 @@ const site=id=>S.sites[id];
 const SEASON_NOTE=T({spr:"Kar erimesiyle HES'lere bol su geliyor, talep düşük: fiyatlar gevşer.",sum:"Uzun günler GES'i parlatıyor; sıcak hava akşam talebini artırır, Ege'de meltem esiyor.",aut:"Günler kısalıyor, yağışlar başlıyor.",win:"Kısa günler GES üretimini düşürür; fırtınalar ve kar artar, rüzgâr güçlenir, ısınma talebi fiyatları yükseltir."},
   {spr:"Snowmelt brings plenty of water to hydro plants and demand is low: prices ease.",sum:"Long days make solar shine; hot weather lifts evening demand and the meltemi blows over the Aegean.",aut:"Days are getting shorter and the rains begin.",win:"Short days cut solar generation; storms and snow increase, the wind picks up and heating demand pushes prices up."});
 
-export function newDay(){
+export function resumeDay(){
+  const checkpoint=S.checkpoint;
+  const resume=validDay(S,MARKETS);
+  delete S.checkpoint;
+  if(resume){
+    setCalendar(S.dayNo);
+    setSeason(CAL.decl,doyOf(CAL.date));
+    setD({...checkpoint.data,wxf:forecast(checkpoint.weather,24)});
+    Object.assign(LIVE,D.live||{});
+    return;
+  }
+  // Eski dosyalarda günlük toplamlar eksik. Geçmiş saatleri tekrar oynatma.
+  const legacy=S.newsDay===S.dayNo && S.wx;
+  S.hour=legacy?Math.min(23,Math.max(0,Math.floor(S.hour||0))):0;
+  newDay(!!legacy);
+}
+
+export function newDay(legacy=false){
   // takvim ve mevsim: gün uzunluğu, güneş yüksekliği, hava sistemlerinin enlemi ve talep
   const prev=seasonOf(CAL.date);setCalendar(S.dayNo);setSeason(CAL.decl,doyOf(CAL.date));
   const sn=seasonOf(CAL.date);if(S.dayNo>1&&sn.k!==prev.k&&S.seasonSeen!==sn.k){S.seasonSeen=sn.k;addLog(T(`${sn.i} ${sn.n} geldi (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`,`${sn.i} ${sn.n} has arrived (${fmtDate(CAL.date)}). ${SEASON_NOTE[sn.k]}`));toast(T(`${sn.i} ${sn.n} geldi`,`${sn.i} ${sn.n} has arrived`),SEASON_NOTE[sn.k]);news(sn.i,T(`${sn.n} geldi. ${SEASON_NOTE[sn.k]}`,`${sn.n} has arrived. ${SEASON_NOTE[sn.k]}`),"season");}
@@ -46,9 +67,9 @@ export function newDay(){
   S.plants.forEach(p=>{if(!p.m&&S.sites[p.t])p.m=S.sites[p.t].mreg;}); // eski kayıt: santralin piyasası (proje ekonomisi)
   yekDay();hydDay();gridDay();cfdMigrate();eegMigrate();realNews();if(mktOn("T"))dayNews(CAL.date,S,news); // YEKDEM yıl geçişi ve son başvuru hatırlatması; yılın hidrolojisi; bağlantı kontenjanı; gerçek dünyadan tarihli haberler; Türkiye'nin tatil haberi (Türkiye'de sahası olana)
   if(fresh)rivalsDay();
-  if(!S.wx)S.wx=initWx();
+  if(!S.wx)S.wx=initWx(Math.floor(draw("weather")*2**31));
   const z=()=>Object.fromEntries(PROD.map(k=>[k,0]));
-  setD({st:{E:z(),R:z(),imb:0,bNet:0,pNet:0,cap:0,h2kg:0,h2R:0,h2C:0,h2Z:0,h2Sub:0,h2G:0,curt:0,opex:0,sBase:0,da:0,dev:0,short:0,surp:0,bBal:0,fcErr:0,fcE:0,fee:0,fuel:0,fit:0,yek:0,yeka:0,cfd:0,mp:0},wxf:forecast(S.wx,24)});
+  setD({dayNo:S.dayNo,opening:S.money,st:{E:z(),R:z(),imb:0,bNet:0,pNet:0,cap:0,h2kg:0,h2R:0,h2C:0,h2Z:0,h2Sub:0,h2G:0,curt:0,opex:0,sBase:0,da:0,dev:0,short:0,surp:0,bBal:0,fcErr:0,fcE:0,fee:0,fuel:0,fit:0,yek:0,yeka:0,cfd:0,mp:0},wxf:forecast(S.wx,24)});
   eegPay(); // Almanya piyasa primi: ay değiştiyse biten ayın primi (support.js)
   MARKETS.forEach(k=>{
     // piyasanın temsilî noktasındaki saatlik hava tahmini: bulut güneş üretimini, rüzgâr rüzgâr üretimini, sıcak hava akşam talebini belirler
@@ -64,7 +85,7 @@ export function newDay(){
     const rc=rivalCap(k),mS=Math.min(S.mSolar[k],solarCap(k))+solarMW/200+rc.ges/(REG[k].rg||1000), mult=REG[k].mult, dem=REG[k].dem?REG[k].dem[CAL.date.getUTCMonth()]:demandOf(CAL.date,la), amp=noonAmp(la,CAL.decl), wk=PRICE.wind*(REG[k].wk||1)*(1+rc.res/400),sk=PRICE.solar*(REG[k].sk||1)*(REG[k].sm?REG[k].sm[CAL.date.getUTCMonth()]:1),hy=k==="T"?BASE.map((_,h)=>hydShift(CAL.date,h)):null;
     const nz=REG[k].nz??0.16,dtf=REG[k].dt?dayFactor(CAL.date,REG[k].dt):null; // hafta sonu ve tatilde gündüz talebi düşük (daytype.js)
     // ham fiyat (kalibrasyon ölçümü için saklanır); taban 0, Avrupa ve İberya'da negatif (priceFloor), tavan priceCap
-    const raw=BASE.map((b,h)=>mult*(PRICE.lvl*b*dem*(dtf?dtf[h]:1)*(1-nz/2+nz*rnd())*(h>=17&&h<=22?1+PRICE.heat*ws[h].heat:1)-sk*mS*shape(h)*amp*sunH[h]-wk*windH[h]-(hy?hy[h]:0))),price=raw.map(x=>Math.min(priceCap(k),priceFloor(k,x)));
+    const raw=BASE.map((b,h)=>mult*(PRICE.lvl*b*dem*(dtf?dtf[h]:1)*(1-nz/2+nz*draw("market"))*(h>=17&&h<=22?1+PRICE.heat*ws[h].heat:1)-sk*mS*shape(h)*amp*sunH[h]-wk*windH[h]-(hy?hy[h]:0))),price=raw.map(x=>Math.min(priceCap(k),priceFloor(k,x)));
     const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
     // fleet ve sunP: filonun saatlik rüzgâr kapasite oranı ve piyasanın güneş üretim profili (kalibrasyon ölçümleri için)
     D[k]={sun:avg(sunH.filter((_,h)=>shape(h)>0)),windDay:avg(windH),fleet:fw,sunP:sunH.map((s,h)=>shape(h)*amp*s),price,raw,gen:Array.from({length:24},()=>({s:0,w:0,h:0,b:0,j:0,o:0,m:0,c:0}))};
@@ -77,7 +98,7 @@ export function newDay(){
   if(fresh)dailyNews();
   yekaDay(); // YEKA yarışması (yeka.js): her yıl 2 Kasım'dan sonra bir kez; bugünün fiyatları hesaplandıktan sonra
   dayAhead(); // GÖP: üretim tahmini ve teklif
-  if(S.desk.fc==="pre"){const f=deskSummary().fee;S.money-=f;D.st.fee=f;}
+  if(!legacy&&S.desk.fc==="pre"){const f=deskSummary().fee;S.money-=f;D.st.fee=f;}
 }
 
 // Günün haberleri: oyuncu sahaları için hava uyarıları, piyasa fiyat rekorları ve sıfır fiyat
@@ -102,8 +123,11 @@ function dailyNews(){
 // çalışan ünite sayısı (u: üreten, şarj/deşarj eden ya da elektrik çeken santralin 5 MW'lık blokları)
 export const LIVE={};
 const live=(id,e,r,p)=>{const o=LIVE[id]||(LIVE[id]={mw:0,r:0,u:0});o.mw+=e;o.r+=r;if(p&&Math.abs(e)>0.01)o.u+=Math.max(1,Math.round(p.mw/BLOCK));};
-export function tick(){
+export function tick({paint=true}={}){
+  if(S.challenge?.result)return;
   const h=S.hour, st=D.st; let cash=0;
+  const output=()=>PROD.reduce((n,k)=>n+st.E[k],0);
+  const prev={mwh:output(),opex:st.opex,imb:st.imb,ppa:st.ppa||0};
   for(const k in LIVE)delete LIVE[k];
   const dev={},val={},batts={},bm=S.desk?S.desk.batt:"arb"; // piyasa başına sapma (gerçek − taahhüt) ve değeri
   const ren={},h2s=[]; // saha başına bu saatin rüzgâr/güneş/deniz üretimi (kısıntı öncesi) ve elektrolizörler (yeşil hidrojen desteği)
@@ -126,7 +150,7 @@ export function tick(){
       if(sp<0||(PV.includes(p.k)&&sp<=0)){st.curt+=e;e=0;} // negatif fiyatta (Avrupa, İberya) üreten para öder: bütün yenilenebilirler kısar
       const c=p.cm?p.cm[h]:e; // GÖP taahhüdü (gün ortasında kurulan santralde üretimin kendisi)
       cash+=c*sp;st.da+=c*sp;dev[m]=(dev[m]||0)+e-c;val[m]=(val[m]||0)+(e-c)*sp;
-      ac.e+=e;ac.r+=e*sp;live(p.t,e,e*sp,p);st.E[p.k]+=e;st.R[p.k]+=e*sp;st.fcErr+=Math.abs(e-(p.fc?p.fc[h]:e));st.fcE+=e;
+      ac.spot=(ac.spot??ac.r)+e*sp;ac.e+=e;ac.r+=e*sp;live(p.t,e,e*sp,p);st.E[p.k]+=e;st.R[p.k]+=e*sp;st.fcErr+=Math.abs(e-(p.fc?p.fc[h]:e));st.fcE+=e;
       if(p.k==="mar"){const x=e*MAR_PREMIUM;cash+=x;st.R.mar+=x;ac.r+=x;} // yenilik desteği gerçekleşen üretime ödenir
       // fark sözleşmesi (support.js, deniz üstü RES): gerçekleşen üretim sözleşme fiyatıyla satış fiyatı arasındaki farkı alır ya da
       // öder; proje gelirine (ac) katılır
@@ -139,8 +163,18 @@ export function tick(){
       // ekonomisine (ac) katılmaz: ömür boyu getiri hesabı desteksiz piyasa fiyatıyla kalır
       // YEKDEM ve YEKA (sabit fiyat; saatlik fark gün sonunda uzlaştırılır)
       const yk=YEKDEM.kinds.includes(p.k)&&yekOn(p.t,Y),ya=!yk&&yekaOn(t,p.k);
+      // Sözleşme piyasa fiyatı üzerinden gerçekleşen fiziksel teslimatı sabitler.
+      const floor=t.fit&&S.dayNo<=t.fit.until;
+      const covered=!yk&&!ya&&!floor&&!p.cfd&&!eegOn(p)&&t.ppa?.k===p.k&&t.ppa.from<=S.dayNo&&S.dayNo<=t.ppa.until;
+      if(covered){
+        const diff=contractDifference(t.ppa,S.dayNo,e,sp);
+        st.ppa=(st.ppa||0)+diff;cash+=diff;ac.r+=diff;live(p.t,0,diff);
+      }else if(!yk&&!ya&&!floor&&!p.cfd)st.exposure=(st.exposure||0)+e*sp;
       if(yk){yg[p.t]=(yg[p.t]||0)+e;yv[p.t]=(yv[p.t]||0)+e*sp;}else if(ya){ag[p.t]=(ag[p.t]||0)+e;av[p.t]=(av[p.t]||0)+e*sp;}
-      if(t.fit&&S.dayNo<=t.fit.until&&e>0&&sp<t.fit.p&&!yk&&!ya){const x=e*(t.fit.p-Math.max(0,sp));cash+=x;st.fit+=x;}
+      if(t.fit&&S.dayNo<=t.fit.until&&e>0&&sp<t.fit.p&&!yk&&!ya){const x=e*(t.fit.p-Math.max(0,sp));cash+=x;st.fit+=x;
+        const floors=st.floors??={};
+        const f=floors[p.t]??={until:t.fit.until,amount:0};
+        f.amount+=x;}
       if(p.k==="ges"){st.sBase+=e*M.avg;g.s+=e;}else if(p.k==="fpv"||p.k==="spv")g.s+=e;else if(p.k==="mar")g.m+=e;else g.w+=e;}
     else if(p.k==="hes"){const e=p.plan?p.plan[h]:0;ac.e+=e;ac.r+=e*sp;live(p.t,e,e*sp,p);st.E.hes+=e;st.R.hes+=e*sp;st.da+=e*sp;g.h+=e;cash+=e*sp;}
     // JES negatif fiyatlı saatte üretimi durdurur (üreten para öder)
@@ -177,10 +211,17 @@ export function tick(){
   // dengesizlik uzlaştırması: piyasa başına net sapma; dengeleme modundaki batarya önce sapmayı kapatır
   for(const m in dev){const c=settle(m,dev[m],D[m].price[h],batts[m]||[],st);st.dev+=Math.abs(dev[m]);cash+=c;st.imb+=val[m]-c;}
   S.money+=cash;
+  const receipt={h,mwh:output()-prev.mwh,opex:st.opex-prev.opex,imb:st.imb-prev.imb,
+    ppa:(st.ppa||0)-prev.ppa,cash};
+  (D.hourly??=[]).push(receipt);
+  D.live={...LIVE};S.hour++;stepWx(S.wx,1);clock.at=performance.now();
   if(noteHour(h,LIVE)){checkMissions();if(ob().sale&&!ob().card)window.dispatchEvent(new CustomEvent("sebeke:firstsale"));}
-  S.hour++;stepWx(S.wx,1);clock.at=performance.now();
   if(S.hour>=24)endDay();
-  render();
+  else{
+    if(S.hour%4===0)save();
+    if(paint)render();
+  }
+  return receipt;
 }
 
 // piyasanın güneş doygunluğu tavanı (eski kayıtlarda daha yüksek kalmış değer de buna indirgenir)
@@ -214,6 +255,19 @@ export function endDay(){
   rollOutages();ageMods();
   // banka kredisi taksitleri (loans.js): gün sonunda nakitten düşer, iflas denetiminden önce
   S.last.loan=payLoans();
+  S.last.ppa=st.ppa||0;
+  S.last.hourly=D.hourly||[];
+  S.last.cash=closeLedger(D.opening,S.money,net,S.last.loan,D.moves);
+  S.cashHistory=[...(S.cashHistory||[]),{day:S.dayNo,net,fee:st.fee,exposure:st.exposure||0,
+    floors:Object.values(st.floors||{}),delta:S.last.cash.delta,closing:S.money}].slice(-7);
+  finishDay(S,S.last,netWorth(),PROD,BANKRUPT_DAYS);
+  if(S.challenge?.result){
+    S.hour=24;S.over=true;
+    recordResult(S.challenge.result);
+    save();renderReport();render();
+    window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}));
+    return;
+  }
   if(ob().sale&&mwh>0)ob().repReady=1; // ilk satıştan sonra üretimli ilk gün: rapor görevi açılır
   S.dayNo++;S.hour=0;newDay();awardAch();checkMissions();
   // iflas: gün sonu nakit (görev ve rozet ödüllerinden sonra) art arda BANKRUPT_DAYS gün eksi kalırsa şirket batar
@@ -267,7 +321,7 @@ function eegPay(){const r=eegSettle();if(!r||!r.length)return;let tot=0;
 
 // Günün net kazancı: satış gelirleri (destek primleri dahil) − dengesizlik + batarya ve pompaj − işletme − tahmin servisi
 // − yakıt + hidrojen geliri − elektrolizörün elektriği + kapasite ödemesi + hidrojen desteği
-export const dayNet=st=>PROD.reduce((a,k)=>a+(st.R[k]||0),0)-st.imb+st.bNet+(st.pNet||0)-st.opex-st.fee-(st.fuel||0)+(st.fit||0)+(st.yek||0)+(st.yeka||0)+(st.cfd||0)+(st.mp||0)+(st.h2R||0)-(st.h2C||0)+(st.cap||0)+(st.h2Sub||0);
+export { dayNet };
 
 // JES: rezervuar verimine (ilk sondajda belli olur) bağlı sabit, hava ve saatten bağımsız üretim
 function geoOut(p,h){const t=site(p.t);return p.mw*Math.min(0.96,GEO_CF*(t.well??1)*eqOf(p).perf)*factor("out",t.mreg,"jes",h);}

@@ -1,9 +1,9 @@
 // --- Oyuncu profili arayüzü: başlıktaki rozet, ilk açılışta şirket kurma formu ve profil penceresi ---
-import { LOC, T } from "../i18n.js";
+import { LOC, T, EN, setLang } from "../i18n.js";
 import { RIVALS, rivalValue, rivalMW } from "../rivals.js";
 import { S } from "../state.js";
 import { TECH } from "../config.js";
-import { getProfile, saveProfile, SPECS, COLORS, initials, titleOf, ACH, marketCount } from "../profile.js";
+import { spec, getProfile, saveProfile, SPECS, COLORS, initials, titleOf, ACH, marketCount } from "../profile.js";
 import { TIERS, TIER_ORDER, tierOf } from "../equipment.js";
 import { netWorth } from "../sim.js";
 import { fmt$, techVars } from "../utils.js";
@@ -22,13 +22,14 @@ export function renderProfileChip(){
   const el=document.getElementById("profileBtn"),P=getProfile();if(!el)return;
   if(!P){el.innerHTML=`<span class="avatar">?</span><span><b>${T("Profil oluştur","Create profile")}</b></span>`;return;}
   const t=titleOf(netWorth());
-  el.innerHTML=`<span class="avatar" style="${avatarStyle(P.color)}">${esc(initials(P.company))}</span><span><b>${esc(P.company)}</b><small>${t.n} • ${SPECS[P.spec].n}</small></span>`;
+  el.innerHTML=`<span class="avatar" style="${avatarStyle(P.color)}">${esc(initials(P.company))}</span><span><b>${esc(P.company)}</b><small>${t.n} • ${SPECS[spec()].n}</small></span>`;
 }
 
 // Şirket kurma / düzenleme formu. Uzmanlık yalnızca oyun başında (henüz santral yokken) seçilebilir.
 function formHtml(P){
-  const locked=!!P&&(S.plants.length>0||S.dayNo>1),cur=P||{name:"",company:"",color:COLORS[0],spec:"eng"};
+  const locked=!!S.challenge||!!P&&(S.plants.length>0||S.dayNo>1),cur=P&&{...P,spec:spec()}||{name:"",company:"",color:COLORS[0],spec:"eng"};
   return `<form method="dialog" class="pform">
+    ${P?"":`<button type="button" class="first-lang">${EN?"Türkçe":"English"}</button>`}
     <h3>${P?T("Profili düzenle","Edit profile"):T("Şirketini kur","Found your company")}</h3>
     ${P?"":`<p class="pmuted">${T("Yenilenebilir enerji şirketinin adını koy ve uzmanlığını seç. Uzmanlık oyunun bir mekaniğini sana kolaylaştırır.","Name your renewable energy company and choose your specialisation. Your specialisation makes one game mechanic easier for you.")}</p>`}
     <label>${T("Adın","Your name")}<input name="name" required maxlength="24" autocomplete="nickname" value="${esc(cur.name)}"></label>
@@ -42,6 +43,18 @@ function formHtml(P){
 function openForm(P){
   const d=dlg();d.innerHTML=formHtml(P);
   const f=d.querySelector("form");
+  if(!P){
+    try{
+      const draft=JSON.parse(sessionStorage.getItem("wattlas-form"));
+      if(draft)for(const key of ["name","company","color","spec"])f.elements.namedItem(key).value=draft[key]||"";
+      sessionStorage.removeItem("wattlas-form");
+    }catch{}
+    f.querySelector(".first-lang").onclick=()=>{
+      try{sessionStorage.setItem("wattlas-form",JSON.stringify(Object.fromEntries(new FormData(f))));}catch{}
+      const lang=EN?"tr":"en",url=new URL(location.href);
+      setLang(lang);url.searchParams.set("lang",lang);location.replace(url.href);
+    };
+  }
   f.onsubmit=e=>{
     if(e.submitter&&e.submitter.value==="cancel"){openView();e.preventDefault();return;}
     const v=new FormData(f),name=String(v.get("name")).trim(),company=String(v.get("company")).trim();
@@ -63,16 +76,16 @@ function openView(){
   const byTech=Object.keys(TECH).map(k=>[k,S.plants.filter(p=>p.k===k).reduce((a,p)=>a+p.mw,0)]).filter(x=>x[1]);
   d.innerHTML=`<div class="pview">
     <div class="phead"><span class="avatar big" style="${avatarStyle(P.color)}">${esc(initials(P.company))}</span>
-      <div><h3>${esc(P.company)}</h3><div class="pmuted">${esc(P.name)} • ${SPECS[P.spec].n}</div></div></div>
+      <div><h3>${esc(P.company)}</h3><div class="pmuted">${esc(P.name)} • ${SPECS[spec()].n}</div></div></div>
     <div class="ptitle"><div><b>${t.n}</b>${t.next?`<span class="pmuted"> → ${t.next} (${T(`${fmt$(t.need)} portföy`,`${fmt$(t.need)} portfolio`)})</span>`:""}</div><div class="goal"><div style="width:${Math.round(t.pct*100)}%"></div></div></div>
-    <div class="pmuted pspec">${SPECS[P.spec].d}</div>
+    <div class="pmuted pspec">${SPECS[spec()].d}</div>
     <div class="pstats">
       <div><small>${T("Portföy değeri","Portfolio value")}</small><b>${fmt$(nw)}</b></div><div><small>${T("Gün","Day")}</small><b>${S.dayNo}</b></div>
       <div><small>${T("Kurulu güç","Installed capacity")}</small><b>${mw} MW</b></div><div><small>${T("Saha / piyasa","Sites / markets")}</small><b>${Object.keys(S.sites).length} / ${marketCount(S)}</b></div>
       <div><small>${T("Toplam üretim","Total generation")}</small><b>${Math.round(st.mwh).toLocaleString(LOC)} MWh</b></div><div><small>${T("Toplam net gelir","Total net income")}</small><b class="${st.net<0?"neg":"pos"}">${fmt$(st.net)}</b></div>
       <div><small>${T("En iyi gün","Best day")}</small><b>${st.best?`${fmt$(st.best.net)} (${T("Gün","Day")} ${st.best.day})`:"–"}</b></div><div><small>${T("Arıza","Breakdowns")}</small><b>${st.outages}</b></div>
     </div>
-    ${S.rivals?`<h4>${T("Sıralama","Ranking")} <span class="pmuted">${T("portföy değerine göre","by portfolio value")}</span></h4><ol class="prank">${[{n:P.company,c:P.color,v:nw,mw,me:true},...RIVALS.map(r=>({n:r.n,c:r.c,v:rivalValue(r.id),mw:rivalMW(r.id)}))]
+    ${S.rivals?`<h4>${T("Sıralama","Ranking")} <span class="pmuted">${T("portföy değerine göre","by portfolio value")}</span></h4><ol class="prank">${[{n:P.company,c:P.color,v:nw,mw,me:true},...RIVALS.filter(r=>!S.rivals[r.id]?.merged).map(r=>({n:r.n,c:r.c,v:rivalValue(r.id),mw:rivalMW(r.id)}))]
       .sort((a,b)=>b.v-a.v).map(x=>`<li class="${x.me?"me":""}"><i style="background:${x.c}"></i><b>${esc(x.n)}</b><span>${x.mw} MW</span><span>${fmt$(x.v)}</span></li>`).join("")}</ol>`:""}
     ${mw?`<h4>${T("Filo","Fleet")}</h4><div class="pfleet">${byTech.map(([k,v])=>`<span style="${techVars(TECH[k].c)}">${TECH[k].n} ${v} MW</span>`).join("")}</div>
       <div class="pfleet tiers">${byTier.filter(x=>x[1]).map(([q,v])=>`<span class="t-${q}">${TIERS[q]} ${v} MW</span>`).join("")}</div>`:""}
@@ -80,7 +93,8 @@ function openView(){
     <ul class="pach">${ACH.map(a=>`<li class="${got.has(a.id)?"on":""}" title="${esc(a.d)}"><b>${got.has(a.id)?"✓ ":""}${a.n}</b><small>${a.d}</small></li>`).join("")}</ul>
     <div class="pact"><button data-a="edit">${T("Profili düzenle","Edit profile")}</button><button class="pri" data-a="close">${T("Kapat","Close")}</button></div>
   </div>`;
-  d.querySelector('[data-a="edit"]').onclick=()=>openForm(P);
+  const edit=d.querySelector('[data-a="edit"]');
+  if(S.challenge)edit.hidden=true;else edit.onclick=()=>openForm(P);
   d.querySelector('[data-a="close"]').onclick=()=>d.close();
   d.oncancel=null;
   if(!d.open)d.showModal();

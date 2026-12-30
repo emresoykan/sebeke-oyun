@@ -1,3 +1,6 @@
+import { moveCash } from "./state.js";
+import { draw } from "./random.js";
+const rnd=()=>draw("events");
 // --- Olay kartları ---
 // Gün başında, oyuncunun santrali varsa belirli olasılıkla bir olay çıkar; oyun durur, oyuncu seçeneklerden birini seçer.
 // Olaylar gerçek piyasa olgularından esinlenir (kuraklık, gaz şoku, şebeke kısıtı, tatil günü fiyat çöküşü...);
@@ -8,7 +11,7 @@ import { REG, TECH, MARKETS } from "./config.js";
 import { placeName } from "./world.js";
 import { S, D, save, addLog } from "./state.js";
 import { addMod } from "./mods.js";
-import { rnd, fmt$ } from "./utils.js";
+import { fmt$ } from "./utils.js";
 import { showEvent } from "./ui/eventcard.js";
 import { render } from "./ui/hud.js";
 import { renderPanel } from "./ui/panel.js";
@@ -24,7 +27,7 @@ const has=k=>S.plants.some(p=>p.k===k);
 // Türkiye'ye özgü kart burada yok; YEKA kartı (yeka.js) Türkiye'de sahası olana çıkar
 const mainMkt=()=>MARKETS.reduce((b,k)=>mwOf(null,k)>mwOf(null,b)?k:b,MARKETS[0]);
 const mName=m=>REG[m].n;
-const pay=c=>{S.money-=c;};
+const pay=c=>{moveCash("events",-c);};
 // w: etkinin kaç gün sonra başlayacağı (0 = bugün)
 const mod=(o)=>addMod({d:1,...o});
 // etiket kayda iki dilde yazılır (mods.js modLabel): oyun ortasında dil değişse de etkin olay şeridi doğru dilde görünür

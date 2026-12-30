@@ -11,7 +11,8 @@
 // − bloğun işletme gideri; en az 3 günlük veri gerekir. Veri yoksa banka temkinli davranır: borç en çok yatırımın NEW_GEAR'ı
 // (varsayım; gerçekte banka bağımsız üretim raporuyla, P50/P90, boyutlandırır). Oyunda vergi yoktur: CFADS = FAVÖK.
 // İlk GRACE yıl yalnızca faiz, sonra eşit taksit (anüite); taksit gün sonunda nakitten düşer; nakit eksiye düşer ve düzelmezse iflas kuralı işler.
-import { S, addLog } from "./state.js";
+import { instalment } from "./economy.js";
+import { S, addLog, moveCash } from "./state.js";
 import { TECH, BLOCK, EU } from "./config.js";
 import { FIN, pf, MIN_H } from "./finance.js";
 import { EQUIP, capexOf } from "./equipment.js";
@@ -35,7 +36,10 @@ export function histCFADS(mreg,k,q="std"){
 }
 // kredi koşulları: piyasa, faiz, vade, anüite, borç tutarı ve dayanağı
 export function loanTerms(id,k,q="std"){
-  const o=S.sites[id];if(!o)return null;
+  return siteLoan(S.sites[id],k,q);
+}
+export function siteLoan(o,k,q="std"){
+  if(!o)return null;
   const capex=capexOf(k,q,o.mreg),mk=EU.has(o.mreg)?"E":"T",R=(mk==="E"?pf.rateE:pf.rateT)/100;
   const rd=(1+R)**(1/ECON_YEAR)-1,n=Math.max(2,Math.round(pf.tenor*ECON_YEAR)),g=Math.min(n-1,Math.round(Math.min(GRACE,pf.tenor-1)*ECON_YEAR)),
     nA=n-g,ann=rd>0?(1-(1+rd)**-nA)/rd:nA; // anüite faktörü ödemeli dönem için
@@ -59,7 +63,9 @@ export const dailyDS=()=>(S.loans||[]).reduce((a,L)=>a+dueOf(L),0);
 // gün sonu: taksitler ödenir (faiz önce, kalanı anaparadan); vadesi dolan kredi kapanır
 export function payLoans(){
   let paid=0,int=0;const L=S.loans||[];
-  for(const x of L){const i=x.bal*x.rd,pay=x.g>0?i:x.left<=1?x.bal+i:Math.min(x.ds,x.bal+i);x.bal=Math.max(0,x.bal+i-pay);x.left--;if(x.g>0)x.g--;paid+=pay;int+=i;}
+  for(const x of L){const next=instalment(x);
+    x.bal=next.bal;x.left=next.left;x.g=next.g;
+    paid+=next.paid;int+=next.interest;}
   S.money-=paid;
   for(const x of L.filter(x=>x.left<=0||x.bal<1))addLog(T(`${placeOf(x.t)}: ${TECH[x.k].n} kredisi kapandı (${fmt$(x.P)} anapara, ${x.n} günde).`,`${placeOf(x.t)}: ${TECH[x.k].n} loan repaid (${fmt$(x.P)} principal, over ${x.n} days).`));
   S.loans=L.filter(x=>x.left>0&&x.bal>=1);
@@ -68,7 +74,7 @@ export function payLoans(){
 // erken kapama: kalan anapara nakitten ödenir (ceza yok: basitleştirme)
 export function prepay(lid){
   const x=(S.loans||[]).find(L=>L.id===lid);if(!x||S.money<x.bal)return false;
-  S.money-=x.bal;addLog(T(`${placeOf(x.t)}: ${TECH[x.k].n} kredisi erken kapatıldı (${fmt$(x.bal)} ödendi).`,`${placeOf(x.t)}: ${TECH[x.k].n} loan repaid early (${fmt$(x.bal)} paid).`));dropLoan(lid);return true;
+  moveCash("prepay",-x.bal);addLog(T(`${placeOf(x.t)}: ${TECH[x.k].n} kredisi erken kapatıldı (${fmt$(x.bal)} ödendi).`,`${placeOf(x.t)}: ${TECH[x.k].n} loan repaid early (${fmt$(x.bal)} paid).`));dropLoan(lid);return true;
 }
 // sahanın aynı teknolojideki santrallerinin gerçekleşen DSCR'ı: günlük CFADS ÷ o kayda bağlı kredilerin günlük taksiti
 export function loanDSCR(x){

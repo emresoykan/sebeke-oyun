@@ -1,6 +1,7 @@
 // --- Oyuncu profili: kimlik, uzmanlık, unvan ve rozetler ---
 // Kimlik (ad, şirket, renk, uzmanlık) ayrı anahtarda saklanır; "Yeniden başla" (varsayılan) ve iflas ekranındaki "Yeni oyun" profili de siler.
 // İstatistik ve rozetler oyunun kendisine aittir (S.stats, S.ach) ve yeni oyunla sıfırlanır.
+import { mode } from "./modes.js";
 import { LOC, T } from "./i18n.js";
 import { MARKETS } from "./config.js";
 
@@ -22,7 +23,7 @@ export function getProfile(){
   return P;
 }
 export function saveProfile(o){P={...o};try{localStorage.setItem(PROFILE_KEY,JSON.stringify(P));}catch(e){}}
-export const spec=()=>(getProfile()||{}).spec;
+export const spec=()=>mode?"eng":(getProfile()||{}).spec;
 export const initials=s=>s.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toLocaleUpperCase(LOC)||"?";
 
 // Unvan portföy değerine göre yükselir

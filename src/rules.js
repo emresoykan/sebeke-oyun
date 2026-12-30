@@ -1,3 +1,4 @@
+import { draw } from "./random.js";
 // Kare bazlı kurallar: izinli teknolojiler, arazi/izin maliyeti ve olasılıkları
 import { REG, EU, MAR_UNLOCK, FLO_UNLOCK, SITE_LIMIT, SPV_KM } from "./config.js";
 import { spec } from "./profile.js";
@@ -58,7 +59,7 @@ export function permitFee(t){return t.sea?10000:5000;}
 export function permitProb(t){let p=t.sea?0.6:({p:0.03,f:0.3,m:0.7,d:0.95,pl:0.85})[t.ter];if(EU.has(t.mreg))p*=0.9;if(spec()==="reg"&&t.ter!=="p")p=Math.min(0.98,p+0.1);if(t.cap)p=Math.min(0.97,p*1.2+0.05);if(t.boost)p=Math.min(0.98,Math.max(0.01,p+t.boost));return p;}
 // inceleme süresi aralığı (gün): 3–6 gün, ormanda, Avrupa'da ve denizde daha uzun
 export function permitRange(t){const e=(t.ter==="f"?3:0)+(EU.has(t.mreg)?2:0)+(t.sea?2:0)-(spec()==="reg"?1:0);return [3+e,6+e];}
-export function permitDays(t,[a,b]=permitRange(t)){return a+Math.floor(Math.random()*(b-a+1));}
+export function permitDays(t,[a,b]=permitRange(t)){return a+Math.floor(draw("operations")*(b-a+1));}
 // Sahanın kurulu güç sınırı (küçültülmüş projede SHRINK_MW)
 export const SHRINK_MW=20;
 export const siteCap=t=>t&&t.cap?t.cap:SITE_LIMIT;

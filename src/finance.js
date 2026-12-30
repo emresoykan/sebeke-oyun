@@ -5,6 +5,7 @@
 // aşağıdaki gerçek dünya varsayımlarıdır. Proje göstergeleri (plantFinance) vergi ve finansman öncesidir; proje
 // finansmanı (projectFinance) borç, vergi ve satış sözleşmesini (PPA) ekler. Enflasyon, arazi, şebeke bağlantısı ve hurda
 // değeri hariçtir.
+import { mode } from "./modes.js";
 import { TECH, capexMul, EU } from "./config.js";
 import { EQUIP, tierOf } from "./equipment.js";
 import { T } from "./i18n.js";
@@ -122,9 +123,9 @@ export const PF_SRC={rateT:T("ABD 10 yıllık %5,10 (FRED) + %3,5 marj (varsayı
   taxL:T("İtalya %27,8 (IRES %24 + IRAP %3,9; Tax Foundation / OECD 2025)","Italy 27.8% (IRES 24% + IRAP 3.9%; Tax Foundation / OECD 2025)"),taxK:T("İsveç %20,6 (PwC); Norveç ve Finlandiya ayrı modellenmedi","Sweden 20.6% (PwC); Norway and Finland not modelled separately")};
 const PF_KEY="sebeke-pf";
 // eski kayıt: Avrupa'nın eski varsayılanı (%27,5) saklandıysa yeni varsayılana (Almanya %29,9) geçer; İberya ayrı (11.11.2026)
-export let pf=(()=>{try{const o=JSON.parse(localStorage.getItem(PF_KEY)||"null");if(o&&o.taxI==null&&o.taxE===27.5)delete o.taxE;return o?{...PF_DEFAULT,...o}:{...PF_DEFAULT};}catch(e){return {...PF_DEFAULT};}})();
-export function setPf(k,v){pf={...pf,[k]:v};try{localStorage.setItem(PF_KEY,JSON.stringify(pf));}catch(e){}}
-export function resetPf(){pf={...PF_DEFAULT};try{localStorage.removeItem(PF_KEY);}catch(e){}}
+export let pf=(()=>{if(mode)return {...PF_DEFAULT};try{const o=JSON.parse(localStorage.getItem(PF_KEY)||"null");if(o&&o.taxI==null&&o.taxE===27.5)delete o.taxE;return o?{...PF_DEFAULT,...o}:{...PF_DEFAULT};}catch(e){return {...PF_DEFAULT};}})();
+export function setPf(k,v){if(mode)return;pf={...pf,[k]:v};try{localStorage.setItem(PF_KEY,JSON.stringify(pf));}catch(e){}}
+export function resetPf(){if(mode)return;pf={...PF_DEFAULT};try{localStorage.removeItem(PF_KEY);}catch(e){}}
 
 // Santralin finansman sonrası göstergeleri (market: sahanın piyasası; Avrupa dışı piyasalar Türkiye varsayımlarını kullanır).
 // mode: "spot" (tüm üretim piyasaya) ya da "ppa" (ilk ppaYears yıl, piyasada beklenen satış fiyatının ppaDisc kadar altında

@@ -1,0 +1,49 @@
+name: Wattlas game checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:smoke
+        if: github.event_name == 'pull_request'
+      - run: npm run test:game
+        if: github.event_name != 'pull_request'
+      - run: npm run build -- --base=/sebeke-oyun/
+      - name: Offline install and cache
+        run: |
+          node node_modules/vite/bin/vite.js preview --base=/sebeke-oyun/ --port 5190 --strictPort &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 20 --retry-connrefused --retry-delay 1 -fsS http://localhost:5190/sebeke-oyun/ -o /dev/null
+          node scripts/test_pwa.cjs http://localhost:5190/sebeke-oyun/
+  visual:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test_all.cjs --only seasons,tap,closeview,wxfx,dark,sitemodel

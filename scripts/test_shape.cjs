@@ -26,8 +26,8 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   // 2) olay kartı: Türkiye'de fiyat ×3 etkisi tavanda durur; Avrupa'da tavan yok (oyunun genel kuralı)
   md.addMod({t:"price",m:null,v:3,d:2,label:"test"});sim.newDay();out.mod={T:Math.max(...D().T.price),E:Math.max(...D().E.price)};S.mods=[];
   // 3) aynı gün, aynı hava ve rastgelelik: dem bütün saatleri, sm yalnızca güneşli saatleri değiştirir
-  const mo=cal.CAL.date.getUTCMonth(),wx0=JSON.stringify(S.wx),mR=Math.random,dem0=[...T.dem],sm0=[...T.sm];
-  const run=()=>{S.wx=JSON.parse(wx0);let i=0;Math.random=()=>((i++*0.6180339887)%1);const day=S.dayNo;sim.newDay();S.dayNo=day;Math.random=mR;return {T:[...D().T.price],E:[...D().E.price],sun:[...D().T.sunP]};};
+  const mo=cal.CAL.date.getUTCMonth(),seq0={...S.sequences},wx0=JSON.stringify(S.wx),mR=Math.random,dem0=[...T.dem],sm0=[...T.sm];
+  const run=()=>{S.wx=JSON.parse(wx0);Object.assign(S.sequences,seq0);let i=0;Math.random=()=>((i++*0.6180339887)%1);const day=S.dayNo;sim.newDay();S.dayNo=day;Math.random=mR;return {T:[...D().T.price],E:[...D().E.price],sun:[...D().T.sunP]};};
   T.cap=1e9; // tavan bu karşılaştırmayı kesmesin
   const a=run();T.dem[mo]=dem0[mo]*1.1;const b=run();T.dem[mo]=dem0[mo];T.sm[mo]=sm0[mo]*2;const c=run();T.sm[mo]=sm0[mo];T.cap=cfg.REG.T.cap;
   const night=[0,1,2,3,4,23],sunny=a.sun.map((s,h)=>s>0.05?h:-1).filter(h=>h>=0);

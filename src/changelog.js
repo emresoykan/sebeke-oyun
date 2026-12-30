@@ -4,6 +4,12 @@
 // Yeni kayıtlar iki dilli yazılır: başlık ve her madde T("Türkçe","English") ile (i18n.js); id'ler çevrilmez (görülen sürüm işareti onlara bakar).
 import { T } from "./i18n.js";
 export const NOTES=[
+  {id:"2026-12-30",t:T("Yatırım planı ve yeni kariyerler","Investment planning and new careers"),items:[
+    T("Piyasa sekmesinde iki aday sahayı karşılaştır, sabit fiyatlı satış sözleşmesi yap veya bir rakibin sahalarını devral.","In Market, compare two potential sites, sign a fixed-price power contract or acquire a rival’s sites."),
+    T("Raporda saatlik hareketleri, kredi sonrası nakdi ve fiyat düşerse önümüzdeki yedi günü incele. Görevleri kredi almadan da tamamlayabilirsin.","Review hourly movements, cash after debt service and a seven-day price stress test in Report. You can now complete missions without borrowing."),
+    T("Kariyer ekranında uzmanlık hedefi seç, Türkiye’de 120 gün yatırım yap veya 42 günlük haftalık yarışa katıl. Her modun ayrı kaydı var.","Choose a specialist goal, invest in Türkiye for 120 days or enter the 42-day weekly challenge. Each mode has its own save."),
+    T("Yeni kayıtlar saatini, tekliflerini ve gün içindeki üretimini korur. İlk kurulumu geri aldığında görev de geri döner. Telefonda görev kartını daraltabilir ve şirketini kurarken dili seçebilirsin.","New saves retain the hour, bids and daily generation. Undoing your first build restores its mission. Collapse the mission on small screens and choose your language when founding a company.")
+  ]},
   {id:"2026-12-15",t:T("Santral adları İngilizce","Plant names in English"),items:[
     T("Gerçek santraller katmanında İngilizce oynarken santral adları İngilizce görünüyor: OpenStreetMap'te İngilizce adı olan 4.300'ü aşkın santral (ör. \"Zaporizhzhia Nuclear Power Plant\", \"Three Gorges Dam\", \"Kashiwazaki-Kariwa Nuclear Power Plant\"). İngilizce adı olmayanlar yerel adıyla kalır; Türkçe arayüzde adlar değişmedi.",
       "In the real power plants layer, plant names are now shown in English when you play in English: more than 4,300 plants that have an English name in OpenStreetMap (e.g. \"Zaporizhzhia Nuclear Power Plant\", \"Three Gorges Dam\", \"Kashiwazaki-Kariwa Nuclear Power Plant\"). Plants without an English name keep their local name; names in the Turkish interface are unchanged.")]},

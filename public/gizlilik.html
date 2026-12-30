@@ -37,14 +37,14 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
     <nav><a href="./">Oyuna dön</a><a href="privacy.html" hreflang="en" lang="en">English</a></nav></div>
 
   <h1>Gizlilik politikası</h1>
-  <p class="date">Son güncelleme: 2026-11-30</p>
+  <p class="date">Son güncelleme: 2026-12-30</p>
 
   <section class="card sum" aria-labelledby="kisaca">
     <h2 id="kisaca" style="margin-top:0">Kısaca</h2>
     <ul>
       <li>Wattlas hesap, e-posta, telefon numarası ya da konum izni istemez. Reklam, analiz veya izleme aracı içermez.</li>
       <li>Oyun ilerlemen, profilin ve ayarların <b>yalnızca kendi cihazında</b> (tarayıcı depolaması) tutulur.</li>
-      <li>Bulut kayıt, arkadaş ligi ve geri bildirim gönderme <b>isteğe bağlıdır</b>. Yalnızca bunları kullanırsan veri Google Firebase'e gönderilir.</li>
+      <li>Bulut kayıt, arkadaş ligi, haftalık sıralama ve geri bildirim gönderme <b>isteğe bağlıdır</b>. Yalnızca bunları kullanırsan veri Google Firebase'e gönderilir.</li>
       <li>Oyunu yüklemek ve haritayı çizmek için tarayıcın bazı dış sunuculara bağlanır. Bu sunucular IP adresini ve istek bilgisini görür (<a href="#ucuncu">4. bölüm</a>).</li>
       <li>Verilerini cihazından ya da oyunun içinden silebilir, kalanlar için bize yazabilirsin (<a href="#silme">6. bölüm</a>).</li>
     </ul>
@@ -57,7 +57,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <h2 id="cihaz">2. Cihazında tutulan veriler</h2>
   <p>Oyun aşağıdakileri tarayıcının yerel depolamasına (localStorage) kaydeder. Bu veriler cihazından çıkmaz; biz göremeyiz.</p>
   <ul>
-    <li><b>Oyun durumu:</b> sahaların, santrallerin, nakit, krediler, istatistikler, görevler ve rozetler. Sahaların konumu oyunda haritadan seçtiğin yerlerdir; oyun cihazının gerçek konumunu kullanmaz.</li>
+    <li><b>Oyun durumu:</b> sahaların, santrallerin, nakit, krediler, istatistikler, görevler, rozetler, senaryo kayıtları ve bu cihazdaki son 40 denemenin sonuçları. Sahaların konumu oyunda haritadan seçtiğin yerlerdir; oyun cihazının gerçek konumunu kullanmaz.</li>
     <li><b>Profil:</b> oyuncu adı (takma ad kullanabilirsin), şirket adı, şirket rengi, uzmanlık ve profilin oluşturulma zamanı.</li>
     <li><b>Ayarlar:</b> ses, grafik kalitesi, hava katmanı, harita türü ve katman tercihleri, proje finansmanı varsayımları, görülen son sürüm notu, ipuçlarının gösterilip gösterilmediği, açılışın tamamlanıp tamamlanmadığını izleyen teknik bir sayaç.</li>
     <li><b>İsteğe bağlı özellikler kullanıldıysa:</b> lig davet kodu ve katılma zamanı, bulut kayıt kurtarma kodu ve son eşitleme zamanı, geri bildirimin gönderildiği zaman. Firebase'in anonim giriş bilgisi de Firebase kütüphanesi tarafından tarayıcıda tutulur.</li>
@@ -77,6 +77,10 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="card"><h3>Arkadaş ligi <span class="tag">🏆 Lig</span></h3>
     <p><b>Davet kodunu bilen lig üyeleri görür:</b> şirket adın, şirket rengin, portföy değerin, kurulu gücün (MW), oyun günün ve unvanın. Bu bilgiler oyun ilerledikçe güncellenir. 50 MW ya da 1 M$ gibi bir eşiği geçince lige şirket adın, rengin ve eşiğin değeriyle bir duyuru yazılır. Oyuncu adın paylaşılmaz. Kayıtlar teknik olarak anonim kimliğini (UID) de içerir.</p>
     <p><b>Silme:</b> <b>Ligden ayrıl</b> sıralamadaki kaydını siler. Yazılmış duyurular oyundan silinemez; silinmesini istersen lig kodunu belirterek bize yaz.</p></div>
+
+  <div class="card"><h3>Haftalık sıralama <span class="tag">Kariyer ▸ Sonucu paylaş</span></h3>
+    <p>Sonuç otomatik paylaşılmaz. Paylaşırsan şirket adın ve rengin, portföy değerin, kurulu gücün, oyun günü ve sunucu zamanı haftanın ortak liginde anonim kimliğinle saklanır. Haftanın kodu herkese açıktır. Sıralamayı görüntülemek de Firebase bağlantısı gerektirir.</p>
+    <p>Tekrar paylaşmak aynı haftadaki kaydı günceller. O hafta içinde sonuç ekranında <b>Skorumu kaldır</b> ile kendi kaydını silebilirsin. Önceki kayıtlar için hafta koduyla iletişime geçebilirsin.</p></div>
 
   <div class="card"><h3>Geri bildirim formu <span class="tag">Ayarlar ▸ Geri bildirim ver ▸ Gönder</span></h3>
     <p><b>Saklanan:</b> çalıştığın alan (kategori), deneyim aralığın, 1–5 puanların, 0–10 tavsiye puanın, en fazla üç kısa metin yanıtın (her biri en çok 600 karakter) ve kutu işaretliyse oyun özeti (oyun günü, santral sayısı, MW, santral türleri, piyasalar, masaüstü ya da mobil). Ad, e-posta ve şirket adı istenmez; metinde e-posta adresi ya da telefon numarası gibi görünen bir ifade varsa form göndermez. Lütfen metne kişisel bilgi yazma.</p>
@@ -98,7 +102,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="card"><h3>Apple Haritalar (MapKit JS) <span class="tag">isteğe bağlı</span></h3>
     <p>Yalnızca Ayarlar'da Apple haritasını seçersen (sunulduğu sürümde): harita betiği ve harita görüntüleri Apple'ın sunucularından gelir; Apple baktığın bölgeleri görür. <a href="https://www.apple.com/legal/privacy/">Apple Gizlilik Politikası</a></p></div>
   <div class="card"><h3>Google Firebase <span class="tag">isteğe bağlı</span></h3>
-    <p>Bulut kayıt, arkadaş ligi ve geri bildirim gönderme (<a href="#firebase">3. bölüm</a>). <a href="https://firebase.google.com/support/privacy" lang="en">Privacy and Security in Firebase</a></p></div>
+    <p>Bulut kayıt, arkadaş ligi, haftalık sıralama ve geri bildirim gönderme (<a href="#firebase">3. bölüm</a>). <a href="https://firebase.google.com/support/privacy" lang="en">Privacy and Security in Firebase</a></p></div>
   <p><b>Kullanılmayanlar:</b> reklam, analiz ve izleme araçları, sosyal medya eklentileri, konum (GPS), kamera, mikrofon, rehber ve fotoğraflar. Kişisel verileri satmayız, kiralamayız ve reklam için kullanmayız. Haritanın kabartma zemini, uydu görüntüleri, ülke ve şehir verileri oyunla birlikte gelir; bunlar için dış sunucuya istek yapılmaz.</p>
 
   <h2 id="amac">5. Neden işliyoruz</h2>

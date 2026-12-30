@@ -1,3 +1,5 @@
+import { moveCash } from "./state.js";
+import { draw } from "./random.js";
 // --- Aksiyonlar ---
 import { LOC, T } from "./i18n.js";
 import { BLOCK, REG, TECH, UNDO_MS, FIT } from "./config.js";
@@ -39,23 +41,30 @@ function undoValid(){
 // panel için: seçili sahada geri alınabilir bir satın alma varsa açıklaması
 export function undoFor(id){return undoValid()&&U.id===id?U:null;}
 export function undoLast(){
-  if(!undoValid())return;const u=U;U=null;clearTimeout(uT);S.money+=u.c;
+  if(!undoValid())return;const u=U;U=null;clearTimeout(uT);moveCash("investment",u.c);
   if(u.kind==="land"){const o=S.sites[u.id];delete S.sites[u.id];S.sel={id:null,lat:o.lat,lon:o.lon};
     addLog(T(`${o.sea?"Deniz alanı tahsisi":"Arazi alımı"} geri alındı: ${placeName(o)}. ${fmt$(u.c)} iade edildi.`,`${o.sea?"Sea area allocation":"Land purchase"} undone: ${placeName(o)}. ${fmt$(u.c)} refunded.`));}
   else{const i=S.plants.findIndex(x=>x.t===u.id&&x.k===u.k&&x.q===u.q),p=S.plants[i];p.mw-=BLOCK;p.cost=(p.cost||0)-(u.cost??u.c);if(p.mw<=0)S.plants.splice(i,1);if(u.loan)dropLoan(u.loan);
+    const t=S.sites[u.id];
+    if(u.firstFit && !S.ob?.prod){delete t.fit;delete S.fitDone;}
+    if(u.previousNew==null)t.yekNew=undefined;
+    if(!S.plants.length && S.mi===5 && !S.ob?.prod){
+      S.mi=4;
+      (S.paidMissions??={})[4]=true;
+    }
     if(u.grid==="quota"&&S.grid)S.grid.used=Math.max(0,S.grid.used-BLOCK);else if(u.grid==="store"){const o=S.sites[u.id];o.depMW=Math.max(0,(o.depMW||0)-BLOCK);}
     addLog(T(`${placeName(S.sites[u.id])}: +${BLOCK} MW ${TECH[u.k].n} geri alındı. ${fmt$(u.c)} iade edildi.`,`${placeName(S.sites[u.id])}: +${BLOCK} MW ${TECH[u.k].n} undone. ${fmt$(u.c)} refunded.`));}
   refresh();window.dispatchEvent(new CustomEvent("sebeke:land"));
 }
 
 // Seçili noktada yeni saha aç (arazi satın al / deniz alanı kirala)
-export function buyLand(){const t=describe(S.sel.lat,S.sel.lon),c=landCost(t);if(S.money<c||rivalNear(t.lat,t.lon)||t.urban||t.shore||(!t.sea&&!allowed(t).length)||(t.deep&&locked("flo")))return;S.money-=c;
+export function buyLand(){const t=describe(S.sel.lat,S.sel.lon),c=landCost(t);if((S.challenge?.kind==="turkey"&&t.mreg!=="T")||S.money<c||rivalNear(t.lat,t.lon)||t.urban||t.shore||(!t.sea&&!allowed(t).length)||(t.deep&&locked("flo")))return;moveCash("investment",-c);
   const id="s"+(S.nextId++),sl=slopeCached(t.lat,t.lon);S.sites[id]={...t,permit:"none"};if(sl)S.sites[id].slope=sl;S.sel={id,lat:t.lat,lon:t.lon};
   addLog(T(`${t.sea?"Deniz alanı tahsisi":"Arazi"} alındı: ${placeName(t)} (${REG[t.mreg].n} piyasası). Sıradaki adım: izin başvurusu.`,`${t.sea?"Sea area allocated":"Land bought"}: ${placeName(t)} (${REG[t.mreg].n} market). Next step: permit application.`));markUndo({kind:"land",id,c});refresh();window.dispatchEvent(new CustomEvent("sebeke:land"));}
 // opt: reddedilen başvurudan sonra seçilen yol (rules.js permitOptions); yoksa normal başvuru.
 // Eğitimde uygun ilk sahanın ilk başvurusu onaylanır ve kısa sürer (tutorial.js easyPermit; t.tg sonuçlanınca silinir).
 export function applyPermit(id,opt="n"){const t=S.sites[id];if(!t||(t.permit!=="none"&&t.permit!=="rejected"))return;
-  const o=permitOptions(t).find(x=>x.k===opt)||permitOptions(t)[0],c=o.fee;if(S.money<c)return;S.money-=c;
+  const o=permitOptions(t).find(x=>x.k===opt)||permitOptions(t)[0],c=o.fee;if(S.money<c)return;moveCash("investment",-c);
   const easy=t.permit==="none"&&easyPermit(t),d=easy?2:permitDays(t,o.d);delete t.why;
   if(easy){t.tg=1;ob().g=1;}
   if(o.k==="small")t.cap=SHRINK_MW;
@@ -65,11 +74,12 @@ export function applyPermit(id,opt="n"){const t=S.sites[id];if(!t||(t.permit!=="
 // Santral kur: aynı sahada aynı teknoloji ve ekipman kademesi tek kayıtta birikir; yatırılan tutar (cost) portföy değerine girer.
 // loan: yatırımın bir kısmı banka kredisiyle (loans.js); nakitten yalnızca özsermaye payı düşer, borç portföy değerinden çıkar
 export function build(id,k,q="std",loan=false){const lt=loan?loanTerms(id,k,q):null;if(loan&&!(lt&&lt.debt>0))return;
-  const c=capexOf(k,q,S.sites[id]&&S.sites[id].mreg),pay=lt?lt.equity:c;if(S.money<pay||!fits(id,k,BLOCK)||locked(k)||siteBlock(id,k)||!allowed(S.sites[id]).includes(k))return;S.money-=pay;
+  const c=capexOf(k,q,S.sites[id]&&S.sites[id].mreg),pay=lt?lt.equity:c;if(S.money<pay||!fits(id,k,BLOCK)||locked(k)||siteBlock(id,k)||!allowed(S.sites[id]).includes(k))return;moveCash("investment",-pay);
   const L=lt?openLoan(id,k,q,lt):null,gw=gridUse(id,k); // bağlantı kapasitesi (grid.js): kontenjandan ya da depolamadan
+  const wasSupported=!!S.fitDone,previousNew=S.sites[id].yekNew;
   const o=S.sites[id],drill=k==="jes"&&o.well==null;
   // JES: ilk kuyu sondajı rezervuarın verimini ortaya çıkarır (sondaj riski); sahadaki sonraki bloklar aynı rezervuarı kullanır
-  if(k==="jes"&&o.well==null){o.well=+(0.55+Math.random()*0.55).toFixed(2);
+  if(k==="jes"&&o.well==null){o.well=+(0.55+draw("operations")*0.55).toFixed(2);
     const r=o.well>=0.95?T("beklenenden iyi","better than expected"):o.well>=0.8?T("beklendiği gibi","as expected"):o.well>=0.68?T("beklenenden zayıf","weaker than expected"):T("hayal kırıklığı","disappointing");
     addLog(T(`${placeName(o)}: jeotermal sondaj tamamlandı, rezervuar ${r} (beklenenin %${Math.round(o.well*100)}'i). Sahadaki tüm JES blokları bu verimle üretir.`,`${placeName(o)}: geothermal drilling complete, reservoir ${r} (${Math.round(o.well*100)}% of expected). All geothermal blocks at this site generate at this yield.`));}
   let p=S.plants.find(x=>x.t===id&&x.k===k&&x.q===q);
@@ -94,13 +104,13 @@ export function build(id,k,q="std",loan=false){const lt=loan?loanTerms(id,k,q):n
   sfx("build");
   addLog(T(`${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} kuruldu (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} banka kredisi (%${Math.round(lt.gear*100)} borç, ${L.n} gün vade, ilk ${L.g} gün yalnızca faiz, sonra günlük taksit ${fmt$(L.ds)})`:""}${wd}.`,
     `${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} built (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} bank loan (${Math.round(lt.gear*100)}% debt, ${L.n}-day term, interest only for the first ${L.g} days, then a daily instalment of ${fmt$(L.ds)})`:""}${wd}.`));
-  if(drill){U=null;clearTimeout(uT);}else markUndo({kind:"build",id,k,q,c:pay,cost:c,loan:L?L.id:null,grid:gw});
+  if(drill){U=null;clearTimeout(uT);}else markUndo({kind:"build",id,k,q,previousNew,firstFit:!wasSupported&&!!S.fitDone,c:pay,cost:c,loan:L?L.id:null,grid:gw});
   refresh();window.dispatchEvent(new CustomEvent("sebeke:build"));}
 
 // Sahayı sat (sale.js saleOffer): bedel nakde girer, sahaya bağlı krediler bedelden kapanır; saha, santralleri ve
 // kredileri portföyden çıkar. Nakit kredileri kapatmaya yetmiyorsa satış yapılmaz. Geri alınamaz.
 export function sellSite(id){const f=saleOffer(id);if(!f||!f.ok)return null;const o=S.sites[id];
-  S.money+=f.net;S.loans=(S.loans||[]).filter(L=>L.t!==id);
+  moveCash("sales",f.net);S.loans=(S.loans||[]).filter(L=>L.t!==id);
   for(let i=S.plants.length-1;i>=0;i--)if(S.plants[i].t===id)S.plants.splice(i,1);
   delete S.sites[id];if(U&&U.id===id){U=null;clearTimeout(uT);}
   if(S.sel.id===id)S.sel={id:null,lat:o.lat,lon:o.lon};

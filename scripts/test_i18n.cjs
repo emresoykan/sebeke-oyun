@@ -35,17 +35,27 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   ok(gl,"Sözlükte b$ / M$ terimi");
 
   // 2) Dil düğmesi: onay, kayıt, yenileme, İngilizce
-  await p.evaluate(async()=>{const st=await import("/src/state.js"),ac=await import("/src/actions.js");st.S.sel={id:null,lat:38.1,lon:32.6};ac.buyLand();st.save();});
-  const day=await p.evaluate(async()=>(await import("/src/state.js")).S.dayNo);
+  const before=await p.evaluate(async()=>{
+    const st=await import("/src/state.js"),ac=await import("/src/actions.js"),sim=await import("/src/sim.js");
+    document.getElementById("pauseBtn").click();
+    for(const r of Object.values(st.S.rivals))r.sites=[];
+    st.S.sel={id:null,lat:38.1,lon:32.6};ac.buyLand();
+    for(let h=0;h<6;h++)sim.tick({paint:false});
+    st.save();
+    return {day:st.S.dayNo,hour:st.S.hour,money:st.S.money};
+  });
   await p.evaluate(async()=>{const s=await import("/src/ui/sheet.js");s.openSheet("ayar");});await p.waitForTimeout(400);
   await p.click("#langBtn");await p.waitForTimeout(300);
   const dlg=await p.evaluate(()=>{const d=document.getElementById("confirmDlg");return {open:d.open,btns:[...d.querySelectorAll("button")].map(x=>x.textContent)};});
   ok(dlg.open&&dlg.btns.join()==="Vazgeç,Değiştir","dil düğmesi onay soruyor (Vazgeç / Değiştir)");
   await Promise.all([p.waitForNavigation(),p.click('#confirmDlg [data-v="1"]')]);await p.waitForTimeout(3000);await closeDlg();
   r=await probe();
-  const after=await p.evaluate(async()=>({ls:localStorage.getItem("sebeke-lang"),sites:Object.keys((await import("/src/state.js")).S.sites).length,day:(await import("/src/state.js")).S.dayNo}));
+  const after=await p.evaluate(async()=>{
+    const {S}=await import("/src/state.js");
+    return {ls:localStorage.getItem("sebeke-lang"),sites:Object.keys(S.sites).length,day:S.dayNo,hour:S.hour,money:S.money};
+  });
   ok(r.lang==="en"&&after.ls==="en","seçim saklandı, sayfa İngilizce açıldı (html lang=en)");
-  ok(after.sites===1&&after.day===day,"dil değişince oyun kaydı korundu");
+  ok(after.sites===1&&after.day===before.day&&after.hour===6&&after.hour===before.hour&&after.money===before.money,"dil değişince saha, gün, saat ve nakit korundu");
 
   // 3) İngilizce görünüm
   ok(r.money==="301.7 k$"&&r.big==="1.23 M$",`İngilizce tutar biçimi (${r.money}, ${r.big})`);

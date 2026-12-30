@@ -1,22 +1,27 @@
 // --- Durum ---
-// S: kalıcı oyun durumu (localStorage), D: günlük simülasyon verisi (kaydedilmez).
+// S: kalıcı oyun durumu (localStorage), D: günlük simülasyon verisi (checkpoint.js).
 // ES modül bağlamaları dışarıdan yeniden atanamadığı için atamalar setS/setD ile yapılır.
 // S.sites: satın alınan sahalar (id -> konum, arazi bilgisi, izin durumu); S.sel: seçili nokta {id, lat, lon}.
-import { SAVE_KEY, REG, MARKETS, START_MONEY, START_TOPUP } from "./config.js";
+import { mode, slot, newChallenge } from "./modes.js";
+import { SAVE_KEY as NORMAL_SAVE, REG, TECH, MARKETS, START_MONEY, START_TOPUP } from "./config.js";
 import { describe, placeName } from "./world.js";
 import { landTR, coastKmTR, nearestValid, SHORE_KM } from "./coasttr.js";
 import { renderLog } from "./ui/hud.js";
+import { snapshot, replaceEntries, validGame, validDay } from "./checkpoint.js";
+import { useSequences } from "./random.js";
 import { freshStats } from "./profile.js";
 import { dec, T } from "./i18n.js";
 
+const SAVE_KEY=slot(NORMAL_SAVE);
 export let S, D={};
-export function setS(v){S=v;}
+export function setS(v){S=v;D={};useSequences(S);clearSelCache();}
 export function setD(v){D=v;}
 
 // Türkçe şehir adı düzeltmeleri: eski ad -> yeni ad (Baicheng satırı aslında Baise, Wuzhong satırı Suzhou)
 const CITY_RENAME={"Bükreș":"Bükreş","Yaș":"Yaş","Baicheng":"Baise","Wuzhong":"Suzhou"};
-export function fresh(){const m={};MARKETS.forEach(k=>m[k]=REG[k].s0);return{mktV:3,money:START_MONEY,topup1:1,dayNo:1,hour:0,sites:{},nextId:1,plants:[],mSolar:m,hist:[],last:null,log:[],won:false,sel:{id:null,lat:38.6,lon:33.3},stats:freshStats(),ach:[],mi:0,evDone:0,evCool:0,evHist:[],mods:[],debt:0,tut:3,resV:3,coastV:1,loans:[],mv:4,ms:0,ob:{}};}
-export function load(){try{const r=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);if(o&&o.plants&&o.sites)return migrate(o);}}catch(e){}return fresh();}
+export function fresh(){const challenge=mode?newChallenge(mode):null;const m={};MARKETS.forEach(k=>m[k]=REG[k].s0);return{...(challenge?{challenge,seed:challenge.seed}:{}),mktV:3,money:START_MONEY,topup1:1,dayNo:1,hour:0,sites:{},nextId:1,plants:[],mSolar:m,hist:[],last:null,log:[],won:false,sel:{id:null,lat:38.6,lon:33.3},stats:freshStats(),ach:[],mi:0,evDone:0,evCool:0,evHist:[],mods:[],debt:0,tut:3,resV:3,coastV:1,loans:[],mv:4,ms:0,ob:{}};}
+let lastRaw;
+export function load(){try{const r=lastRaw=localStorage.getItem(SAVE_KEY);if(r){const o=JSON.parse(r);if(o&&o.plants&&o.sites)return migrate(o);}}catch(e){}return fresh();}
 // Ekipman ve profil öncesi kayıtlar: santraller standart kademe sayılır, istatistikler sıfırdan başlar
 // (görev numarası boş bırakılır; main.js tamamlanmış görevleri ödülsüz geçer)
 // Başlangıç nakdi artırılmadan önceki kayıtlara fark bir kez eklenir
@@ -76,8 +81,42 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
   o.resV=3;return o;}
 let frozen=false;
 // Kayıt dosyası yüklenirken sayfa yenilenene kadar mevcut durum kaydın üzerine yazılmaz
-export function freezeSave(){frozen=true;}
-export function save(){if(frozen)return;try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+export const gameSnapshot=()=>snapshot(S,D);
+export const canLoad=state=>validGame(state,TECH) && (state.challenge?.kind??null)===mode &&
+  (!state.checkpoint||validDay(state,MARKETS));
+export function replaceGame(state,extras=[]){
+  if(!canLoad(state))return false;
+  try{
+    if(!replaceEntries(localStorage,[...extras,[SAVE_KEY,state]]))return false;
+    frozen=true;
+    return true;
+  }catch{return false;}
+}
+let failed=false;
+export function save(passive=false){
+  if(frozen || !S || (S.hour>=24&&!S.challenge?.result))return false;
+  const at=Date.now();
+  try{
+    if(passive && localStorage.getItem(SAVE_KEY)!==lastRaw)return false;
+    const raw=JSON.stringify({...gameSnapshot(),savedAt:at});
+    localStorage.setItem(SAVE_KEY,raw);
+    lastRaw=raw;
+    S.savedAt=at;
+    failed=false;
+  }catch{
+    if(!failed)window.dispatchEvent(new Event("sebeke:saveerror"));
+    failed=true;
+  }
+  const info=document.getElementById("saveStatus");
+  if(info)info.textContent=(failed?T("Kayıt başarısız · ","Save failed · "):"")+
+    (S.savedAt?T("Son kayıt ","Last saved ")+new Date(S.savedAt).toLocaleString():T("Kayıt yok","No save yet"));
+  return !failed;
+}
+export function moveCash(key,amount){
+  const moves=D.moves??={};
+  moves[key]=(moves[key]||0)+amount;
+  S.money+=amount;
+}
 export function addLog(msg){S.log.unshift(T("Gün ","Day ")+S.dayNo+": "+msg);S.log=S.log.slice(0,8);renderLog();}
 
 // Seçili noktanın bilgisi: satın alınmış sahaysa kayıtlı bilgi, değilse anlık hesap (önbellekli)

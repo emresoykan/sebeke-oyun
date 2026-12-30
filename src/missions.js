@@ -1,8 +1,9 @@
+import { checkPath } from "./strategy.js";
 // --- Görev zinciri ---
 // Oyunun ilk yarım saatini yönlendiren sıralı görevler. Her görev bir sonraki adımı ve kısa bir piyasa dersini
 // anlatır; tamamlanınca nakit ödül verir. S.mi: sıradaki görevin numarası.
 import { SITE_LIMIT, REWARD_DAYS, REWARD_MIN } from "./config.js";
-import { S, save, addLog } from "./state.js";
+import { S, save, addLog, moveCash } from "./state.js";
 import { netWorth } from "./sim.js";
 import { fmt$ } from "./utils.js";
 import { renderMission } from "./ui/mission.js";
@@ -40,14 +41,14 @@ export const MISSIONS=[
   {id:"report",n:T("İlk günlük raporu incele","Review your first daily report"),r:1000,ok:()=>!!ob().rep,
     d:()=>ob().repReady?T("Gün kapandı. Rapor sekmesini aç: üretimini, gelirini ve giderlerini gör.","The day has closed. Open the Report tab to see your generation, revenue and costs."):T("Gün bitince (24:00) ilk raporun hazır olur. İstersen hızlandır.","Your first report is ready when the day ends (24:00). Speed up if you like.")},
   {n:T("Bir günü kârla kapat","Close a day in profit"),d:T("Gün sonu raporunda net gelire bak: satış geliri eksi dengesizlik ve işletme giderleri.","Check net income in the end-of-day report: sales revenue minus imbalance and operating costs."),ok:()=>S.last&&S.last.net>0&&S.plants.length>0},
-  {n:T("İlk kredili bloğunu kur","Build your first loan-financed block"),d:T("Nakit yetmediğinde banka kredisiyle büyüyebilirsin: yatırımın bir kısmını banka karşılar, sen özsermaye payını ödersin. Santralin nakit akışı taksiti karşıladıkça (DSCR 1'in üstünde) kaldıraç büyümeyi hızlandırır; karşılamazsa fark nakitten çıkar. İzinli bir sahada \"Kredili\" düğmesiyle kur.","When cash runs short you can grow with a bank loan: the bank covers part of the investment and you pay the equity share. As long as the plant's cash flow covers the instalment (DSCR above 1), leverage speeds up growth; if not, the difference comes out of your cash. Build it with the \"With loan\" button on a permitted site."),ok:()=>(S.loanId||0)>0},
+  {n:T("İkinci yatırımını finanse et","Finance your second investment"),d:T("İkinci 5 MW bloğu özsermayenle kur veya kredi kullan. Karar vermeden önce taksit sonrası nakdini kontrol et.","Build a second 5 MW block with equity or take a loan. Check cash after debt service first."),ok:()=>mw()>=10||S.loans?.length>0},
   {n:T("Bir olay kartında karar ver","Decide on an event card"),d:T("Piyasa her gün aynı değil. Bir olay kartı çıktığında seçeneklerin etkisini tartıp karar ver.","The market isn't the same every day. When an event card appears, weigh the effect of each option and decide."),ok:()=>(S.evDone||0)>0},
-  {n:T("Rüzgârla çeşitlendir","Diversify with wind"),d:T("Güneş yalnızca gündüz üretir ve öğle fiyatını düşürür. Rüzgâr gece de üretir; ikisi birbirini dengeler. Bir RES kur.","Solar only generates by day and pushes the midday price down. Wind also generates at night; the two balance each other. Build a wind farm."),ok:()=>mw("res")+mw("off")>0},
-  {n:T("Batarya kur","Build a battery"),d:T("Batarya ucuz saatte şarj olup pahalı saatte satar (arbitraj). Fiyat farkı ne kadar büyükse kazanç o kadar yüksek.","A battery charges in cheap hours and sells in expensive hours (arbitrage). The bigger the price spread, the higher the profit."),ok:()=>mw("batt")>0},
-  {n:T("İkinci bir piyasaya açıl","Expand into a second market"),d:T("Tek piyasaya bağlı kalmak fiyat riskini büyütür. Başka bir ülkede saha aç ve orada üretim yap.","Relying on a single market increases price risk. Open a site in another country and generate there."),ok:()=>markets()>=2},
+  {n:T("Rüzgâr veya ikinci saha","Wind or a second site"),d:T("Bir RES kur ya da iki ayrı sahada üretim yap.","Build wind or generate at two different sites."),ok:()=>mw("res")+mw("off")+mw("flo")>0||new Set(S.plants.map(p=>p.t)).size>=2},
+  {n:T("Depola veya üretimi büyüt","Store or expand"),d:T("Batarya veya pompaj HES kur. Üretimde uzmanlaşmak için 20 MW’a da ulaşabilirsin.","Install batteries or pumped hydro, or specialise in generation by reaching 20 MW."),ok:()=>mw("batt")+mw("phs")>0||mw()>=20},
+  {n:T("İkinci piyasa veya yerel büyüme","Second market or local growth"),d:T("İki piyasada üretim yap veya tek piyasada iki sahaya toplam 20 MW kur.","Generate in two markets or build 20 MW across two sites in one."),ok:()=>markets()>=2||(mw()>=20&&new Set(S.plants.map(p=>p.t)).size>=2)},
   {n:T("25 MW kurulu güce ulaş","Reach 25 MW of installed capacity"),d:T("Kapasiteni büyüt. Nakit kısıtlıysa ekonomi ekipmanla daha çok MW kurabilirsin.","Grow your capacity. If cash is tight, you can build more MW with economy equipment."),ok:()=>mw()>=25},
-  {n:T("Bir sahayı 40 MW'a doldur","Fill a site to 40 MW"),d:T(`Bir sahaya en fazla ${SITE_LIMIT} MW kurulabilir. Saha sınırında premium ekipman MW başına en çok üretimi verir.`,`A site can hold at most ${SITE_LIMIT} MW. At the site limit, premium equipment gives the most generation per MW.`),ok:()=>Object.keys(S.sites).some(id=>S.plants.filter(p=>p.t===id).reduce((a,p)=>a+p.mw,0)>=SITE_LIMIT)},
-  {n:T("Üç piyasada üretim yap","Generate in three markets"),d:T("Farklı piyasaların fiyatları farklı günlerde düşer; portföyü yaymak geliri dengeler.","Prices in different markets fall on different days; spreading your portfolio evens out revenue."),ok:()=>markets()>=3}
+  {n:T("Tek sahada 40 MW veya toplam 50 MW","40 MW on one site or 50 MW in total"),d:T(`Bir sahaya en fazla ${SITE_LIMIT} MW kurulabilir. Birden fazla sahada toplam 50 MW da yeterli.`,`A site can hold at most ${SITE_LIMIT} MW. You can also reach 50 MW across multiple sites.`),ok:()=>mw()>=50||Object.keys(S.sites).some(id=>S.plants.filter(p=>p.t===id).reduce((a,p)=>a+p.mw,0)>=SITE_LIMIT)},
+  {n:T("Üç piyasaya açıl veya 75 MW kur","Enter three markets or build 75 MW"),d:T("Coğrafi çeşitlilik veya yerel ölçek arasında seçim yap.","Choose geographical diversification or local scale."),ok:()=>markets()>=3||mw()>=75}
 ];
 
 // Görev ödülü: eğitim adımlarında sabit küçük tutar (m.r); sonraki görevlerde son 7 günün ortalama net kazancının REWARD_DAYS
@@ -58,9 +59,13 @@ export const avgNet=()=>{const a=S.nh||[];return a.length?a.reduce((x,y)=>x+y,0)
 export function rewardOf(m){return m.r!=null?m.r:Math.max(REWARD_MIN,nice(REWARD_DAYS*avgNet()));}
 // Tamamlanan görevleri sırayla ödüllendir (aynı anda birden çok görev bitebilir)
 export function checkMissions(){
+  checkPath();
   let done=false;
   while(S.mi<MISSIONS.length&&MISSIONS[S.mi].ok()){
-    const m=MISSIONS[S.mi],r=rewardOf(m);S.money+=r;S.mi++;done=true;
+    if(S.paidMissions?.[S.mi]){S.mi++;done=true;continue;}
+    const m=MISSIONS[S.mi],r=rewardOf(m);
+    (S.paidMissions??={})[S.mi]=true;
+    moveCash("rewards",r);S.mi++;done=true;
     // ilk üretim ve satışın ödülü ayrı balon yerine ilk satış kartında gösterilir (ui/firstsale.js)
     addLog(T(`Görev tamamlandı: ${m.n}. Ödül: ${fmt$(r)}.`,`Mission complete: ${m.n}. Reward: ${fmt$(r)}.`));if(S.mi===TUT_N){addLog(T(`İlk adımlar tamam. Bundan sonra ${deskName()} gün başında açılır ve olay kartları çıkabilir.`,`First steps done. From now on the ${deskName()} opens at the start of each day, and event cards can appear.`));
       celebrate(T("İlk adımlar tamam","First steps done"),T(`+${fmt$(r)} • ${deskName()} ve olay kartları açıldı`,`+${fmt$(r)} • ${deskName()} and event cards unlocked`));}

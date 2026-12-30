@@ -37,7 +37,7 @@ export function initTicker(){
     e.stopPropagation();set(false,t.contains(document.activeElement)||document.activeElement===document.body);},true);
   // liste kaydırılabilir ve odaklanabilir: boşluk listeyi kaydırır, oyunu duraklatmaz
   ul.addEventListener("keydown",e=>{if(e.key===" ")e.stopPropagation();});
-  window.addEventListener("sebeke:news",()=>{idx=0;t.hidden=false;show(S.news[0]);if(isOpen())renderList();});
+  window.addEventListener("sebeke:news",()=>{idx=0;clearInterval(timer);timer=setInterval(rotate,7000);t.hidden=false;show(S.news[0]);if(isOpen())renderList();});
   if(S.news&&S.news.length){t.hidden=false;show(S.news[0]);}
   clearInterval(timer);timer=setInterval(rotate,7000);
 }

@@ -1,3 +1,5 @@
+import { draw } from "./random.js";
+const rnd=()=>draw("hydro");
 // --- Hidrolojik yıl (Türkiye) ---
 // Gerçekte: HES üretimi yıldan yıla yağışa ve kara göre büyük oynar (TEİAŞ: kapasite faktörü 2015–2025 arasında %20 ile %36).
 // Yağışlı yılda bol su, talebin düşük, güneşin güçlü olduğu ilkbaharda fiyatı sıfıra yaklaştırır: 2026 Nisan–Mayıs PTF
@@ -13,7 +15,7 @@
 import { S, addLog } from "./state.js";
 import { CAL } from "./calendar.js";
 import { HYDRO } from "./config.js";
-import { rnd } from "./utils.js";
+
 import { news } from "./news.js";
 import { mktOn } from "./country.js";
 import { T } from "./i18n.js";

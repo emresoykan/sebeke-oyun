@@ -41,7 +41,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   out.price=[K.yekaPrice("res"),K.yekaPrice("ges")];
   // 3) kazanma: rakip ilk kazanan teklif (RES 30 bin €/MW) olsun; orta teklif (45) kazanır
   const mR=Math.random;let seq=[0.0,0.0,0.0];Math.random=()=>seq.length?seq.shift():0;
-  const shown=K.yekaCard("res");Math.random=mR;await wait(300);const d2=dlg();
+  const shown=K.yekaCard("res",()=>Math.random());Math.random=mR;await wait(300);const d2=dlg();
   const site=C.res.sites[0],cap=K.yekaCap(site[1]),m0=S.money,ids0=Object.keys(S.sites);
   out.card={shown,title:d2.querySelector("h3").textContent,n:d2.querySelectorAll("button[data-i]").length,
     oddsTxt:d2.querySelectorAll("button[data-i]")[1].innerText.includes(`~%${Math.round(out.odds[1]*100)}`)};
@@ -53,7 +53,7 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   out.winOk=!!id&&o.permit==="ok"&&o.cap===cap&&near(m0-S.money,fee(45,site[1]))&&o.yeka.k==="res"&&o.yeka.p===C.res.p&&
     o.yeka.from-S.dayNo===Math.round(C.res.merch*ln.ECON_YEAR)&&o.yeka.until-o.yeka.from+1===Math.round(C.years*ln.ECON_YEAR);
   // 4) kaybetme: rakip 154 bin €/MW; yüksek teklif (90) kaybeder, ödeme yok
-  Math.random=()=>0.99;K.yekaCard("res");Math.random=mR;await wait(300);const d3=dlg(),m1=S.money,n1=Object.keys(S.sites).length;
+  Math.random=()=>0.99;K.yekaCard("res",()=>Math.random());Math.random=mR;await wait(300);const d3=dlg(),m1=S.money,n1=Object.keys(S.sites).length;
   Math.random=()=>4.5/7;d3.querySelectorAll("button[data-i]")[2].click();Math.random=mR;await wait(100);
   out.lose={txt:d3.querySelector(".evresult").textContent,paid:m1-S.money,sites:Object.keys(S.sites).length-n1};d3.querySelector('[data-a="ok"]').click();
   // 5) YEKA sahasına RES kur; serbest piyasa döneminde fark yok

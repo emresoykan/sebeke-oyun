@@ -11,7 +11,7 @@ export function initLang(btn){
       ?"Switch the game to Turkish? The page reloads; your game is saved."
       :"Oyun İngilizceye geçsin mi? Sayfa yenilenir, oyunun kaydedilir.",
       T("Değiştir","Switch"));
-    if(!ok)return;setLang(EN?"tr":"en");save();
+    if(!ok||!save())return;setLang(EN?"tr":"en");
     // adresle zorlanmış dil (?lang=) seçimi ezmesin
     const u=new URL(location.href);u.searchParams.delete("lang");location.replace(u.href);
   };

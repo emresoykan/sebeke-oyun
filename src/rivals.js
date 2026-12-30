@@ -1,3 +1,5 @@
+import { draw } from "./random.js";
+const rnd=()=>draw("rivals");
 // --- Rakip şirketler ---
 // Üç kurgusal şirket dünyanın verimli bölgelerinde (yaklaşık %60'ı Türkiye'de) saha açıp santral kurar. Her şirketin
 // günlük yatırım bütçesi birikir; yeterince biriktiğinde yeni saha açar ya da mevcut sahasını büyütür. Yeni saha 3 gün
@@ -7,7 +9,7 @@ import { BLOCK, SITE_LIMIT, SITE_MIN_KM, REG, TECH } from "./config.js";
 import { describe, km, cityOf, countryOf } from "./world.js";
 import { allowed } from "./rules.js";
 import { S } from "./state.js";
-import { rnd } from "./utils.js";
+
 import { news } from "./news.js";
 import { expectedCF, windSpeedOf } from "./weather.js";
 import { T } from "./i18n.js";
@@ -81,6 +83,10 @@ export function initRivals(){
 export function rivalsDay(){
   initRivals();
   RIVALS.forEach(r=>{const o=S.rivals[r.id];
+    if(o.merged)return;
+    const history=o.history??=[];
+    history.push({day:S.dayNo,mw:rivalMW(r.id)});
+    if(history.length>7)history.shift();
     o.sites.forEach(s=>{if(s.build>0&&--s.build===0)news("⚡",T(`${r.n}: ${s.city} yakınındaki ${s.mw} MW ${TECH[s.k].n} devreye girdi.`,`${r.n}: the ${s.mw} MW ${TECH[s.k].n} plant near ${cityOf(s)} is now online.`),"rival");});
     o.cash+=r.rate*(0.6+0.8*rnd())*(1+S.dayNo/150); // şirket büyüdükçe yatırım hızı artar
     if(rnd()>0.35)return; // her gün yatırım yapmaz

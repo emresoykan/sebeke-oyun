@@ -37,14 +37,14 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
     <nav><a href="./">Back to the game</a><a href="gizlilik.html" hreflang="tr" lang="tr">Türkçe</a></nav></div>
 
   <h1>Privacy policy</h1>
-  <p class="date">Last updated: 2026-11-30</p>
+  <p class="date">Last updated: 2026-12-30</p>
 
   <section class="card sum" aria-labelledby="summary">
     <h2 id="summary" style="margin-top:0">In short</h2>
     <ul>
       <li>Wattlas does not ask for an account, email address, phone number or location permission. It contains no advertising, analytics or tracking tools.</li>
       <li>Your game progress, profile and settings are kept <b>only on your own device</b> (browser storage).</li>
-      <li>Cloud save, the friends league and sending feedback are <b>optional</b>. Data goes to Google Firebase only if you use them.</li>
+      <li>Cloud save, the friends league, the weekly leaderboard and sending feedback are <b>optional</b>. Data goes to Google Firebase only if you use them.</li>
       <li>To load the game and draw the map, your browser connects to some outside servers. These servers see your IP address and request data (<a href="#third">section 4</a>).</li>
       <li>You can delete your data on your device or inside the game, and write to us for the rest (<a href="#delete">section 6</a>).</li>
     </ul>
@@ -57,7 +57,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <h2 id="device">2. Data kept on your device</h2>
   <p>The game saves the following in your browser's local storage (localStorage). This data does not leave your device and we cannot see it.</p>
   <ul>
-    <li><b>Game state:</b> your sites, plants, cash, loans, statistics, missions and badges. Site locations are places you pick on the in-game map; the game does not use your device's real location.</li>
+    <li><b>Game state:</b> your sites, plants, cash, loans, statistics, missions, badges, separate challenge saves and your last 40 attempts. Site locations are places you pick on the in-game map; the game does not use your device's real location.</li>
     <li><b>Profile:</b> player name (you may use a nickname), company name, company colour, specialty and when the profile was created.</li>
     <li><b>Settings:</b> sound, graphics quality, weather layer, map type and layer choices, project finance assumptions, the last release note you saw, whether hints were shown, and a technical counter that checks whether the game finished starting.</li>
     <li><b>If you used optional features:</b> league invite code and join time, cloud save recovery code and last sync time, and when you sent feedback. Firebase's anonymous sign-in state is also kept in the browser by the Firebase library.</li>
@@ -77,6 +77,10 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="card"><h3>Friends league <span class="tag">🏆 League</span></h3>
     <p><b>Visible to league members who know the invite code:</b> your company name, company colour, portfolio value, installed capacity (MW), game day and title. These are updated as you play. When you pass a milestone such as 50 MW or $1M, an announcement with your company name, colour and the milestone value is posted to the league. Your player name is not shared. Technically, the records also contain your anonymous ID (UID).</p>
     <p><b>Deleting:</b> <b>Leave league</b> deletes your leaderboard entry. Announcements already posted cannot be deleted from the game; if you want them deleted, write to us with the league code.</p></div>
+
+  <div class="card"><h3>Weekly leaderboard <span class="tag">Career ▸ Share result</span></h3>
+    <p>Sharing is optional. If you share, the weekly league stores your company name, colour, portfolio value, installed capacity, game day and server timestamp under your anonymous ID. The weekly code is public. Viewing the board also connects to Firebase.</p>
+    <p>Sharing again updates your entry for the week. Use <b>Remove my score</b> on the results screen that week to delete the entry. For older entries, contact us with the week code.</p></div>
 
   <div class="card"><h3>Feedback form <span class="tag">Settings ▸ Give feedback ▸ Send</span></h3>
     <p><b>Stored:</b> your field of work (category), experience range, 1–5 ratings, 0–10 recommendation score, up to three short text answers (at most 600 characters each) and, if the box is ticked, a game summary (game day, number of plants, MW, plant types, markets, desktop or mobile). Name, email and company name are not asked for; the form will not send if the text contains something that looks like an email address or phone number. Please do not write personal information in the text.</p>
@@ -98,7 +102,7 @@ footer{margin-top:36px;padding-top:14px;border-top:1px solid var(--line);color:v
   <div class="card"><h3>Apple Maps (MapKit JS) <span class="tag">optional</span></h3>
     <p>Only if you choose the Apple map in Settings (in versions that offer it): the map script and map imagery come from Apple's servers, and Apple sees the areas you look at. <a href="https://www.apple.com/legal/privacy/">Apple Privacy Policy</a></p></div>
   <div class="card"><h3>Google Firebase <span class="tag">optional</span></h3>
-    <p>Cloud save, friends league and sending feedback (<a href="#firebase">section 3</a>). <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a></p></div>
+    <p>Cloud save, friends league, weekly leaderboard and sending feedback (<a href="#firebase">section 3</a>). <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a></p></div>
   <p><b>Not used:</b> advertising, analytics and tracking tools, social media plugins, location (GPS), camera, microphone, contacts and photos. We do not sell or rent personal data and do not use it for advertising. The map's relief base, satellite imagery and country and city data ship with the game; no outside server is contacted for them.</p>
 
   <h2 id="purpose">5. Why we process data</h2>

@@ -41,7 +41,21 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
     rvLand:ct.landTR(rv.lon,rv.lat),rvKm:ct.coastKmTR(rv.lon,rv.lat),plants:L.plants.length,log:(L.log||[]).some(l=>/ayrıntılı kıyı verisine geçti/.test(l)),v:L.coastV};
   out.migOk=out.mig.s1Land===false&&out.mig.s1Km>=1.2&&out.mig.s2Land===true&&out.mig.s2Km>=1.2&&out.mig.rvLand===true&&out.mig.rvKm>=1.2&&out.mig.plants===2&&out.mig.log&&out.mig.v===1;
   // 6) hız: 2000 describe (Türkiye kıyısı çevresinde)
-  const t0=performance.now();for(let i=0;i<2000;i++)w.describe(40+Math.random()*2,26+Math.random()*4);out.ms=performance.now()-t0;
+  const cities=await (await fetch("/src/data/cities.json")).json();
+  let seed=1001;
+  const rnd=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  for(let i=0;i<100;i++){
+    const lat=rnd()*180-90,lon=rnd()*360-180;
+    const dist=Math.min(...cities.map(c=>w.km(lat,lon,c[2],c[3])));
+    if(w.nearestCity(lat,lon).km!==dist)throw Error("nearestCity "+lat+","+lon);
+  }
+  const points=Array.from({length:2000},()=>[40+rnd()*2,26+rnd()*4]);
+  out.times=Array.from({length:3},()=>{
+    const t0=performance.now();
+    for(const [lat,lon] of points)w.describe(lat,lon);
+    return Math.round(performance.now()-t0);
+  });
+  out.ms=[...out.times].sort((a,b)=>a-b)[1];
   return out;},u);
 const f2=x=>x==null?"–":(+x).toFixed(2);
 ok(r.mis.n>0&&!r.mis.sea&&r.mis.mreg==="T"&&!r.mis.spv&&r.mis.ges,`kaba kıyının denize düşürdüğü kara: ${r.kir?`Kırklareli kıyısında ${r.kir}`:`Türkiye kıyısında ${r.mis.n}`} nokta; örnek ${r.mis.pt.map(f2).join(", ")} artık kara (GES var, deniz GES'i yok)`);
@@ -49,6 +63,6 @@ ok(r.shore.shore&&r.shore.allowed===0&&r.shore.bought===0&&r.shore.paid===0&&r.s
 ok(r.off.sea&&!r.off.shore&&r.off.spv&&Math.abs(r.off.coastKm-r.off.ck)<0.06,`açıkta deniz GES'i; kıyıya uzaklık ayrıntılı kıyıdan (${r.off.coastKm} km)`);
 ok(r.out.ns&&r.out.es&&!r.out.inTR,"kutu dışı değişmedi (Kuzey Denizi, İspanya)");
 ok(r.migOk,`eski kayıt: deniz sahası denize (${r.mig.s1.map(f2).join(", ")}, kıyıya ${f2(r.mig.s1Km)} km), kara sahası içeriye (${f2(r.mig.s2Km)} km), rakip sahası taşındı; santraller korundu, not düşüldü`);
-ok(r.ms<1500,`2000 describe ${Math.round(r.ms)} ms`);
+ok(r.ms<1500,`2000 describe (3 koşu) ${r.times.join(", ")} ms · ortanca ${r.ms} ms`);
 ok(!errs.length,"sayfa hatası yok"+(errs.length?": "+errs.join(" | "):""));
 await b.close();console.log(fails?`\n${fails} başarısız`:"\nhepsi geçti");process.exit(fails?1:0);})();
