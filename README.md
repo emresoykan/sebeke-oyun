@@ -20,6 +20,14 @@ Araziyi alıp başvurduğunda oyun izin süresini hızlandırır. Onaydan sonra 
 
 **Serbest oyna** dünya haritasını doğrudan açar. Hızlı başlangıç ve serbest oyun, Ufuk Enerji ve Mühendis uzmanlığını kullanır. **Şirketini özelleştir** ile ad, renk ve uzmanlığı kendin seçebilirsin. Kayıtlı şirketler ve senaryolar kendi oyunlarına döner.
 
+### Haritada büyüme
+
+- Telefonda **saate** dokunarak tarihi, toplam üretimi ve hız ayarlarını aç. Oynat düğmesi oyunu durdurur veya sürdürür. Seçili santralin alt kartında son saatin üretimi görünür. **Santrali büyüt** ekipman seçeneklerini açar. Satın alma için ekipman seçip maliyeti onayla.
+- **Keşfet → Tüm dünya** tüm kıtaları gösterir. Bir noktaya veya bölge adına dokunmak yalnızca kamerayı taşır. Sarı işaretler kendi sahalarını gösterir.
+- Çizimli atlas, bölgesel ölçekte seçili santrali ve yakındaki şehri gösterir. Daha da yaklaştığında sahadaki ünitelerin ayrıntılı modeli açılır. Şehir görünümü aynı ülke ve şehirdeki mevcut üretim tesislerinin kayıtlı üretimi 25, 100, 500 ve 2.000 MWh seviyelerine ulaştıkça büyür. Genel merkez ilk aktif sahanın yanında ve profilde görünür. Şirket unvanıyla birlikte gelişir.
+- Haritadaki iletim hattının akışı son saatlik net gücü izler. Kent silueti, yollar, trenler, araçlar ve gemiler temsilîdir. Geliri, şebeke kapasitesini ve izinleri etkilemez. Kurulum görseli oynarken işlem zaten kaydedilmiştir.
+- Mevsimlerin renkleri takvim ve enleme bağlıdır. **Ayarlar → Hava katmanı** ile yağışları ve bulutları gizleyebilirsin. Cihazın hareket azaltma tercihi animasyonları sınırlar.
+
 ### Yatırım planı ve kariyer
 
 - **Piyasa → Sahalar** bölümünde haritadan iki aday ekle. Her aday için 5 MW standart GES veya kara RES seç. Karşılaştırma bugünün saatlik hava ve fiyatlarına, güncel izin ve kredi koşullarına dayanır. Garanti bittikten sonraki kazancı ve fiyatın %25 düşmesinin etkisini ayrı gösterir.
@@ -37,6 +45,7 @@ Node.js 22 ve `npm ci` ile bağımlılıkları kur. Tarayıcı kontrolleri için
 | --- | --- |
 | `npm test` | Tarayıcısız finans, kayıt, haftalık başlangıç ve senaryo kuralları |
 | `npm run test:smoke` | İlk santral, serbest başlangıç, iki dilde mobil ekranlar, eğitim, kayıt, geri alma ve yatırım işlemleri |
+| `node scripts/test_all.cjs --only district,atlas` | Santral büyümesi, şehir, genel merkez, mevsimler, mobil harita araçları ve keşif |
 | `npm run test:game` | Ana oyun testleri |
 | `node scripts/test_all.cjs --only seasons` | 42 günlük yarış ve Türkiye’de kredili ve kredisiz 120 gün |
 | `node scripts/test_all.cjs --only tap,closeview,wxfx,dark,sitemodel` | Harita, dokunma ve görsel kontroller |

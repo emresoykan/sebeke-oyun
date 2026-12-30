@@ -101,7 +101,7 @@ export function build(id,k,q="std",loan=false){const lt=loan?loanTerms(id,k,q):n
   addLog(T(`${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} kuruldu (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} banka kredisi (%${Math.round(lt.gear*100)} borç, ${L.n} gün vade, ilk ${L.g} gün yalnızca faiz, sonra günlük taksit ${fmt$(L.ds)})`:""}${wd}.`,
     `${placeName(S.sites[id])}: +${BLOCK} MW ${TECH[k].n} built (${eqName(k,q)}, ${TIERS[q].toLocaleLowerCase(LOC)})${L?`; ${fmt$(L.P)} bank loan (${Math.round(lt.gear*100)}% debt, ${L.n}-day term, interest only for the first ${L.g} days, then a daily instalment of ${fmt$(L.ds)})`:""}${wd}.`));
   if(drill){U=null;clearTimeout(uT);}else markUndo({kind:"build",id,k,q,previousNew,firstFit:!wasSupported&&!!S.fitDone,c:pay,cost:c,loan:L?L.id:null,grid:gw});
-  refresh();window.dispatchEvent(new CustomEvent("sebeke:build"));}
+  refresh();window.dispatchEvent(new CustomEvent("sebeke:build",{detail:{id,k,mw:p.mw}}));}
 
 // Sahayı sat (sale.js saleOffer): bedel nakde girer, sahaya bağlı krediler bedelden kapanır; saha, santralleri ve
 // kredileri portföyden çıkar. Nakit kredileri kapatmaya yetmiyorsa satış yapılmaz. Geri alınamaz.

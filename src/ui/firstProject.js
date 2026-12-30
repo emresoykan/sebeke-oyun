@@ -20,6 +20,7 @@ import { collapseSheet, openSheet } from "./sheet.js";
 import { render } from "./hud.js";
 import { renderPanel } from "./panel.js";
 import { sfx } from "./fx.js";
+import { fieldArt } from "./district.js";
 import { projectMap } from "./projectMap.js";
 import "./project.css";
 
@@ -278,7 +279,18 @@ function openProject(dialog,start,custom,done){
         ob().tech=1;
         build(id,choice);
         if(!hasPlant()){issue(T("Kurulum için saha koşullarını incele.","Review site conditions before building."));return;}
-        resume();
+        const pin=dialog.querySelector('.pin[aria-pressed="true"]');
+        if(pin&&!reduced.matches){
+          pin.classList.add("building");
+          pin.querySelector(".flag").outerHTML=fieldArt(choice,0);
+          pin.querySelector(".flag").setAttribute("viewBox","42 140 210 175");
+          // Only hold the presentation. The purchase has already been saved.
+          busy=true;
+          screen("progress",progress(3)+intro(T("Santralin kuruluyor","Building your plant"),
+            T("Üniteler yerleştiriliyor. Sırada ilk elektrik satışın var.","Installing equipment. Your first electricity sale is next."))+
+            summary()+row(T("Kalan nakit","Cash left"),cash(S.money),"total"));
+          setTimeout(()=>{pin.classList.remove("building");resume();},2400);
+        }else resume();
         break;
       }
       case "day":ob().project.report=true;save();resume();break;

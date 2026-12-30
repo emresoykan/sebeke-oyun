@@ -24,7 +24,10 @@ function clear(c,scale,margin=PAD){
 
 // A coarse climate field controls both the paper colours and the vegetation.
 // Never read back the full-size artwork, even at high pixel density.
-function climate(c,mask,paths,z,ox,oy,size){
+const inverse={win:"sum",spr:"aut",sum:"win",aut:"spr"};
+const permanent=new Set(["desert","ice","savanna","jungle","outback","canyon","islands"]);
+const tint={aut:[231,156,59],win:[237,249,255],sum:[239,213,104]};
+function climate(c,mask,paths,z,ox,oy,size,season){
   clear(c,1/step);
   c.drawImage(mask.canvas,-PAD,-PAD,span,span);
   c.globalCompositeOperation="source-atop";
@@ -33,9 +36,11 @@ function climate(c,mask,paths,z,ox,oy,size){
     c.fill(paths[k]);
   }
   const im=c.getImageData(0,0,small,small),a=im.data;
-  const zones=[],types=[],land=[];
+  const seasons=[],zones=[],types=[],land=[];
   for(let y=0;y<small;y++){
     const v=(oy+y*step-PAD+step/2)/size,lat=latitude(v);
+    const local=lat<0?inverse[season]:season;
+    const strength=Math.min(1,Math.max(0,(Math.abs(lat)-24)/18));
     for(let x=0;x<small;x++){
       const i=y*small+x,u=(ox+x*step-PAD+step/2)/size;
       const lon=(u-Math.floor(u))*360-180;
@@ -46,14 +51,21 @@ function climate(c,mask,paths,z,ox,oy,size){
       const scale=Math.max(8,2**z*2);
       const f=.08+.36*wash(u*32,v*32,32)+.51*wash(u*scale,v*scale,scale)+
         .19*wash(u*scale*4,v*scale*4,scale*4);
-      for(let j=0;j<3;j++)a[4*i+j]=low[j]+(high[j]-low[j])*f;
+      const paint=tint[local];
+      const coverage=!paint||permanent.has(b)?0:strength*(local==="win"?
+        Math.min(.96,.56+.57*f+(t==="m"?.2:0)):local==="aut"?.38+.28*f:.24);
+      seasons.push(coverage>.3?local:"");
+      for(let j=0;j<3;j++){
+        const base=low[j]+(high[j]-low[j])*f;
+        a[4*i+j]=coverage?base+(paint[j]-base)*coverage:base;
+      }
       a[i*4+3]=255;
     }
   }
   c.putImageData(im,0,0);
   return (x,y)=>{
     const i=Math.floor((y+PAD)/step)*small+Math.floor((x+PAD)/step);
-    return {b:zones[i],t:types[i],land:land[i]};
+    return {season:seasons[i],b:zones[i],t:types[i],land:land[i]};
   };
 }
 
@@ -149,7 +161,7 @@ function scenery(c,field,z,ox,oy,size){
       const {a,b:dy,rand}=scatter((i+across)%across,j,z);
       const x=(i+a)*pitch-ox,y=(j+dy)*pitch-oy;
       if(x<-43||x>TILE+43||y<-12||y>TILE+48)continue;
-      const {land,t,b}=field(x,y);
+      const {land,t,b,season}=field(x,y);
       const n=rand(3),scale=(z<3?.44:z<5?.72:z<9?.95:z>11?.62:.83)*(.68+rand(4)*.55);
       if(!land){
         if(rand(5)>.28||field(x-10,y).land||field(x+10,y).land)continue;
@@ -158,7 +170,7 @@ function scenery(c,field,z,ox,oy,size){
         const density=t==="m"?.93:t==="f"||b==="jungle"?.8:.6;
         if(rand(5)>density||!field(x-14*scale,y).land||!field(x+14*scale,y).land)continue;
         if(z>11&&rand(6)>.35)continue;
-        rows.push([x,y,scale,()=>landscape(c,p,b,t,n,z)]);
+        rows.push([x,y,scale,()=>landscape(c,p,b,t,n,z,season)]);
       }
     }
   }
@@ -181,11 +193,11 @@ function scenery(c,field,z,ox,oy,size){
 export function createPainter(buffer,scale=1.5){
   const data=readAtlas(buffer);
   const mask=surface(span*scale),ground=surface(span*scale),out=surface(TILE*scale),field=surface(small);
-  return (z,x,y)=>{
+  return (z,x,y,season="spr")=>{
     const ox=x*TILE,oy=y*TILE,size=TILE*2**z;
     const paths=tilePaths(data,z,x,y);
     clear(mask,scale);landMask(mask,paths);
-    const sample=climate(field,mask,paths,z,ox,oy,size);
+    const sample=climate(field,mask,paths,z,ox,oy,size,season);
     clear(ground,scale);
     ground.drawImage(field.canvas,-PAD,-PAD,span,span);
     contours(ground,ox,oy,size,z);

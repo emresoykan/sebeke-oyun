@@ -247,7 +247,7 @@ function drawNight(hour){
   const ch=new Float32Array(NW);for(let x=0;x<NW;x++)ch[x]=Math.cos(((x+0.5)/NW*360-180-sub)*RAD);
   for(let y=0;y<NH;y++){const la=Math.atan(Math.sinh(Math.PI*(1-2*(y+0.5)/NH))),a=Math.sin(la)*sd,b=Math.cos(la)*cd;
     for(let x=0;x<NW;x++){const el=Math.asin(Math.max(-1,Math.min(1,a+b*ch[x])))/RAD,t=Math.max(0,Math.min(1,(4-el)/14)),p=(y*NW+x)*4;
-      px[p]=9;px[p+1]=35;px[p+2]=78;px[p+3]=t*t*(3-2*t)*122;}}
+      px[p]=9;px[p+1]=30;px[p+2]=83;px[p+3]=t*t*(3-2*t)*161;}}
   g.putImageData(im,0,0);const src=map.getSource("night");src.play();requestAnimationFrame(()=>requestAnimationFrame(()=>src.pause()));
 }
 // Potansiyel katmanları gece gölgesinin üstünde, yer adlarının ve oyun işaretlerinin altında
@@ -442,7 +442,7 @@ export async function initMap(){
 }
 async function initFlat(){
   const mobile=innerWidth<600,owned=!!S.sites[S.sel.id];
-  const end={center:[S.sel.lon,S.sel.lat-(owned?0:1)],zoom:owned?5.1:mobile?3.6:4.6};
+  const end={center:[S.sel.lon,S.sel.lat-(owned?0:1)],zoom:owned?5.45:mobile?3.6:4.6};
   const direct=owned||reducedMotion.matches;
   map=new maplibregl.Map({container:"map",style:buildStyle(),fadeDuration:NO_GPU?0:300,center:direct?end.center:[S.sel.lon-70,S.sel.lat-10],zoom:direct?end.zoom:0.9,
     minZoom:0.6,maxZoom:16,renderWorldCopies:true,attributionControl:{compact:true},pixelRatio:flatRatio(gfx()),dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,clickTolerance:8,
@@ -468,6 +468,12 @@ async function initFlat(){
   addNight();addLights(map);addPotential();addGameLayers();
   initExplore(map,goTo);
   updatePlantMarker=initPlantMarker(map,FAC_Z,selectSite);
+  let illustrated=false;
+  map.on("zoomend",()=>{
+    const visible=map.getZoom()>=4&&map.getZoom()<FAC_Z;
+    if(visible!==illustrated){illustrated=visible;drawMap();}
+  });
+  illustrated=map.getZoom()>=4&&map.getZoom()<FAC_Z;
   initWeatherLayer(map);pulseLoop();map.on("zoomend",syncFacilities);map.on("zoom",rescaleFacilities);
   map.on("click",onClick);
   // gerçek santraller: görünen ülkelerin dosyaları görünüme göre yüklenir
@@ -499,9 +505,9 @@ export function drawMap(){
   renderMySites(focusSite);
   if(!ready)return;
   if(mk){mk.draw();return;}
-  updatePlantMarker?.();
+  const covered=updatePlantMarker?.();
   let live=false;
-  setSrc("sites",fc(Object.entries(S.sites).map(([id,o])=>{
+  setSrc("sites",fc(Object.entries(S.sites).filter(([id])=>id!==covered).map(([id,o])=>{
     const mix=techMix(id),top=mix[0],sec=secondOf(mix),mw=siteMW(id),st=plantStatus(id);
     const on=mw&&isLive(st)?1:0;if(on)live=true;
     const col=top?cssv(TECH[top.k].c):"#FFFFFF",c2=sec?cssv(TECH[sec.k].c):"",u=unitsOf(id);
@@ -510,7 +516,7 @@ export function drawMap(){
       pw:powerText(id),ut:u.tot?`${u.run}/${u.tot}`:"",nm:shortName(o),on,lv:liveText(id)+battText(st.batt)});})));
   anyLive=live;
   setSrc("rivals",fc(rivalSites().map(({r,s})=>pt(s.lon,s.lat,{r:r.id,c:r.c,build:s.build>0,t:`${r.sh} ${s.mw} MW${s.build>0?T(" (inşaat)"," (under construction)"):""}`}))));
-  setSrc("sel",fc([pt(S.sel.lon,S.sel.lat,{})]));
+  setSrc("sel",fc(covered?[]:[pt(S.sel.lon,S.sel.lat,{})]));
   const bf=[];
   Object.entries(S.sites).forEach(([id,o])=>{const f=facs.get(id);bndFeatures(bf,o,bndOf(f&&f.img),"rgba(255,255,255,.85)",occText(capMW(id),siteCap(o)));});
   rivalSites().forEach(({r,s})=>bndFeatures(bf,s,bndOf(null),r.c,`${r.sh} • ${occText(s.mw)}${s.build>0?T(" • inşaat"," • under construction"):""}`));

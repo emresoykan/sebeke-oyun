@@ -45,7 +45,7 @@ function pines(c,p,snow){
 }
 function grove(c,p,b){
   const rain=b==="jungle"||b==="islands",gold=b==="savanna";
-  const shades=rain?["#115947","#1b8058","#63b859"]:gold?["#886034","#9a9233","#d9c449"]:["#37724a","#599a45","#a2c840"];
+  const shades=b==="aut"?["#934831","#cf682e","#ffc94b"]:rain?["#115947","#1b8058","#63b859"]:gold?["#886034","#9a9233","#d9c449"]:["#37724a","#599a45","#a2c840"];
   shadow(c,19,4);
   for(const [x,y,f] of [[-10,-3,.9],[7,-1,1.25],[-3,2,1],[14,3,.64]]){
     stamp(c,x,y,f,()=>{
@@ -132,9 +132,11 @@ export function ocean(c,p,lat,n,z){
   if(n<.085&&z>=3&&z<10)return ship(c,p);
   p("#99e4d394","M-15-3q5 6 10 0q5 6 10 0q5 6 10 0M-10 3q5 6 10 0q5 6 10 0",1.4);
 }
-export function landscape(c,p,b,terrain,n,z){
+export function landscape(c,p,b,terrain,n,z,season){
   if(z>3&&n>.93&&!["ice","jungle","desert","canyon","outback"].includes(b))return village(c,p,b);
   if(terrain==="m"||b==="highland"||b==="alpine"||b==="fjord"&&n<.56)return peaks(c,p,b);
+  if(season==="win")return pines(c,p,true);
+  if(season==="aut"&&n>.24)return grove(c,p,"aut");
   switch(b){
     case "ice": return n<.4?peaks(c,p,b):berg(c,p);
     case "fjord": case "taiga": return pines(c,p,true);

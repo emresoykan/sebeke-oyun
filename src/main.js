@@ -25,6 +25,7 @@ import { initGfxToggle } from "./ui/quality.js";
 import { initLeague } from "./league.js";
 import { initLeagueUI } from "./ui/league.js";
 import { initFeedback } from "./ui/feedback.js";
+import { initFieldHud } from "./ui/fieldHud.js";
 import { initSheet, collapseSheet, confirmBox } from "./ui/sheet.js";
 import { initSaveFile } from "./ui/savefile.js";
 import { initInstall, registerSW } from "./ui/install.js";
@@ -55,7 +56,7 @@ const ICON={pause:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="
   play:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>'};
 function setPaused(v){paused=v;S.paused=v;if(v)save();pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.setAttribute("aria-label",paused?T("Devam et","Resume"):T("Duraklat","Pause"));loop();renderMission();}
 // hız: üç ayrı düğme (1x, 3x, 8x); seçili olan basılı görünür (aria-pressed)
-function setSpeed(v){speed=v;speedBtns.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sp===v)));loop();}
+function setSpeed(v){speed=v;speedBtns.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sp===v)));loop();render();}
 pauseBtn.onclick=()=>setPaused(!paused);pauseBtn.innerHTML=ICON.pause;
 speedBtns.forEach(b=>b.onclick=()=>setSpeed(+b.dataset.sp));
 document.getElementById("deskBtn").onclick=()=>openDesk(true);
@@ -113,6 +114,7 @@ mis.onkeydown=e=>{if(e.target===mis&&["Enter"," "].includes(e.key)){e.stopPropag
 mis.onclick=()=>mis.setAttribute("aria-expanded",String(mis.classList.toggle("open")));
 // eğitim: ilk raporun açılması (Rapor sekmesine geçince ya da sekme açıkken gün kapanınca)
 const repSeen=()=>{if(inTutorial()&&ob().repReady&&!ob().rep){ob().rep=1;checkMissions();save();}};
+initFieldHud();
 initSheet({onTab:t=>{if(t==="piyasa")drawChart();if(t==="rapor")repSeen();}});
 window.addEventListener("sebeke:dayend",()=>{const r=document.querySelector('.tabp[data-tab="rapor"]');if(r&&!r.hidden&&(!matchMedia("(max-width:899.98px)").matches||document.getElementById("side").dataset.state!=="peek"))repSeen();renderMission();});
 // eğitim: ilk proje için iyi bir yer seçildi (satın alınmamış nokta)

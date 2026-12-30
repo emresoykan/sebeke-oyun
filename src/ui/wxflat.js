@@ -4,7 +4,8 @@
 import { wp } from "../perfmark.js";
 import { S } from "../state.js";
 import { sampleWx } from "../weather.js";
-import { snap, frac } from "../wxsite.js";
+import { fxOf } from "./wxfx.js";
+import { snap, frac, siteWx } from "../wxsite.js";
 import { CAL } from "../calendar.js";
 import { FONT, MAXLAT } from "./mapstyle.js";
 import { gfxKey } from "./quality.js";
@@ -86,13 +87,33 @@ function drawStorms(){
   if(flash.length){map.setPaintProperty("lightning","circle-opacity",0.9);clearTimeout(flashT);flashT=setTimeout(()=>map.setPaintProperty("lightning","circle-opacity",0),180);}
 }
 
+let air;
+function atmosphere(){
+  const show=on&&map.getZoom()>=4;
+  air.hidden=!show;
+  if(!show)return;
+  const {lat,lng}=map.getCenter().wrap();
+  const o=S.sites[S.sel.id];
+  const sample=o&&Math.abs(o.lat-lat)+Math.abs(o.lon-lng)<.5?o:{lat,lon:lng,wind:.5,solar:.5};
+  const w=siteWx(sample),fx=fxOf(sample,w);
+  air.dataset.weather=fx.kind;
+  air.style.setProperty("--cloud",Math.min(.26,w.c*.25).toFixed(2));
+  air.style.setProperty("--rain",fx.amt.toFixed(2));
+  air.toggleAttribute("data-west",w.dir>180);
+}
 function update(force){
   if(!force&&(document.hidden||document.body.classList.contains("view3d")))return;
-  if(tickClouds(force)){refreshCanvas();drawStorms();}
+  if(tickClouds(force)){atmosphere();refreshCanvas();drawStorms();}
 }
 
 export function initWeatherLayer(m){
   map=m;cloudCanvas();
+  air=document.createElement("div");
+  air.className="atmosphere";
+  air.setAttribute("aria-hidden","true");
+  air.innerHTML="<i></i>";
+  map.getContainer().appendChild(air);
+  map.on("moveend",atmosphere);
   const before="labels-start";
   map.addSource("clouds",{type:"canvas",canvas:cv,animate:false,coordinates:[[-180,MAXLAT],[180,MAXLAT],[180,-MAXLAT],[-180,-MAXLAT]]});
   map.addLayer({id:"clouds",type:"raster",source:"clouds",layout:{visibility:on?"visible":"none"},paint:{"raster-fade-duration":0,"raster-resampling":"linear",

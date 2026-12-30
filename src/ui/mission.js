@@ -55,7 +55,7 @@ export function renderMission(){
     if(tut)[hl,act]=hint(m);
     else if(paused())act={l:T("Devam et","Resume"),run:click("pauseBtn")};
     const step=tut?T(`İlk adımlar ${i+1}/${TUT_N}`,`First steps ${i+1}/${TUT_N}`):T(`Görev ${i-TUT_N+1}/${n-TUT_N}`,`Mission ${i-TUT_N+1}/${n-TUT_N}`),pct=tut?i/TUT_N:(i-TUT_N)/(n-TUT_N);
-    html=`<div class="mtop"><span class="mstep">${step}</span><span class="mreward" title="${m.r!=null?T("Sabit ödül","Fixed reward"):T(`Son 7 günün ortalama net kazancının ${REWARD_DAYS} günlüğü`,`${REWARD_DAYS} days of your average net earnings over the last 7 days`)}">${T("Ödül","Reward")} ${m.r!=null?"":"≈ "}${fmt$(S.paidMissions?.[i]?0:rewardOf(m))}</span></div>
+    html=`<div class="mtop"><span class="mstep" data-count="${step.split(' ').pop()}">${step}</span><span class="mreward" title="${m.r!=null?T("Sabit ödül","Fixed reward"):T(`Son 7 günün ortalama net kazancının ${REWARD_DAYS} günlüğü`,`${REWARD_DAYS} days of your average net earnings over the last 7 days`)}">${T("Ödül","Reward")} ${m.r!=null?"":"≈ "}${fmt$(S.paidMissions?.[i]?0:rewardOf(m))}</span></div>
       <b class="mtitle">${m.id==="pick"?`<span class="pick-long">${m.n}</span><span class="pick-short">${T("İyi bir yer seç","Choose a site")}</span>`:m.n}</b><div class="mdesc">${d}</div>${act?`<button type="button" class="mact">${act.l}</button>`:""}<div class="mbar"><div style="width:${Math.round(pct*100)}%"></div></div>`;}
   // yalnızca değişince yeniden çizilir (aria-live aynı metni tekrar okumasın)
   if(html!==last){last=html;el.innerHTML=html;const b=el.querySelector(".mact");if(b)b.onclick=e=>{e.stopPropagation();act&&act.run();};}

@@ -1,4 +1,5 @@
 // --- Grafik ve göstergeler ---
+import { syncFieldHud } from "./fieldHud.js";
 import { cashSummary } from "./cash.js";
 import { LOC, T } from "../i18n.js";
 import { wp } from "../perfmark.js";
@@ -55,6 +56,7 @@ function renderImpl(){
   else g=Object.values(LIVE).reduce((sum,x)=>sum+Math.max(0,x.mw),0);
   document.getElementById("roGen").textContent=g.toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})+" MW";
   document.getElementById("topGeneration").textContent=document.getElementById("roGen").textContent;
+  syncFieldHud();
   const net=dayNet(st),r=document.getElementById("roRev");r.textContent=fmt$(net);r.className=net<0?"neg":"pos";
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
   const nw=netWorth();renderGoal(nw);

@@ -74,7 +74,46 @@ export function initExplore(map,go){
     open(false);anchor.focus({preventScroll:true});
     go({lat,lon,zoom,sel:false});
   }
-  world.onclick=()=>fly(21,6,Math.max(map.getMinZoom(),Math.log2(map.getContainer().clientWidth/512)));
+  // Portrait Web Mercator viewports crop longitudes even at minimum zoom.
+  // Show the full XYZ overview and invert its coordinates on tap.
+  const overview=document.createElement("dialog");
+  overview.id="worldAtlas";
+  overview.setAttribute("aria-labelledby","worldTitle");
+  document.body.append(overview);
+  world.onclick=()=>{
+    open(false);
+    overview.innerHTML=`<div><h2 id="worldTitle">${T("Dünya atlası","World atlas")}</h2>
+      <button type="button" aria-label="${T("Kapat","Close")}">×</button></div>
+      <p>${T("Yaklaşmak için haritaya veya bir bölgeye dokun.","Tap the map or choose a region to zoom in.")}</p>
+      <button class="world-sheet" type="button" aria-label="${T("Haritada bir bölgeye yaklaş","Zoom to a region on the map")}">
+        <img alt="" src="${import.meta.env.BASE_URL}textures/atlas-world.webp" draggable="false">
+      </button><div class="continents"></div><small>Natural Earth · Wattlas</small>`;
+    const sheet=overview.querySelector(".world-sheet");
+    const pos=(lat,lon)=>[.5+lon/360,.5-Math.asinh(Math.tan(lat*Math.PI/180))/(2*Math.PI)];
+    const jump=(lat,lon,zoom)=>{overview.close();fly(lat,lon,zoom);};
+    for(const o of Object.values(S.sites)){
+      const [x,y]=pos(o.lat,o.lon),pin=document.createElement("i");
+      pin.style.left=(x*100)+"%";pin.style.top=(y*100)+"%";
+      sheet.append(pin);
+    }
+    sheet.onclick=e=>{
+      const r=sheet.getBoundingClientRect();
+      const x=e.detail?(e.clientX-r.x)/r.width:.5,y=e.detail?(e.clientY-r.y)/r.height:.5;
+      jump(Math.atan(Math.sinh((.5-y)*2*Math.PI))*180/Math.PI,(x-.5)*360,4.4);
+    };
+    for(const [tr,en,lat,lon] of [
+      ["Kuzey Amerika","North America",42,-101],["Güney Amerika","South America",-15,-60],
+      ["Avrupa","Europe",48,15],["Afrika","Africa",6,20],["Asya","Asia",32,97],["Okyanusya","Oceania",-24,138]
+    ]){
+      const b=document.createElement("button");
+      b.type="button";b.textContent=T(tr,en);
+      b.onclick=()=>jump(lat,lon,3.1);
+      overview.querySelector(".continents").append(b);
+    }
+    overview.querySelector("button").onclick=()=>overview.close();
+    overview.showModal();
+  };
+  overview.onclose=()=>anchor.focus({preventScroll:true});
   home.onclick=()=>fly(S.sel.lat,S.sel.lon,5.5);
   anchor.onclick=()=>open(panel.hidden);
   document.addEventListener("pointerdown",e=>{

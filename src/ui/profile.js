@@ -1,4 +1,5 @@
 // --- Oyuncu profili arayüzü: başlıktaki rozet, ilk açılışta şirket kurma formu ve profil penceresi ---
+import { headquarters } from "./district.js";
 import { LOC, T, EN, setLang } from "../i18n.js";
 import { RIVALS, rivalValue, rivalMW } from "../rivals.js";
 import { S } from "../state.js";
@@ -84,6 +85,7 @@ function openView(){
   d.innerHTML=`<div class="pview">
     <div class="phead"><span class="avatar big" style="${avatarStyle(P.color)}">${esc(initials(P.company))}</span>
       <div><h3>${esc(P.company)}</h3><div class="pmuted">${esc(P.name)} • ${SPECS[spec()].n}</div></div></div>
+    ${headquarters()}
     <div class="ptitle"><div><b>${t.n}</b>${t.next?`<span class="pmuted"> → ${t.next} (${T(`${fmt$(t.need)} portföy`,`${fmt$(t.need)} portfolio`)})</span>`:""}</div><div class="goal"><div style="width:${Math.round(t.pct*100)}%"></div></div></div>
     <div class="pmuted pspec">${SPECS[spec()].d}</div>
     <div class="pstats">

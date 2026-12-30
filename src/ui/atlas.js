@@ -1,13 +1,16 @@
 import { T } from "../i18n.js";
 import { S } from "../state.js";
-import { CAL } from "../calendar.js";
+import { CAL, seasonOf } from "../calendar.js";
 import { plantStatus } from "../plantstatus.js";
 import { initSea, initLink } from "./atlasMotion.js";
-import { techMix, unitsOf } from "./sitelive.js";
-import { solarPlant, windPlant } from "./projectMap.js";
+import { techMix, powerText } from "./sitelive.js";
+import { fieldArt } from "./district.js";
+import { LIVE } from "../sim.js";
+import { TECH } from "../config.js";
 
+const tileUrl=()=>"atlas://"+seasonOf(CAL.date).k+"/{z}/{x}/{y}";
 export function addAtlasStyle(sources,layers){
-  sources.atlas={type:"raster",tiles:["atlas://{z}/{x}/{y}"],tileSize:512,maxzoom:16,
+  sources.atlas={type:"raster",tiles:[tileUrl()],tileSize:512,maxzoom:16,
     attribution:'<a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>'};
   layers.push({id:"illustrated-atlas",type:"raster",source:"atlas",paint:{
     "raster-fade-duration":160,
@@ -33,79 +36,81 @@ export function addLights(map){
   }},"labels-start");
 }
 export function updateLights(map,hour){
+  const atlas=map.getSource("atlas");
+  if(atlas&&atlas.tiles?.[0]!==tileUrl())atlas.setTiles([tileUrl()]);
   const {x,y,z}=cityVector(CAL.decl,(15-hour)*15);
   for(const layer of ["city-lights","city-lamps"])map.setPaintProperty(layer,"circle-opacity",["interpolate",["linear"],
     ["+",["*",x,["get","x"]],["*",y,["get","y"]],["*",z,["get","z"]]],-.18,.96,.02,0]);
 }
-
-const damPlant=`<svg class="flag" aria-hidden="true" viewBox="0 0 86 62">
-  <path fill="#38735c" d="M1 49L16 15L23 25L40 1L55 24L70 9L85 51Z"/>
-  <path fill="#fff7d4" d="M27 19L40 1L51 18L39 12L36 16ZM62 17L70 9L77 26Z"/>
-  <path fill="#43c5c7" d="M11 37Q42 19 75 33L61 46L76 57H9Z"/>
-  <path fill="#395167" stroke="#173e4a" stroke-width="2" d="M9 29Q42 38 77 29L66 54Q41 60 18 54Z"/>
-  <path fill="none" stroke="#fff3cf" stroke-width="5" d="M9 29Q42 38 77 29M23 34L28 55M61 34L57 55"/>
-  <path fill="#77e1da" d="M36 36H48L55 58H30Z"/>
-  <path fill="none" stroke="white" stroke-width="2.5" d="M38 38L35 54M44 38L46 56M24 58Q30 53 42 58T61 57"/>
-</svg>`;
-function plantArt(type,level){
-  if(type==="dam")return damPlant;
-  const wind=type==="wind";
-  const name=wind?"siteTurbine":"panelRow";
-  const src=wind?windPlant.replaceAll("turbine","siteTurbine").replaceAll("blade","siteBlade"):
-    solarPlant.replace("<ellipse",'<g id="panelRow"><ellipse').replace("</svg>","</g></svg>");
-  if(!level)return src;
-  const positions=wind?[[72,31,.63],[-6,37,.57],[46,25,.73]]:[[52,9,.72],[-27,10,.72],[19,-8,.69]];
-  const rows=positions.slice(0,level).map(([x,y,s])=>
-    `<use href="#${name}" transform="translate(${x} ${y}) scale(${s})"/>`).join("");
-  const anchor=wind?"<ellipse":'<g id="panelRow">';
-  return src.replace(anchor,rows+anchor);
-}
-
-// Seçili sahanın simgesi, ayrıntılı tesis modeli görünene kadar haritaya
-// bağlı kalır. Simgeye dokunmak çevredeki arazi yerine santrali seçer.
+// Switch from regional symbols to this illustration and then to the detailed site model.
 export function initPlantMarker(map,detailZoom,select){
   initSea(map);
   const link=initLink(map);
   const el=document.createElement("button");
   el.type="button";
   el.className="plant-marker";
-  el.setAttribute("aria-label",T("Santral panelini aç","Open plant panel"));
   el.onclick=()=>select(S.sel.id);
-  map.getContainer().appendChild(el);
-  let last=null,producing=false,night=false;
+  map.getContainer().append(el);
+  let last="",building;
   function place(){
-    const o=S.sites[S.sel.id];
-    el.hidden=!last||!o||map.getZoom()<4||map.getZoom()>=detailZoom;
+    const o=S.sites[S.sel.id],z=map.getZoom();
+    el.hidden=!last||!o||z<4||z>=detailZoom;
     if(el.hidden){link(null);return;}
     const lon=o.lon+360*Math.round((map.getCenter().lng-o.lon)/360);
     const p=map.project([lon,o.lat]);
-    link(o,p,producing,night);
-    el.style.transform=`translate(${Math.round(p.x)}px,${Math.round(p.y)}px) translate(-50%,-100%)`;
+    const {clientWidth:w,clientHeight:h}=map.getContainer();
+    const room=el.classList.contains("wind-farm")?Math.max(.4,(h-184)/260):h/380;
+    const scale=Math.min(1.22,.53+.325*(z-4),w/380,room);
+    p.y-=Math.round(14*scale);
+    link(o,p,scale);
+    el.style.setProperty("--plant-size",Math.round(210*scale)+"px");
+    el.style.transform=`translate(${Math.round(p.x)}px,${Math.round(p.y)}px) translate(-50%,-50%)`;
   }
+  function animate(){
+    if(!last||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+    clearTimeout(building);
+    el.classList.remove("building");
+    void el.offsetWidth;
+    el.classList.add("building");
+    building=setTimeout(()=>el.classList.remove("building"),4300);
+  }
+  window.addEventListener("sebeke:build",e=>{
+    if(e.detail?.id!==S.sel.id)return;
+    if(map.getZoom()<4){
+      const o=S.sites[S.sel.id];
+      map.easeTo({center:[o.lon,o.lat],zoom:5.45,duration:650});
+    }
+    animate();
+  });
   map.on("move",place);
   map.on("resize",place);
   return ()=>{
     const id=S.sel.id;
-    const mix=S.sites[id]&&techMix(id);
-    const k=mix?.[0]?.k;
-    const type=["res","off","flo"].includes(k)?"wind":["ges","fpv","spv"].includes(k)?"solar":
-      ["hes","phs"].includes(k)?"dam":null;
-    const mw=mix?.[0]?.mw||0;
+    const mix=S.sites[id]&&techMix(id),top=mix?.[0];
+    const mw=top?.mw||0,k=top?.k;
     const level=mw>=35?3:mw>=20?2:mw>=10?1:0;
-    const key=type&&type+level;
+    const key=k?`${id}/${k}/${level}`:"";
     if(key!==last){
-      el.innerHTML=type?plantArt(type,level):"";
+      el.classList.remove("building");
+      el.innerHTML=k?fieldArt(k,level)+'<span class="output"></span>':"";
       last=key;
     }
-    if(type){
-      const status=plantStatus(id),state=status[k];
-      producing=unitsOf(id).run>0;
-      night=status.night;
+    if(k){
+      const status=plantStatus(id),state=status[k],power=LIVE[id]?.mw||0;
+      const sun=cityVector(CAL.decl,(15-S.hour)*15);
+      const at=cityVector(S.sites[id].lat,S.sites[id].lon);
+      const night=at.x*sun.x+at.y*sun.y+at.z*sun.z<0;
+      const extra=mix.length>1?" · +"+TECH[mix[1].k].n:"";
+      el.querySelector(".output").textContent=powerText(id)+extra;
+      el.setAttribute("aria-label",T("Santral panelini aç","Open plant panel")+" · "+TECH[k].n+extra+" · "+powerText(id));
       el.classList.toggle("night",night);
       el.classList.toggle("idle",!state?.f||!!state.curt||!!state.down);
+      el.classList.toggle("wind-farm",["res","off","flo"].includes(k));
+      el.classList.toggle("tall",["res","off","flo","hes","phs","csp"].includes(k));
       el.style.setProperty("--turn",`${(5-3.8*(state?.f||0)).toFixed(1)}s`);
-      el.style.setProperty("--plant-size",Math.min(80,46+mix[0].mw*.8)+"px");
+      link.update(id,power,night);
     }
     place();
+    return el.hidden?null:String(id);
   };
 }

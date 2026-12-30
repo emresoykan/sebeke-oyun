@@ -18,8 +18,8 @@ async function paint(job){
       return await new Promise((resolve,reject)=>{
         worker.onmessage=({data})=>data.error?reject(new Error(data.error)):resolve(data.bitmap);
         worker.onerror=e=>reject(new Error(e.message));
-        const {x,y,z}=job;
-        worker.postMessage({x,y,z,scale,buffer:started?undefined:buffer});
+        const {x,y,z,season}=job;
+        worker.postMessage({x,y,z,season,scale,buffer:started?undefined:buffer});
         started=true;
       });
     }catch(e){
@@ -28,7 +28,7 @@ async function paint(job){
     }
   }
   if(!local)local=(await import("./paint.js")).createPainter(buffer,1);
-  const canvas=local(job.z,job.x,job.y);
+  const canvas=local(job.z,job.x,job.y,job.season);
   if(typeof createImageBitmap==="function")return createImageBitmap(canvas);
   return (await new Promise(r=>canvas.toBlob(r))).arrayBuffer();
 }
@@ -50,9 +50,10 @@ async function drain(){
   busy=false;
 }
 export function atlasTile({url},{signal}){
-  const [z,x,y]=url.slice("atlas://".length).split("/").map(Number);
+  const [season,...tile]=url.slice("atlas://".length).split("/");
+  const [z,x,y]=tile.map(Number);
   return new Promise(resolve=>{
-    queue.push({z,x,y,signal,resolve});
+    queue.push({season,z,x,y,signal,resolve});
     drain();
   });
 }

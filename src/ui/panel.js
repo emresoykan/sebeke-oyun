@@ -15,6 +15,7 @@ import { powerText } from "./sitelive.js";
 import { siteMW } from "../sim.js";
 import { buyLand, applyPermit, build, undoFor, undoLast, sellSite } from "../actions.js";
 import { saleOffer, SALE } from "../sale.js";
+import { districtOf } from "./district.js";
 import { confirmBox, setSheet } from "./sheet.js";
 import { toast } from "./fx.js";
 import { plantStatus, statusText } from "../plantstatus.js";
@@ -370,6 +371,7 @@ function renderPanelImpl(){
     html+=`<div class="status ok">${T(`İzin var. Bu sahada ${mw-fpv}/${siteCap(o)} MW kurulu${o.yeka?" (YEKA sahası)":o.cap?" (küçültülmüş proje)":""}${fpv?`, gölde ayrıca ${fpv} MW yüzer GES (saha sınırına sayılmaz)`:""}${list?": "+list:""}.`,
       `Permitted. ${mw-fpv}/${siteCap(o)} MW installed on this site${o.yeka?" (YEKA site)":o.cap?" (downsized project)":""}${fpv?`, plus ${fpv} MW of floating solar on the reservoir (not counted toward the site limit)`:""}${list?": "+list:""}.`)}</div>`;
     if(mw)html+=`<div class="live" id="liveStatus">${statusText(plantStatus(id))}</div>`;
+    if(mw)html+='<div id="districtProgress"></div>';
     if(mw)html+=`<div class="site-actions">
       ${capMW(id)<siteCap(o)&&allowed(t).length?`<button data-a="expand" class="pri">${T("Kapasite ekle","Add capacity")} ↓</button>`:""}
       <button data-a="fly">${T("3D yakından bak","Close-up in 3D")}</button>
@@ -409,6 +411,11 @@ export function updateButtons(){
   const ls=document.getElementById("liveStatus"),power=document.getElementById("sitePower");
   if(ls&&S.sel.id)ls.textContent=statusText(plantStatus(S.sel.id));
   if(power&&S.sel.id)power.textContent=powerText(S.sel.id);
+  const growth=document.getElementById("districtProgress");
+  if(growth&&S.sites[S.sel.id]){
+    const {tier,energy}=districtOf(S.sites[S.sel.id]);
+    growth.textContent=T("Şehir seviyesi ","City level ")+(tier+1)+"/5 · "+Math.floor(energy).toLocaleString(LOC)+" MWh";
+  }
   document.querySelectorAll("#panel button[data-c]").forEach(b=>{
     const k=b.dataset.k;
     b.disabled=S.money<+b.dataset.c||!!b.dataset.wait||
