@@ -173,7 +173,15 @@ async function logic(b) {
     out.fit = { f1: S().sites[f1].fit, f2: S().sites[f2].fit || null, paid: Math.round(stt.fit) };
     // kademeli hedefler: her basamak bir kez, sırayla açılır (500 b$ "Yerel üretici", sonra 1 M$ "Bölgesel oyuncu")
     document.querySelectorAll("dialog[open]").forEach(d => d.close()); S().money = 1.2e6; S().won = false; S().win1 = 0; S().ms = 0;
-    const hud = await import("/src/ui/hud.js"), wd = document.getElementById("winDlg"), step = async () => { hud.render(); await new Promise(r => setTimeout(r, 120)); const o = { open: wd.open, txt: wd.textContent.slice(0, 40) }; wd.close(); return o; };
+    const hud = await import("/src/ui/hud.js"), wd = document.getElementById("winDlg"), step = async () => {
+      hud.render();
+      const ms = S().ms;
+      hud.render();
+      if (ms !== S().ms) throw Error("Açık unvan ekranında basamak atlandı");
+      const o = { open: wd.open, txt: wd.textContent.slice(0, 40) };
+      wd.close();
+      return o;
+    };
     const a = await step(), b2 = await step(), c = await step();
     out.win1 = { a, b: b2, again: c.open, ms: S().ms, flag: S().win1, goal: document.getElementById("goalText").textContent, steps: document.querySelectorAll("#goalSteps li.ok").length };
     return out;

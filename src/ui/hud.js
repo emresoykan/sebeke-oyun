@@ -55,8 +55,17 @@ function renderImpl(){
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
   const nw=netWorth();renderGoal(nw);
   // sıradaki basamağa ulaşıldıysa unvan ekranı (her render'da en çok bir basamak; sonuncusu oyunun hedefi)
-  const mi=msDone();if(!S.challenge&&mi<MILESTONES.length&&nw>=MILESTONES[mi].v){S.ms=mi+1;if(MILESTONES[mi].v>=1e6)S.win1=1;if(S.ms===MILESTONES.length)S.won=true;save();
-    const m=MILESTONES[mi];setTimeout(()=>showWin(nw,S.ms<MILESTONES.length?m:null),50);}
+  const mi=msDone();
+  // Açık başlığın üzerine ikinci bir başlık yazma. Gösterim ile kaydı aynı adımda tut.
+  if(!S.over&&!S.challenge&&!document.getElementById("winDlg").open&&mi<MILESTONES.length&&nw>=MILESTONES[mi].v){
+    const m=MILESTONES[mi];
+    S.ms=mi+1;
+    if(m.v>=1e6)S.win1=1;
+    if(S.ms===MILESTONES.length)S.won=true;
+    showWin(nw,S.won?null:m);
+    renderGoal(nw);
+    save();
+  }
   const cb=document.getElementById("captureBox");if(cb&&cb.hidden===proOn())cb.hidden=!proOn(); // capture oranı ilk satıştan sonra
   const db=document.getElementById("deskBtn");db.disabled=!(hasRenew()||S.plants.some(p=>p.k==="batt"));db.textContent=deskName(); // Türkiye'de GÖP masası (country.js)
   updateButtons();drawChart();setGameClock(S.hour);
