@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#093536">
+<title>Wattlas · Mobil galeri</title>
+<meta name="description" content="Wattlas’ın 10 oyun içi ekranını keşfet. Santral kurulumundan şehirlerin gece görünümüne uzanan mobil galeri.">
+<link rel="icon" href="../icons/logo-64.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#fffdf3;background:radial-gradient(ellipse at 72% 36%,#206561,transparent 58%),#082e30;font:16px/1.48 system-ui,sans-serif}
+main{margin:auto;width:min(960px,100%);display:grid;grid-template-columns:1fr minmax(250px,382px);gap:8%;padding:26px;min-height:100svh;align-items:center}
+header,footer,.bar,nav{display:flex;align-items:center;gap:10px}
+header{font-size:26px;font-weight:800;letter-spacing:-1px}
+header img{width:42px;height:42px}
+h1{font-size:clamp(32px,4.9vw,53px);line-height:1.06;letter-spacing:-.05em;margin:.28em 0}
+small{font-size:12px;font-weight:750;letter-spacing:.12em;color:#ffdb76;display:block;margin-top:36px}
+p{color:#d0e6de;max-width:44ch;margin:16px 0 26px;min-height:5em}
+nav{flex-wrap:wrap;gap:7px}
+a,button{border:1px solid #90c9bd66;background:#104340;color:inherit;border-radius:14px;font:650 14px system-ui;min-height:44px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+a:hover,button:hover{border-color:#ffda77}
+nav a[aria-current]{color:#122f2b;background:#ffcf5b;border-color:#ffcf5b}
+:focus-visible{outline:3px solid #ffdb76;outline-offset:2px}
+figure{margin:auto;width:min(100%,42svh)}
+#frame{display:block;width:100%;padding:0;border:none;overflow:hidden;box-shadow:0 16px 42px #0012207a,0 0 0 5px #051f22;border-radius:24px;cursor:zoom-in;touch-action:pan-y pinch-zoom}
+#frame img{width:100%;height:auto;display:block;user-select:none}
+footer{margin:22px 0 12px}
+.bar button{width:46px;padding:0;font-size:22px}
+footer a{background:#dff5d5;border-color:transparent;color:#0a443f;font-weight:800;gap:9px}
+aside{font-size:12px;color:#a2ccc1}
+dialog{width:100%;height:100dvh;max-width:100%;max-height:100dvh;border:0;background:#041d20;color:white;padding:0;margin:0}
+dialog::backdrop{background:#041d20}
+dialog header{justify-content:center;gap:12px;position:sticky;top:0;background:#041d20;padding:8px;z-index:1}
+dialog a,dialog button{letter-spacing:0}
+#large{width:min(100%,460px);display:block;margin:auto;cursor:zoom-in}
+#large.detail{width:max(620px,115vw);max-width:950px;cursor:zoom-out}
+#view{height:calc(100dvh - 60px);overflow:auto;overscroll-behavior:contain}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:680px){
+ main{display:flex;flex-direction:column;gap:3px;justify-content:center;padding:12px 16px}
+ article{display:contents}
+ header{align-self:flex-start;font-size:20px;gap:6px}
+ header img{width:30px;height:30px}
+ small{align-self:flex-end;margin:-27px 0 10px;font-size:10px;letter-spacing:.04em}
+ h1{font-size:25px;margin:0;text-align:center}
+ figure{order:2;width:min(76vw,max(188px,27svh));margin:12px auto}
+ p{font-size:14px;min-height:0;margin:6px 0;text-align:center;order:3}
+ nav,footer,aside{order:4}
+ nav{width:100%;flex-wrap:nowrap;overflow-x:auto;padding:6px 0;scrollbar-width:thin}
+ nav a{white-space:nowrap;flex:none}
+ footer{margin:5px 0}
+ aside{text-align:center;font-size:11px}
+}
+@media(max-height:520px) and (min-width:681px){figure{width:222px}main{gap:24px}}
+</style>
+</head>
+<body>
+<main>
+<article>
+<header><img src="../icons/logo-64.png" alt="" width="42" height="42">Wattlas</header>
+<small id="count">MOBİL GALERİ · 01 / 10</small>
+<h1 aria-live="polite">Konya GES</h1>
+<p id="caption">5 MW güneş santrali. Haritadaki güç etiketi son saatin üretimini gösteriyor.</p>
+<nav aria-label="Görsel seç">
+<a href="konya.png" data-title="Konya GES" aria-current="true">İlk santral</a>
+<a href="insaat.png" data-title="Kurulum zamanı" data-copy="Santralin kapasitesi artarken vinç ve kamyon yeni panel sıralarını yerleştiriyor.">İnşaat</a>
+<a href="genis.png" data-title="Büyüyen şehir" data-copy="Konya’da kurulu güç 20 MW’a çıktı. Şehre bağlı santrallerin üretimi arttıkça yeni binalar görünüyor.">Şehir</a>
+<a href="gece.png" data-title="Güneş battığında" data-copy="Güneş panelleri gece üretime ara veriyor. Şehrin sokakları ve evleri aydınlanıyor.">Gece</a>
+<a href="balikesir.png" data-title="Balıkesir RES" data-copy="Rüzgâr uygun olduğunda türbinler gece de enerji üretiyor.">Rüzgâr</a>
+<a href="aut.png" data-title="Sonbahar renkleri" data-copy="Kuzeyde ormanlar sararırken güney yarımkürede bahar başlıyor.">Sonbahar</a>
+<a href="win.png" data-title="Kışın İç Anadolu" data-copy="Mevsimler takvimle ilerliyor. Yüksek kesimlerde kar örtüsü daha belirgin.">Kış</a>
+<a href="snow.png" data-title="Helsinki’de kar" data-copy="Yağmur, kar ve fırtına haritada bulunduğun bölgenin hava koşullarına göre değişiyor.">Kar</a>
+<a href="hq.png" data-title="Şirket merkezi" data-copy="Şirketinin portföy değeri arttıkça genel merkez beş aşamada gelişiyor.">Merkez</a>
+<a href="world.png" data-title="Dünya atlası" data-copy="Keşfet menüsünden tüm kıtalara bakabilir, seçtiğin bir bölgeye yaklaşabilirsin.">Dünya</a>
+</nav>
+<footer>
+<div class="bar"><button id="prev" aria-label="Önceki görsel">←</button><button id="next" aria-label="Sonraki görsel">→</button></div>
+<a href="../">Oyunu aç <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M2 14 14 2 M3 2h11v11" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+</footer>
+<aside>Görseli büyütmek için dokun. Geçiş için sağa veya sola kaydır.<br>Mobil tarayıcı simülasyonunda alınan test görüntüleri.</aside>
+</article>
+<figure><a id="frame" href="konya.png" aria-label="Görseli büyüt"><img src="konya.png" alt="Konya GES" draggable="false" width="390" height="844"></a></figure>
+</main>
+<dialog aria-label="Büyük görsel">
+<header><button id="zoom">Yakınlaştır</button><a id="original" href="konya.png">Orijinal</a><button id="close">Kapat</button></header>
+<div id="view"><img id="large" alt=""></div>
+</dialog>
+<script>
+const q=s=>document.querySelector(s), items=[...document.querySelectorAll("nav a")];
+const frame=q("#frame"),photo=frame.firstElementChild,modal=q("dialog"),large=q("#large"),view=q("#view");
+let index=0,start,swiped=false;
+items[0].dataset.copy=q("#caption").textContent;
+function show(n){
+  index=(n+items.length)%items.length;
+  const a=items[index];
+  items.forEach(el=>el.removeAttribute("aria-current"));
+  a.setAttribute("aria-current","true");
+  photo.src=frame.href=a.href;
+  photo.alt=q("h1").textContent=a.dataset.title;
+  q("#caption").textContent=a.dataset.copy;
+  q("#count").textContent="MOBİL GALERİ · "+String(index+1).padStart(2,"0")+" / "+items.length;
+  const nav=a.parentElement;
+  nav.scrollLeft+=a.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-a.offsetWidth)/2;
+  new Image().src=items[(index+1)%items.length].href;
+}
+items.forEach((a,i)=>a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey){e.preventDefault();show(i);}});
+q("#prev").onclick=()=>show(index-1);
+q("#next").onclick=()=>show(index+1);
+document.addEventListener("keydown",e=>{
+  if(!modal.open&&["ArrowLeft","ArrowRight"].includes(e.key)){e.preventDefault();show(index+(e.key==="ArrowRight"?1:-1));}
+});
+frame.addEventListener("pointerdown",()=>swiped=false);
+frame.addEventListener("touchstart",e=>{
+  swiped=false;
+  start=e.touches.length===1?e.touches[0]:null;
+},{passive:true});
+frame.addEventListener("touchcancel",()=>start=null);
+frame.addEventListener("touchend",e=>{
+  if(!start)return;
+  const end=e.changedTouches[0],dx=end.clientX-start.clientX,dy=end.clientY-start.clientY;
+  start=null;
+  if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)){
+    swiped=true;show(index+(dx<0?1:-1));
+  }
+},{passive:true});
+function zoom(full){
+  const mid=(view.scrollTop+view.clientHeight/2)/large.clientHeight;
+  large.classList.toggle("detail",full);
+  q("#zoom").textContent=full?"Uzaklaştır":"Yakınlaştır";
+  view.scrollLeft=(view.scrollWidth-view.clientWidth)/2;
+  view.scrollTop=full?mid*large.clientHeight-view.clientHeight/2:0;
+}
+q("#zoom").onclick=large.onclick=()=>zoom(!large.classList.contains("detail"));
+q("#close").onclick=()=>modal.close();
+frame.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||!modal.showModal)return;
+  e.preventDefault();
+  if(swiped&&e.detail){swiped=false;return;}
+  large.src=q("#original").href=photo.src;
+  large.alt=photo.alt;
+  modal.showModal();zoom(false);
+};
+</script>
+</body></html>
