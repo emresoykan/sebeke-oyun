@@ -15,6 +15,7 @@ import { wxLabel } from "../weather.js";
 import { liveText, battHtml } from "./sitelive.js";
 import { addRotors, spinRotors } from "./rotors.js";
 import { fxOf } from "./wxfx.js";
+import { gfxKey } from "./quality.js";
 
 let el=null,cur=null,spin=[],nat=null,onFull=null,ro=null;
 const LOADING=()=>T("Saha görüntüsü hazırlanıyor…","Preparing the site image…");
@@ -87,6 +88,7 @@ export function update(){
   el.querySelector(".cvst").textContent=statusText(plantStatus(cur));
   el.querySelector(".cvpic").classList.toggle("night",night);
   // hava ve mevsim: yalnızca değişince öznitelik yazılır (stil yeniden hesabı saatte bir)
+  el.classList.toggle("low-fx",gfxKey()==="low");
   const fx=fxOf(o,st.wx||undefined);
   if(fx.kind)el.dataset.wx=fx.kind;else delete el.dataset.wx;
   el.dataset.season=fx.season;el.classList.toggle("snowy",fx.snowy);el.style.setProperty("--fxo",fx.amt.toFixed(2));

@@ -87,6 +87,7 @@ function drawStorms(){
 }
 
 function update(force){
+  if(!force&&(document.hidden||document.body.classList.contains("view3d")))return;
   if(tickClouds(force)){refreshCanvas();drawStorms();}
 }
 

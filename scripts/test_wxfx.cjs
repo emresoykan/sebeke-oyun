@@ -41,12 +41,21 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   const res={};
   for(const k of ["","rain","storm","snow"]){
     await p.evaluate(k=>{const c=document.querySelector(".cv");if(k)c.dataset.wx=k;else delete c.dataset.wx;c.dataset.season=k==="snow"?"win":"sum";c.classList.toggle("snowy",k==="snow");c.style.setProperty("--fxo","0.9");window.__lt.length=0;},k);
-    await p.waitForTimeout(800);const t0=await busy();
+    const visible=await p.evaluate(()=>{
+      const el=document.querySelector(".cv .cvp"),s=getComputedStyle(el);
+      return el.offsetWidth>0&&s.backgroundImage!=="none"&&Number(s.opacity)>0;
+    });
+    ok(visible===!!k,`${k||"açık"}: yağış dokusu ${visible?"var":"yok"}`);
+    await p.waitForTimeout(800);
+    // Açılıştaki uzun görevi ayrıca raporla. Beş saniyelik pencereyi diğer iki
+    // ölçümle aynı anda başlat, sınırları hem geçişte hem sürekli çizimde koru.
+    const transition=await p.evaluate(()=>{const ms=Math.max(0,...window.__lt);window.__lt=[];return ms;});
+    const t0=await busy();
     const fr=await p.evaluate(()=>new Promise(r=>{let n=0;const s=performance.now();const f=()=>{n++;if(performance.now()-s<5000)requestAnimationFrame(f);else r(n/5);};requestAnimationFrame(f);}));
     const t1=await busy(),lt=await p.evaluate(()=>Math.max(0,...window.__lt));
-    res[k||"açık"]={busy:Math.round((t1-t0)/5*1000),fps:Math.round(fr),lt};
+    res[k||"açık"]={busy:Math.round((t1-t0)/5*1000),fps:Math.round(fr),transition,lt:Math.max(transition,lt)};
     if(SHOT)await p.screenshot({path:`${SHOT}/wxfx-${vp.width}-${k||"acik"}.png`});}
-  for(const [k,v] of Object.entries(res))console.log(`    ${k.padEnd(6)} ana iş parçacığı ${String(v.busy).padStart(4)} ms/sn • ${v.fps} kare/sn • en uzun görev ${v.lt} ms`);
+  for(const [k,v] of Object.entries(res))console.log(`    ${k.padEnd(6)} ana iş parçacığı ${String(v.busy).padStart(4)} ms/sn • ${v.fps} kare/sn • en uzun görev ${v.lt} ms, geçiş ${v.transition} ms`);
   const base=res["açık"];
   for(const k of ["rain","storm","snow"]){const v=res[k];ok(v.lt<50&&v.busy<=base.busy+60,`${k}: yeni uzun görev yok (${v.lt} ms), ana iş parçacığına ek yük ${v.busy-base.busy} ms/sn (sınır 60)`);}
   await p.click(".close3d");

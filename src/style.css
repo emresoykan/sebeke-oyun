@@ -346,6 +346,17 @@ dialog#leagueDlg::backdrop{background:rgba(5,10,15,.55)}
 .cvflash{inset:0;background:#EAF0FF;opacity:0}
 .cv[data-wx=storm] .cvflash{display:block;animation:cvflash 7s linear infinite}
 @keyframes cvflash{0%,6%,100%{opacity:0}1%{opacity:.5}2%{opacity:.06}3%{opacity:.38}4.5%{opacity:0}}
+/* Düşük kalitede yağış dokusu ve ışık hava durumuyla birlikte değişir.
+   Her karede tam ekran saydam katmanları yeniden çizme. */
+.cv.low-fx .cvfx .cvp{inset:0;width:100%;height:100%;animation:none;will-change:auto}
+.cv.low-fx[data-wx=storm] .cvflash{display:none}
+/* Renk filtresini büyük tesis resmine uygulamak yerine yağış katmanını renklendir. */
+.cv.low-fx[data-wx] .cvpic img,.cv.low-fx.snowy .cvpic img{filter:none}
+.cv.low-fx .cvpic.night img{filter:brightness(.5)}
+.cv.low-fx[data-wx=rain] .cvfx{background:rgba(37,55,85,.10)}
+.cv.low-fx[data-wx=storm] .cvfx{background:rgba(37,55,85,.19)}
+.cv.low-fx.snowy{background:#b9c3cb}
+.cv.low-fx.snowy .cvfx{background:rgba(231,243,250,.16)}
 @media (prefers-reduced-motion:reduce){.cvfx .cvp{animation:none}.cv[data-wx=storm] .cvflash{display:none}}
 .cvload[hidden]{display:none}
 .cvinfo{padding:10px 14px 12px;background:rgba(6,12,20,.82);font-size:.86rem;line-height:1.4}
