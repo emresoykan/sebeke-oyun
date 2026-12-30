@@ -7,7 +7,7 @@
 <meta name="application-name" content="Wattlas">
 <meta name="apple-mobile-web-app-title" content="Wattlas">
 <meta name="description" content="Wattlas: dünya haritasında yenilenebilir enerji şirketini kur ve büyüt.">
-<meta name="theme-color" content="#0B1E52">
+<meta name="theme-color" content="#0B3737">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -18,13 +18,16 @@
 <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
+<link rel="stylesheet" href="/src/ui/world.css">
 </head>
 <body>
 <main>
   <header>
     <div><h1><img class="logo" src="/icons/logo-64.png" alt="" width="32" height="32">Wattlas</h1><div class="sub"><span data-en="World">Dünya</span> • <span id="dayLbl"></span><button type="button" id="miniDate" aria-expanded="false" aria-controls="calTip"></button><span class="calwrap"><button type="button" id="calX" class="calx" aria-expanded="false" aria-controls="calTip" title="Takvim neden hızlı?" data-en-title="Why is the calendar fast?">×3</button><span id="calTip" class="caltip" role="note" hidden data-en="The calendar runs 3 times faster than game days: each game day moves the calendar 3 days ahead, so the seasons turn in 120 game days. Generation and revenue are for one day per game day.">Takvim oyun gününden 3 kat hızlı akar: her oyun günü takvimi 3 gün ilerletir, böylece mevsimler 120 oyun gününde döner. Üretim ve gelir her oyun gününde bir günlüktür.</span></span> • <span id="dayNo">Gün 1</span> • <span id="clockTop">00:00</span></div>
       <button class="pchip" id="profileBtn" aria-haspopup="dialog" aria-label="Oyuncu profili" data-en-aria="Player profile"></button></div>
-    <div class="hright"><div class="clockbtns"><button id="pauseBtn" aria-pressed="false" aria-label="Duraklat" data-en-aria="Pause">⏸</button><div class="speedgrp" role="group" aria-label="Oyun hızı" data-en-aria="Game speed"><button data-sp="1" aria-pressed="true" aria-label="Oyun hızı 1x" title="Normal hız (klavye: 1)" data-en-aria="Game speed 1x" data-en-title="Normal speed (key: 1)">1x</button><button data-sp="3" aria-pressed="false" aria-label="Oyun hızı 3x" title="3 kat hızlı (klavye: 3)" data-en-aria="Game speed 3x" data-en-title="3 times faster (key: 3)">3x</button><button data-sp="8" aria-pressed="false" aria-label="Oyun hızı 8x" title="8 kat hızlı (klavye: 8)" data-en-aria="Game speed 8x" data-en-title="8 times faster (key: 8)">8x</button></div></div>
+    <div class="hright">
+      <div class="generation"><span data-en="Output">Üretim</span><b id="topGeneration">–</b></div>
+      <div class="clockbtns"><button id="pauseBtn" aria-pressed="false" aria-label="Duraklat" data-en-aria="Pause">⏸</button><div class="speedgrp" role="group" aria-label="Oyun hızı" data-en-aria="Game speed"><button data-sp="1" aria-pressed="true" aria-label="Oyun hızı 1x" title="Normal hız (klavye: 1)" data-en-aria="Game speed 1x" data-en-title="Normal speed (key: 1)">1x</button><button data-sp="3" aria-pressed="false" aria-label="Oyun hızı 3x" title="3 kat hızlı (klavye: 3)" data-en-aria="Game speed 3x" data-en-title="3 times faster (key: 3)">3x</button><button data-sp="8" aria-pressed="false" aria-label="Oyun hızı 8x" title="8 kat hızlı (klavye: 8)" data-en-aria="Game speed 8x" data-en-title="8 times faster (key: 8)">8x</button></div></div>
       <div class="cash" title="b$ = bin dolar (1.000 $), M$ = milyon dolar" data-en-title="k$ = thousand dollars, M$ = million dollars"><b id="cash">–</b><span data-en="Cash">Nakit</span></div></div>
   </header>
 

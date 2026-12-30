@@ -39,6 +39,9 @@ function box(){let el=document.getElementById("toasts");if(!el){el=document.crea
 export function toast(title,sub="",kind=""){
   const el=document.createElement("div");el.className=`toast ${kind}`;
   el.innerHTML=`<b></b>${sub?"<span></span>":""}`;el.querySelector("b").textContent=title;if(sub)el.querySelector("span").textContent=sub;
+  // Açılışın kendi sonuç kartları var. Eski bildirimler pencere
+  // kapandığında haritanın üstünde tekrar görünmesin.
+  if(document.querySelector("#profileDlg.launch[open]")&&!kind.includes("save-error"))return el;
   const b=box();b.appendChild(el);while(b.children.length>(mobile.matches?1:2))b.firstChild.remove();
   setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),400);},kind==="win"?4200:3200);
   return el;

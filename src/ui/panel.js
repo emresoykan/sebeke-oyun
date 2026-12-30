@@ -11,10 +11,11 @@ import { fillRes, ghiAt, cityOf, countryOf } from "../world.js";
 import { parkName } from "../data/protected.js";
 import { fmt$, fmtP, dots, shape, techVars } from "../utils.js";
 import { AYLAR } from "../calendar.js";
+import { powerText } from "./sitelive.js";
 import { siteMW } from "../sim.js";
 import { buyLand, applyPermit, build, undoFor, undoLast, sellSite } from "../actions.js";
 import { saleOffer, SALE } from "../sale.js";
-import { confirmBox } from "./sheet.js";
+import { confirmBox, setSheet } from "./sheet.js";
 import { toast } from "./fx.js";
 import { plantStatus, statusText } from "../plantstatus.js";
 import { flyToSite, orbitSite } from "./map.js";
@@ -34,7 +35,7 @@ import { saleTxt, deskName } from "../country.js";
 
 const coord=(v,p,n)=>dec(Math.abs(v),2)+"°"+(v>=0?p:n);
 const near=t=>t.cityKm<5?`${cityOf(t)}`:`${cityOf(t)} (${t.cityKm} km)`;
-let tab=null; // ekipman kartlarında seçili teknoloji
+let tab=null,tabSite=null; // ekipman kartlarında seçili teknoloji
 // İngilizce gün sayısı (tekil/çoğul)
 const dys=n=>n===1?"1 day":`${n} days`;
 
@@ -59,7 +60,12 @@ function loanNote(t,k){
 }
 // Ekipman seçimi: teknoloji sekmeleri ve her kademe için bir kart (marka, özellik, üretim, arıza riski, maliyet)
 function buildHtml(t){
-  const ks=allowed(t);if(!ks.length)return `<div class="status bad">${steepTxt(t)}${T(" Bu sahaya yeni tesis kurulamaz."," No new plant can be built on this site.")}</div>`;if(!ks.includes(tab))tab=ks[0];
+  const ks=allowed(t);if(!ks.length)return `<div class="status bad">${steepTxt(t)}${T(" Bu sahaya yeni tesis kurulamaz."," No new plant can be built on this site.")}</div>`;
+  const installed=S.plants.find(p=>p.t===S.sel.id&&ks.includes(p.k));
+  // İlk kurulumdan önce açık kalan sekmeyi kurulan teknolojiye geçir.
+  const key=S.sel.id+"/"+(installed?.k||"");
+  if(tabSite!==key){tabSite=key;tab=installed?.k;}
+  if(!ks.includes(tab))tab=ks[0];
   let h=`<div class="eqtabs" role="tablist">`+ks.map(k=>`<button role="tab" aria-selected="${k===tab}" class="${k===tab?"on":""}" style="${techVars(TECH[k].c)}" data-a="tab" data-k="${k}">${TECH[k].n}</button>`).join("")+`</div>`;
   h+=`<div class="eqcards">`+TIER_ORDER.map(q=>{const e=EQUIP[tab][q],c=capexOf(tab,q,t.mreg);
     const perf=tab==="batt"||tab==="phs"?`<span>${T("Verim","Efficiency")}</span><b>${pctTxt(e.rte)}</b><span>${T("Süre","Duration")}</span><b>${tab==="phs"?PHS_H:2} ${T("saat","hours")}</b>`:tab==="h2"?`<span>${T("Tüketim","Consumption")}</span><b>${Math.round(H2.kwh/e.perf)} kWh/kg</b>`:`<span>${T("Üretim","Generation")}</span><b>${pctTxt(e.perf)}</b>`;
@@ -261,6 +267,20 @@ function hydHtml(y,next){
   return h+`</div>`;
 }
 export function renderPanel(){const t=performance.now();renderPanelImpl();wp("renderPanel (saha paneli)",t);}
+// Saha seçimi sırasında maliyetleri aynı koşullarda karşılaştır.
+// Tutarlar ilk izin başvurusunu ve standart ekipmanı içerir.
+const dollars=x=>Math.round(x).toLocaleString(LOC)+" $";
+function projectCosts(t){
+  const ks=allowed(t).filter(k=>["ges","res","off","flo"].includes(k)&&!locked(k));
+  if(!ks.length)return "";
+  const fixed=landCost(t)+permitFee(t);
+  const label={ges:T("Güneş","Solar"),res:T("Rüzgâr","Wind"),off:T("Deniz RES","Offshore"),flo:T("Yüzer RES","Floating wind")};
+  return `<div class="estimates">
+    <b>${T(`${BLOCK} MW toplam yatırım`,`${BLOCK} MW total cost`)}</b>
+    <small>${T("Arazi, izin ve standart ekipman dahil","Includes land, permit and standard equipment")}</small>
+    <div>${ks.map(k=>`<div><i style="background:var(${TECH[k].c})"></i>${label[k]}<strong>${dollars(fixed+capexOf(k,"std",t.mreg))}</strong></div>`).join("")}</div>
+  </div>`;
+}
 function renderPanelImpl(){
   const t=selSite(),id=S.sel.id,o=id?S.sites[id]:null,el=document.getElementById("panel");
   const latS=coord(t.lat,EN?"N":"K",EN?"S":"G"),lonS=coord(t.lon,EN?"E":"D",EN?"W":"B");
@@ -280,10 +300,17 @@ function renderPanelImpl(){
   if(t.reg==="G"){el.innerHTML=`<h3>${T("Grönland buz örtüsü","Greenland ice sheet")}</h3><div class="loc">${latS} ${lonS}</div><div class="status bad">${T("Buz örtüsü üzerinde tesis izni verilmez ve şebeke bağlantısı yok.","No plant permits are granted on the ice sheet, and there is no grid connection.")}</div>`;return;}
   const cn=countryOf(t);
   title=t.urban&&!o?`${cn} • ${T("Yerleşim alanı","Built-up area")}`:t.sea?`${cn} • ${t.deep?T("Derin deniz","Deep sea"):T("Sığ deniz","Shallow sea")}`:`${cn} • ${TER_N[t.ter]}${t.park?" ("+parkName(t.park)+")":""}`;
-  html+=`<h3>${title}</h3><div class="loc">${latS} ${lonS} • ${nearS} ${near(t)} • ${saleTxt(t)}</div>`;
+  const key=id||`${t.lat}/${t.lon}`;
+  const details=el.querySelector(".site-details");
+  const expanded=details?.open&&details.dataset.site===String(key);
+  html+=`<div class="site-title"><div><h3>${near(t)}</h3><div class="loc">${title}</div></div>
+    ${o&&siteMW(id)?`<div class="site-output"><small>${T("Üretim","Output")}</small><b id="sitePower">${powerText(id)}</b></div>`:""}</div>`;
   const u=o&&undoFor(id);
   if(u)html+=`<div class="undo" role="status"><span>${u.kind==="land"?(t.sea?T("Deniz alanı kiralandı","Sea area leased"):T("Arazi alındı","Land bought")):T(`+${BLOCK} MW ${TECH[u.k].n} kuruldu`,`+${BLOCK} MW ${TECH[u.k].n} built`)} (${fmt$(u.c)}). ${T("Yanlışlıkla mı? Birkaç saniye içinde tam iadeyle geri alabilirsin.","By mistake? You can undo it within a few seconds for a full refund.")}</span><button data-a="undo">${T("Geri al","Undo")}</button></div>`;
   fillRes(t);
+  html+=`<details class="site-details"${expanded?" open":""}>
+    <summary>${T("Kaynaklar ve hava durumu","Resources and weather")}</summary>
+    <div class="loc">${latS} ${lonS} • ${nearS} ${near(t)} • ${saleTxt(t)}</div>`;
   // noktaların yanında değer: yıllık ortalama ışınım (NASA POWER) ve rüzgârda göbek yüksekliğinde (100 m) yıllık ortalama hız
   // ile beklenen kapasite faktörü (KF). Rüzgâr noktaları KF sınıfıdır: ●●●○○ Türkiye filo ortalaması (~%33) düzeyidir.
   const ghi=`<small class="rv">${dec(ghiAt(t.lat,t.lon))} ${T("kWh/m²/gün","kWh/m²/day")}</small>`,wv=windSpeedOf(t),cf=expectedCF(wv),wc=windClass(cf),
@@ -298,7 +325,7 @@ function renderPanelImpl(){
     `<span>${T("Jeotermal","Geothermal")}</span><span class="dots">${t.geo>=0.3?dots(t.geo):T("–  (yalnızca jeotermal kuşaklar)","–  (geothermal belts only)")}</span><span>${T("Biyokütle","Biomass")}</span><span class="dots">${t.bio>=0.4?dots(t.bio):T("–  (hammadde yok)","–  (no feedstock)")}</span>`+
     `<span>${T("Eğim","Slope")}</span><span>${slopeRow(t)}</span>`)+`</div>`;
   if(!(t.urban&&!o))measureSlope(t,id);
-  html+=`<div id="wxBox">${wxHtml(t)}</div>`;
+  html+=`<div id="wxBox">${wxHtml(t)}</div></details>`;
   const p=permitProb(t),rv=o?null:rivalNear(t.lat,t.lon);
   if(rv){const {r,s:x}=rv,d=km(t.lat,t.lon,x.lat,x.lon);
     html+=`<div class="rival" style="--rc:${r.c}"><b>${r.n}</b> • ${x.mw} MW ${TECH[x.k].n} ${x.build>0?T(`(inşaat, ${x.build} gün)`,`(under construction, ${dys(x.build)})`):T(`(Gün ${x.day}'den beri işletmede)`,`(operating since day ${x.day})`)}<br><small>${T(`${x.city} yakını, ${x.country} • ${REG[x.mreg].n} piyasası${d>=1?` • ${d.toFixed(0)} km uzakta`:""}`,`near ${cityOf(x)}, ${countryOf(x)} • ${REG[x.mreg].n} market${d>=1?` • ${d.toFixed(0)} km away`:""}`)}</small></div>`;
@@ -320,11 +347,12 @@ function renderPanelImpl(){
     if(inTutorial()&&!Object.keys(S.sites).length){const sc=spotCheck(t);
       html+=sc.ok?`<div class="status ok tutspot">${T(`İlk proje için iyi bir yer: ${[sc.sun&&"güneş",sc.wind&&"rüzgâr"].filter(Boolean).join(" ve ")} güçlü, izin ihtimali yüksek.`,`A good spot for your first project: strong ${[sc.sun&&"sun",sc.wind&&"wind"].filter(Boolean).join(" and ")}, high permit odds.`)}</div>`
         :`<div class="status bad tutspot">${sc.low?T("İlk projen için uygun değil. ","Not suitable for your first project. "):""}${sc.why}${sc.low?T(" Ova, bozkır ya da çölde bir yer seç."," Pick a spot on plains, steppe or desert."):""}</div>`;}
+    html+=projectCosts(t);
     html+=`<div class="status">${T(`${t.sea?"Deniz alanı tahsisi":"Arazi"}: <b>${fmt$(landCost(t))}</b>. Satın aldıktan sonra izin gerekir: ${ministry(t)}. Tahmini izin ihtimali: <b>${oddsTxt(p)}</b>.${t.ter==="p"?" Korunan alanda izin neredeyse hiç verilmez.":t.ter==="f"?" Orman alanlarında izin zor çıkar.":""}`,
       `${t.sea?"Sea area allocation":"Land"}: <b>${fmt$(landCost(t))}</b>. After buying, you need a permit: ${ministry(t)}. Estimated permit odds: <b>${oddsTxt(p)}</b>.${t.ter==="p"?" Permits are almost never granted in protected areas.":t.ter==="f"?" Permits are hard to get in forest areas.":""}`)}</div>`;
     // eğim ölçülmeden arazi satılmaz: eğim uyarısı satın almadan önce görünsün (ölçüm başarısızsa düğme açılır)
     const sw=!t.sea&&slopeOfSite(t)===undefined;
-    html+=`<div class="actions"><button class="pri" data-a="land" data-c="${landCost(t)}"${sw?' data-wait="1" disabled':""}>${sw?T("Eğim ölçülüyor…","Measuring slope…"):t.sea?T("Deniz alanını kirala","Lease the sea area"):T("Araziyi satın al","Buy the land")}</button></div>`;
+    html+=`<div class="actions"><button class="pri" data-a="land" data-c="${landCost(t)}"${sw?' data-wait="1" disabled':""}>${sw?T("Eğim ölçülüyor…","Measuring slope…"):(t.sea?T("Deniz alanını kirala","Lease the sea area"):T("Araziyi satın al","Buy the land"))+" · "+dollars(landCost(t))}</button></div>`;
   }else if(o.permit==="none"||o.permit==="rejected"){
     if(steepTxt(t))html+=`<div class="status wait">${steepTxt(t)}</div>`;
     if(o.permit==="rejected"){
@@ -342,24 +370,48 @@ function renderPanelImpl(){
     html+=`<div class="status ok">${T(`İzin var. Bu sahada ${mw-fpv}/${siteCap(o)} MW kurulu${o.yeka?" (YEKA sahası)":o.cap?" (küçültülmüş proje)":""}${fpv?`, gölde ayrıca ${fpv} MW yüzer GES (saha sınırına sayılmaz)`:""}${list?": "+list:""}.`,
       `Permitted. ${mw-fpv}/${siteCap(o)} MW installed on this site${o.yeka?" (YEKA site)":o.cap?" (downsized project)":""}${fpv?`, plus ${fpv} MW of floating solar on the reservoir (not counted toward the site limit)`:""}${list?": "+list:""}.`)}</div>`;
     if(mw)html+=`<div class="live" id="liveStatus">${statusText(plantStatus(id))}</div>`;
+    if(mw)html+=`<div class="site-actions">
+      ${capMW(id)<siteCap(o)&&allowed(t).length?`<button data-a="expand" class="pri">${T("Kapasite ekle","Add capacity")} ↓</button>`:""}
+      <button data-a="fly">${T("3D yakından bak","Close-up in 3D")}</button>
+      <button data-a="cine">${T("Sinematik tur","Cinematic tour")}</button></div>`;
     if(o.fit&&S.dayNo<=o.fit.until){const n=o.fit.until-S.dayNo+1;html+=`<div class="status ok">${T(`Alım garantisi (başlangıç desteği): piyasa fiyatı ${o.fit.p} $/MWh'nin altında kalan saatlerde fark ödenir. ${n} gün kaldı.`,`Feed-in tariff (starter support): in hours when the market price is below ${o.fit.p} $/MWh, the difference is paid to you. ${dys(n)} left.`)}</div>`;}
     if(o.yeka)html+=yekaHtml(o);
     html+=cfdHtml(id)+eegHtml(id);
     if(fullOn()&&yekEligible(id))html+=yekHtml(id);
     else if(fullOn()&&o.mreg==="T"&&S.plants.some(q=>q.t===id&&q.k==="hes"))html+=hydHtml(yekYear(),false);
-    if(mw)html+=`<div class="actions"><button data-a="fly">${T("3D yakından bak","Close-up in 3D")}</button><button data-a="cine">🎬 ${T("Sinematik tur","Cinematic tour")}</button></div>`;
     if(steepTxt(t)&&allowed(t).length)html+=`<div class="status wait">${steepTxt(t)}</div>`;
+    if(mw)html+=`<h4 class="expand-title">${T("Teknoloji ve ekipman","Technology and equipment")}</h4>`;
     html+=buildHtml(t);
   }
   if(!o&&!t.sea&&!rv&&allowed(t).some(k=>k==="ges"||k==="res"))html+=`<button class="plan-link" data-plan="pin">${T("＋ Saha karşılaştır","＋ Compare sites")}</button>`;
   if(o&&fullOn()&&siteMW(id))html+=`<button class="plan-link" data-plan="contracts">${T("Satış sözleşmeleri","Power contracts")}</button>`;
   if(o&&fullOn())html+=sellHtml(id,o);
   el.innerHTML=html;
+  el.querySelector(".site-details").dataset.site=key;
   const sd=el.querySelector("details.sell");if(sd)sd.ontoggle=()=>{sellOpen=sd.open?id:null;};
   el.querySelectorAll("button[data-a]").forEach(b=>{b.onclick=()=>{const a=b.dataset.a;if(a==="fly")flyToSite(S.sel.id);else if(a==="cine")orbitSite(S.sel.id);else if(a==="land")buyLand();else if(a==="undo")undoLast();else if(a==="permit")applyPermit(S.sel.id,b.dataset.o);else if(a==="sell")askSell(S.sel.id);else if(a==="supJ"){supToggle(S.sel.id,b.dataset.k);renderPanel();}else if(a==="yekNow"){yekJoinNow(S.sel.id);renderPanel();}else if(a==="yekNext"){yekApplyNext(S.sel.id);renderPanel();}
+    else if(a==="expand"){
+      setSheet("full");
+      el.querySelector(".eqtabs [aria-selected=true]")?.focus({preventScroll:true});
+      el.querySelector(".expand-title")?.scrollIntoView({block:"start",behavior:"instant"});
+    }
     else if(a==="tab"){tab=b.dataset.k;if(o&&o.permit==="ok"&&!ob().tech){ob().tech=1;checkMissions();}renderPanel();
       if(document.body.dataset.tut==="build")el.querySelector('.eqcard.t-std button[data-a="build"]')?.scrollIntoView({block:"center",behavior:"instant"});
     }else build(S.sel.id,b.dataset.k,b.dataset.q,b.dataset.loan==="1");};});
   updateButtons();
 }
-export function updateButtons(){const wb=document.getElementById("wxBox");if(wb){const t=selSite();if(t&&t.lat!=null)wb.innerHTML=wxHtml(t);}const ls=document.getElementById("liveStatus");if(ls&&S.sel.id)ls.textContent=statusText(plantStatus(S.sel.id));document.querySelectorAll("#panel button[data-c]").forEach(b=>{let d=S.money<+b.dataset.c||!!b.dataset.wait;if(b.dataset.a==="build"&&(!fits(S.sel.id,b.dataset.k,BLOCK)||locked(b.dataset.k)||siteBlock(S.sel.id,b.dataset.k)))d=true;b.disabled=d;});}
+export function updateButtons(){
+  const wb=document.getElementById("wxBox");
+  if(wb){
+    const t=selSite();
+    if(t&&t.lat!=null)wb.innerHTML=wxHtml(t);
+  }
+  const ls=document.getElementById("liveStatus"),power=document.getElementById("sitePower");
+  if(ls&&S.sel.id)ls.textContent=statusText(plantStatus(S.sel.id));
+  if(power&&S.sel.id)power.textContent=powerText(S.sel.id);
+  document.querySelectorAll("#panel button[data-c]").forEach(b=>{
+    const k=b.dataset.k;
+    b.disabled=S.money<+b.dataset.c||!!b.dataset.wait||
+      (b.dataset.a==="build"&&(!fits(S.sel.id,k,BLOCK)||locked(k)||!!siteBlock(S.sel.id,k)));
+  });
+}

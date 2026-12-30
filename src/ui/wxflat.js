@@ -96,7 +96,7 @@ export function initWeatherLayer(m){
   const before="labels-start";
   map.addSource("clouds",{type:"canvas",canvas:cv,animate:false,coordinates:[[-180,MAXLAT],[180,MAXLAT],[180,-MAXLAT],[-180,-MAXLAT]]});
   map.addLayer({id:"clouds",type:"raster",source:"clouds",layout:{visibility:on?"visible":"none"},paint:{"raster-fade-duration":0,"raster-resampling":"linear",
-    "raster-opacity":["interpolate",["linear"],["zoom"],2,0.9,4,0.5,5,0.2,6,0]}},before);
+    "raster-opacity":["interpolate",["linear"],["zoom"],2,0.36,4,0.22,5,0.12,6,0]}},before);
   ["storm-rings","storm-labels","lightning"].forEach(id=>map.addSource(id,{type:"geojson",data:fc([])}));
   map.addLayer({id:"lightning",type:"circle",source:"lightning",paint:{"circle-radius":16,"circle-color":"#EAF0FF","circle-blur":0.9,"circle-opacity":0}},before);
   map.addLayer({id:"storm-rings",type:"line",source:"storm-rings",paint:{"line-color":"#FF6B6B","line-width":2.2,"line-dasharray":[3,2]}},before);

@@ -1,12 +1,9 @@
-// --- Düz harita stili (MapLibre) ---
-// Zemin: oyunla birlikte gelen kabartmalı görüntüler (dünya z4, Türkiye z7): derinliğe göre lacivert deniz, yüksekliğe
-// göre yeşil kara, çöller kum, kutuplar buz rengi (scripts/build_relief.py). Böylece harita sunucusuna ulaşılamasa da
-// harita çalışır. Çevrimiçiyken yakınlaşınca OpenFreeMap vektör katmanları (kıyı, nehir, yol, yer adları) ve AWS arazi
-// verisinden kabartma gölgesi eklenir. Yazı tipleri (Noto Sans, SIL OFL) sitede barındırılır.
+// İlk karede iki yerel atlas görseli, ardından görünür alanın ayrıntılı çizimi.
+// Yakın ölçekte OpenFreeMap yolları ve AWS gölgeleri de kullanılır.
+import { addAtlasStyle, cityVector } from "./atlas.js";
 import landBorders from "../data/borders.json";
 import countryLabels from "../data/country-labels.json";
 import cities from "../data/cities.json";
-import relief from "../data/relief.json";
 import { PROTECTED, parkName } from "../data/protected.js";
 import { GEO_LABELS } from "../data/geo-labels.js";
 import { cityRowName } from "../world.js";
@@ -34,7 +31,7 @@ const parks=fc(PROTECTED.map(([n,lat,lon,r])=>({type:"Feature",properties:{n},ge
 const parkLabels=fc(PROTECTED.map(([n,lat,lon])=>({type:"Feature",properties:{n:parkName(n)},geometry:{type:"Point",coordinates:[lon,lat]}})));
 const borders={type:"Feature",properties:{},geometry:{type:"MultiLineString",coordinates:landBorders}};
 const geoLabels=fc(GEO_LABELS.map(([n,lon,lat,t])=>({type:"Feature",properties:{n,t},geometry:{type:"Point",coordinates:[lon,lat]}})));
-const cityPts=fc(cities.map(c=>{const [,,lat,lon,pop,,cap]=c;return {type:"Feature",properties:{n:cityRowName(c),pop,cap:cap?1:0},geometry:{type:"Point",coordinates:[lon,lat]}};}));
+const cityPts=fc(cities.map(c=>{const [,,lat,lon,pop,,cap]=c;return {type:"Feature",properties:{n:cityRowName(c),pop,cap:cap?1:0,...cityVector(lat,lon)},geometry:{type:"Point",coordinates:[lon,lat]}};}));
 
 // Yedek katmanlar (yalnızca vektör katmanlar yüklenemezse görünür) ve vektöre bağlı katmanlar
 export const FALLBACK=["fb-borders","fb-country","fb-city-dot","fb-city","fb-town-dot","fb-town"];
@@ -45,10 +42,12 @@ const CITY_Z=["any",["==",["get","cap"],1],[">=",["get","pop"],1500000]];
 const CITY_Z2=["all",["!=",["get","cap"],1],["<",["get","pop"],1500000]];
 export function buildStyle(){
   const sources={
-    "relief-world":{type:"image",url:base+"textures/relief-world.jpg",coordinates:corners(relief.world)},
-    "relief-tr":{type:"image",url:base+"textures/relief-tr.webp",coordinates:corners(relief.tr)},
+    "overview":{type:"image",url:base+"textures/atlas-world.webp",coordinates:corners([-180,-MAXLAT,180,MAXLAT])},
+    "overview-tr":{type:"image",url:base+"textures/atlas-tr.webp",coordinates:corners([11.25,31.95216224,56.25,48.92249926])},
     borders:{type:"geojson",data:borders},"geo-labels":{type:"geojson",data:geoLabels},
     "country-labels":{type:"geojson",data:countryLabels},cities:{type:"geojson",data:cityPts},
+    // Saat güncellemesi yer adlarını yeniden yerleştirmesin.
+    "night-cities":{type:"geojson",data:cityPts,maxzoom:4},
     parks:{type:"geojson",data:parks},"park-labels":{type:"geojson",data:parkLabels}
   };
   if(HD)sources["relief-hd"]={type:"raster",tiles:["rhd://{z}/{x}/{y}"],tileSize:512,minzoom:5,maxzoom:9,bounds:HD_BOUNDS};
@@ -61,17 +60,17 @@ export function buildStyle(){
   }
   const vis=on=>({visibility:on?"visible":"none"});
   const layers=[
-    {id:"bg",type:"background",paint:{"background-color":"#0B1E52"}},
-    {id:"relief-world",type:"raster",source:"relief-world",paint:{"raster-fade-duration":0,"raster-resampling":"linear"}},
-    {id:"relief-tr",type:"raster",source:"relief-tr",paint:{"raster-fade-duration":0,"raster-opacity":["interpolate",["linear"],["zoom"],3.5,0,4.5,1]}},
+    {id:"bg",type:"background",paint:{"background-color":"#215f71"}},
+    {id:"overview",type:"raster",source:"overview",paint:{"raster-fade-duration":0,"raster-resampling":"linear"}},
+    {id:"overview-tr",type:"raster",source:"overview-tr",paint:{"raster-fade-duration":0,"raster-opacity":["interpolate",["linear"],["zoom"],3.5,0,4.5,1]}},
   ];
-  if(HD)layers.push({id:"relief-hd",type:"raster",source:"relief-hd",minzoom:5,paint:{"raster-fade-duration":150,"raster-opacity":["interpolate",["linear"],["zoom"],5,0,6,1]}});
+  if(HD)layers.push({id:"relief-hd",type:"raster",source:"relief-hd",minzoom:5,paint:{"raster-fade-duration":150,"raster-opacity":["interpolate",["linear"],["zoom"],5.5,0,7,1]}});
   if(ONLINE)layers.push(
     // yakın planda kara düz renk, deniz ve göller vektörden: zemin görüntüsünün bulanık kıyısı yerine keskin kıyı.
     // Yalnızca vektör katmanları gerçekten yüklenince açılır (yoksa denizler de kara rengine boyanırdı).
     // yükseklik verisinden renk: yaklaştıkça deniz derinliği ve karada yükseklik ayrıntısı (zemin görüntüsüyle aynı renk skalası);
     // zemin görüntüsü altta kalır (çöl tonu ve veri gelmezse yedek)
-    {id:"dem-color",type:"color-relief",source:"dem",minzoom:3.5,paint:{"color-relief-opacity":["interpolate",["linear"],["zoom"],3.5,0,5,0.82],
+    {id:"dem-color",type:"color-relief",source:"dem",minzoom:3.5,paint:{"color-relief-opacity":["interpolate",["linear"],["zoom"],5.5,0,7,0.82],
       "color-relief-color":["interpolate",["linear"],["elevation"],-7000,"#090F2C",-3500,"#0C1438",-1000,"#111D4C",-150,"#172860",-20,"#1C3270",-0.5,"#1F3676",0,"#386E66",400,"#3C6E62",1200,"#466C60",2500,"#606E68",4500,"#96A0AC"]}},
     // vektör kıyı ve göller yakın planda yarı saydam: keskin kıyı, derinlik tonları kaybolmaz
     {id:"omt-water",type:"fill",source:"omt","source-layer":"water",minzoom:6,paint:{"fill-color":"#16285E","fill-opacity":["interpolate",["linear"],["zoom"],6,0,8,0.55]}},
@@ -79,10 +78,13 @@ export function buildStyle(){
     {id:"omt-sand",type:"fill",source:"omt","source-layer":"landcover",minzoom:7,filter:["==",["get","class"],"sand"],paint:{"fill-color":"#7E806E","fill-opacity":0.6}},
     {id:"omt-grass",type:"fill",source:"omt","source-layer":"landcover",minzoom:9,filter:["in",["get","class"],["literal",["grass","farmland","wetland"]]],paint:{"fill-color":["match",["get","class"],"wetland","#2A5E6E","farmland","#4A7464","#3F7466"],"fill-opacity":["interpolate",["linear"],["zoom"],9,0,11,0.35]}},
     {id:"omt-ice",type:"fill",source:"omt","source-layer":"landcover",minzoom:5,filter:["==",["get","class"],"ice"],paint:{"fill-color":"#687A9A","fill-opacity":0.8}},
-    {id:"hillshade",type:"hillshade",source:"dem",minzoom:3.5,paint:{"hillshade-exaggeration":["interpolate",["linear"],["zoom"],3.5,0,5,0.45,10,0.55,14,0.7],"hillshade-shadow-color":"#05110B","hillshade-highlight-color":"#DCEFD4","hillshade-accent-color":"#183324"}},
+    {id:"hillshade",type:"hillshade",source:"dem",minzoom:3.5,paint:{"hillshade-exaggeration":["interpolate",["linear"],["zoom"],5.5,0,7,0.45,10,0.55,14,0.7],"hillshade-shadow-color":"#05110B","hillshade-highlight-color":"#DCEFD4","hillshade-accent-color":"#183324"}},
     // denizde kabartma gölgesi yarı yarıya yumuşatılır (deniz tabanı verisindeki basamaklar beyaz çizgi gibi görünmesin)
-    {id:"sea-damp",type:"color-relief",source:"dem",minzoom:3.5,paint:{"color-relief-opacity":["interpolate",["linear"],["zoom"],3.5,0,5,1],
+    {id:"sea-damp",type:"color-relief",source:"dem",minzoom:3.5,paint:{"color-relief-opacity":["interpolate",["linear"],["zoom"],5.5,0,7,1],
       "color-relief-color":["interpolate",["linear"],["elevation"],-7000,"rgba(9,15,44,0.6)",-200,"rgba(20,34,84,0.55)",-1,"rgba(28,50,112,0.5)",0,"rgba(0,0,0,0)"]}},
+  );
+  addAtlasStyle(sources,layers);
+  if(ONLINE)layers.push(
     // yerleşim, park ve binalar: yakın planda kent dokusu
     {id:"omt-residential",type:"fill",source:"omt","source-layer":"landuse",minzoom:9,filter:["in",["get","class"],["literal",["residential","suburb","neighbourhood","commercial","industrial","retail"]]],
       paint:{"fill-color":["match",["get","class"],"industrial","#4E5868","#55606E"],"fill-opacity":["interpolate",["linear"],["zoom"],9,0,11,0.45,14,0.35]}},
@@ -98,24 +100,24 @@ export function buildStyle(){
     {id:"omt-road-major",type:"line",source:"omt","source-layer":"transportation",minzoom:5,filter:["in",["get","class"],["literal",["motorway","trunk"]]],
       paint:{"line-color":"#D3DCE6","line-opacity":0.85,"line-width":["interpolate",["linear"],["zoom"],5,0.6,10,1.6,15,4]}},
     {id:"omt-border",type:"line",source:"omt","source-layer":"boundary",minzoom:3.5,filter:["all",["==",["get","admin_level"],2],["!=",["get","maritime"],1]],
-      paint:{"line-color":"#A9BBCF","line-opacity":["interpolate",["linear"],["zoom"],3.5,0,4.5,0.3,8,0.45],"line-width":["interpolate",["linear"],["zoom"],4,0.6,8,1.1]}}
+      paint:{"line-color":"#1c514e","line-dasharray":[5,2],"line-opacity":["interpolate",["linear"],["zoom"],3.5,0,4.5,0.3,8,0.45],"line-width":["interpolate",["linear"],["zoom"],4,0.6,8,1.1]}}
   );
   layers.push(
-    {id:"fb-borders",type:"line",source:"borders",minzoom:3.5,layout:vis(!ONLINE),paint:{"line-color":"#A9BBCF","line-opacity":["interpolate",["linear"],["zoom"],3.5,0,4.5,0.3,8,0.45],"line-width":0.8}},
-    {id:"parks",type:"fill",source:"parks",minzoom:5,paint:{"fill-color":"#C2364A","fill-opacity":0.15}},
-    {id:"parks-line",type:"line",source:"parks",minzoom:5,paint:{"line-color":"#F06A7D","line-dasharray":[2,2],"line-width":1}}
+    {id:"fb-borders",type:"line",source:"borders",minzoom:3.5,layout:vis(!ONLINE),paint:{"line-color":"#1c514e","line-dasharray":[5,2],"line-opacity":["interpolate",["linear"],["zoom"],3.5,0,4.5,0.3,8,0.45],"line-width":0.8}},
+    {id:"parks",type:"fill",source:"parks",minzoom:5,paint:{"fill-color":"#b14e54","fill-opacity":0.11}},
+    {id:"parks-line",type:"line",source:"parks",minzoom:5,paint:{"line-color":"#b44b54","line-dasharray":[2,2],"line-width":1}}
   );
   // (hava katmanı burada araya eklenir: wxflat.js, "labels-start" öncesine)
   layers.push({id:"labels-start",type:"background",layout:{visibility:"none"},paint:{}});
-  const lbl=(size,color="#FFFFFF")=>({"text-color":color,"text-halo-color":HALO,"text-halo-width":1.4,"text-halo-blur":0.3});
+  const lbl=(size,color)=>({"text-color":color||"#14393a","text-halo-color":color?HALO:"#fffae2","text-halo-width":1.6,"text-halo-blur":0.3});
   // kıta adları aralıklı büyük harfle, okyanus ve deniz adları italik açık maviyle
   layers.push(
     {id:"geo-continent",type:"symbol",source:"geo-labels",maxzoom:3.3,filter:["==",["get","t"],"k"],layout:{"text-field":["get","n"],"text-font":FONT.m,"text-size":["interpolate",["linear"],["zoom"],0.6,11,3,16],
-      "text-letter-spacing":0.45,"text-max-width":30,"text-allow-overlap":true},paint:{"text-color":"#D5DCE6","text-opacity":0.85,"text-halo-color":"rgba(8,14,30,0.6)","text-halo-width":1}},
+      "text-letter-spacing":0.45,"text-max-width":30,"text-allow-overlap":true},paint:{"text-color":"#113c3b","text-opacity":0.95,"text-halo-color":"#ffffdd","text-halo-width":1.5}},
     {id:"geo-ocean",type:"symbol",source:"geo-labels",maxzoom:6,filter:["==",["get","t"],"o"],layout:{"text-field":["get","n"],"text-font":FONT.i,"text-size":["interpolate",["linear"],["zoom"],0.6,11,4,15],
-      "text-letter-spacing":0.1,"text-max-width":7},paint:{"text-color":"#8EA8E0","text-halo-color":"rgba(8,14,30,0.5)","text-halo-width":1}},
+      "text-letter-spacing":0.1,"text-max-width":7},paint:{"text-color":"#b2e7df","text-halo-color":"rgba(8,14,30,0.5)","text-halo-width":1}},
     {id:"geo-sea",type:"symbol",source:"geo-labels",minzoom:3,maxzoom:8,filter:["==",["get","t"],"d"],layout:{"text-field":["get","n"],"text-font":FONT.i,"text-size":["interpolate",["linear"],["zoom"],3,10,7,14],
-      "text-letter-spacing":0.08,"text-max-width":8},paint:{"text-color":"#8EA8E0","text-halo-color":"rgba(8,14,30,0.5)","text-halo-width":1}}
+      "text-letter-spacing":0.08,"text-max-width":8},paint:{"text-color":"#b2e7df","text-halo-color":"rgba(8,14,30,0.5)","text-halo-width":1}}
   );
   if(ONLINE)layers.push(
     {id:"omt-water-name",type:"symbol",source:"omt","source-layer":"water_name",minzoom:7,filter:["in",["get","class"],["literal",["sea","lake","bay"]]],

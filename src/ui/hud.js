@@ -6,7 +6,7 @@ import { GOAL, MILESTONES, REG, MARKETS, BANKRUPT_DAYS, H2, priceCap } from "../
 import { dayType } from "../daytype.js";
 import { S, D, save, selSite } from "../state.js";
 import { clamp, shape, fmt$, fmtP, cssv } from "../utils.js";
-import { netWorth, dayNet } from "../sim.js";
+import { netWorth, dayNet, LIVE } from "../sim.js";
 import { updateButtons } from "./panel.js";
 import { setGameClock } from "./map.js";
 import { CAL, fmtDate, seasonOf } from "../calendar.js";
@@ -41,7 +41,7 @@ export function drawChart(){
 export function render(){const t=performance.now();renderImpl();wp("render (üst bilgi, grafik)",t);}
 function renderImpl(){
   const h=Math.min(S.hour,23),k=selMarket(),M=D[k],st=D.st;
-  document.getElementById("cash").textContent=fmt$(S.money);
+  document.getElementById("cash").textContent=Math.abs(S.money)<1e6?Math.round(S.money).toLocaleString(LOC)+" $":fmt$(S.money);
   const sn=seasonOf(CAL.date);const dl=document.getElementById("dayLbl");const dty=dayType(CAL.date);dl.textContent=`${sn.i} ${fmtDate(CAL.date)} ${dty.g3}${dty.n&&mktOn("T")?" · "+dty.n:""}`; // Türkiye tatili yalnızca Türkiye'de sahası olana (country.js)
   document.getElementById("miniDate").textContent=fmtDate(CAL.date).split(" ").slice(0,2).join(" ");
   document.getElementById("dayNo").textContent=T(`Gün ${S.dayNo}`,`Day ${S.dayNo}`);
@@ -50,7 +50,11 @@ function renderImpl(){
   document.getElementById("sky").style.background=skyColor(S.hour);
   document.getElementById("roPrice").textContent=fmtP(M.price[h]);
   let g=0;if(S.hour>0)MARKETS.forEach(q=>{const x=D[q].gen[S.hour-1];g+=x.s+x.w+x.h+(x.j||0)+(x.o||0)+(x.m||0)+(x.c||0)+Math.max(0,x.b);});
+  // Gece yarısında yeni günün ilk saati henüz hesaplanmadı.
+  // Haritanın son saatlik saha ölçümleriyle aynı değeri göster.
+  else g=Object.values(LIVE).reduce((sum,x)=>sum+Math.max(0,x.mw),0);
   document.getElementById("roGen").textContent=g.toLocaleString(LOC,{minimumFractionDigits:1,maximumFractionDigits:1})+" MW";
+  document.getElementById("topGeneration").textContent=document.getElementById("roGen").textContent;
   const net=dayNet(st),r=document.getElementById("roRev");r.textContent=fmt$(net);r.className=net<0?"neg":"pos";
   document.getElementById("roCap").textContent=S.plants.reduce((a,p)=>a+p.mw,0)+" MW";
   const nw=netWorth();renderGoal(nw);

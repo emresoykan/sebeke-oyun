@@ -1,3 +1,6 @@
+import { initExplore } from "./explore.js";
+import { atlasTile } from "../atlas/protocol.js";
+import { addLights, updateLights, initPlantMarker } from "./atlas.js";
 // --- Harita: düz (Web Mercator) dünya haritası, MapLibre GL ---
 // Oyun bu haritada oynanır: sahalar, rakipler, korunan alanlar, gece-gündüz gölgesi ve hava katmanı. "3D yakından bak"
 // ve "Sinematik tur" istenince Cesium tabanlı 3D görünüm (globe3d.js) harita alanının üstündeki pencerede açılır;
@@ -30,6 +33,7 @@ import { siteCap, capMW } from "../rules.js";
 import { addRotors, spinRotors } from "./rotors.js";
 
 maplibregl.setWorkerUrl(workerUrl);
+maplibregl.addProtocol("atlas",atlasTile);
 
 // Güneş/rüzgâr potansiyel karoları (potential.js): pot://s/z/x/y veya pot://w/z/x/y
 const EMPTY_PNG=()=>Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="),c=>c.charCodeAt(0)).buffer;
@@ -235,20 +239,27 @@ function useFallback(fb){
 
 // Gece tarafı: Mercator satırlarıyla çizilen küçük bir görüntü; her pikselde güneşin yüksekliğinden karanlık hesaplanır
 // (+4° üstü aydınlık, −10° altı tam gece, arası yumuşak alacakaranlık). Yalnızca oyun saati değişince yeniden çizilir.
+let updatePlantMarker;
 const NW=256,NH=256,RAD=Math.PI/180;let nightCv=null;
 function drawNight(hour){
+  updateLights(map,hour);
   const g=nightCv.getContext("2d"),im=g.createImageData(NW,NH),px=im.data,d=CAL.decl*RAD,sd=Math.sin(d),cd=Math.cos(d),sub=(12-(hour-3))*15;
   const ch=new Float32Array(NW);for(let x=0;x<NW;x++)ch[x]=Math.cos(((x+0.5)/NW*360-180-sub)*RAD);
   for(let y=0;y<NH;y++){const la=Math.atan(Math.sinh(Math.PI*(1-2*(y+0.5)/NH))),a=Math.sin(la)*sd,b=Math.cos(la)*cd;
     for(let x=0;x<NW;x++){const el=Math.asin(Math.max(-1,Math.min(1,a+b*ch[x])))/RAD,t=Math.max(0,Math.min(1,(4-el)/14)),p=(y*NW+x)*4;
-      px[p]=2;px[p+1]=6;px[p+2]=18;px[p+3]=t*t*(3-2*t)*72;}}
+      px[p]=9;px[p+1]=35;px[p+2]=78;px[p+3]=t*t*(3-2*t)*122;}}
   g.putImageData(im,0,0);const src=map.getSource("night");src.play();requestAnimationFrame(()=>requestAnimationFrame(()=>src.pause()));
 }
 // Potansiyel katmanları gece gölgesinin üstünde, yer adlarının ve oyun işaretlerinin altında
 function addPotential(){
   ["s","w"].forEach(k=>{map.addSource("pot-"+k,{type:"raster",tiles:[`pot://${k}/{z}/{x}/{y}`],tileSize:256,minzoom:1,maxzoom:13});
     map.addLayer({id:"pot-"+k,type:"raster",source:"pot-"+k,layout:{visibility:potMode()===k?"visible":"none"},paint:{"raster-fade-duration":150,"raster-resampling":"linear"}},"labels-start");});
-  onPotChange(m=>["s","w"].forEach(k=>map&&map.getLayer("pot-"+k)&&map.setLayoutProperty("pot-"+k,"visibility",m===k?"visible":"none")));
+  function showPotential(m){
+    map.setPaintProperty("illustrated-atlas","raster-brightness-max",m==="off"?1:.55);
+    ["s","w"].forEach(k=>map&&map.getLayer("pot-"+k)&&map.setLayoutProperty("pot-"+k,"visibility",m===k?"visible":"none"));
+  }
+  if(potMode()!=="off")showPotential(potMode());
+  onPotChange(showPotential);
 }
 function addNight(){
   nightCv=document.createElement("canvas");nightCv.width=NW;nightCv.height=NH;
@@ -430,21 +441,22 @@ export async function initMap(){
   await initFlat();
 }
 async function initFlat(){
-  const mobile=innerWidth<600,end={center:[S.sel.lon,S.sel.lat-1],zoom:mobile?3.6:4.6};
-  map=new maplibregl.Map({container:"map",style:buildStyle(),fadeDuration:NO_GPU?0:300,center:reducedMotion.matches?end.center:[S.sel.lon-70,S.sel.lat-10],zoom:reducedMotion.matches?end.zoom:0.9,
+  const mobile=innerWidth<600,owned=!!S.sites[S.sel.id];
+  const end={center:[S.sel.lon,S.sel.lat-(owned?0:1)],zoom:owned?5.1:mobile?3.6:4.6};
+  const direct=owned||reducedMotion.matches;
+  map=new maplibregl.Map({container:"map",style:buildStyle(),fadeDuration:NO_GPU?0:300,center:direct?end.center:[S.sel.lon-70,S.sel.lat-10],zoom:direct?end.zoom:0.9,
     minZoom:0.6,maxZoom:16,renderWorldCopies:true,attributionControl:{compact:true},pixelRatio:flatRatio(gfx()),dragRotate:false,pitchWithRotate:false,touchPitch:false,maxPitch:0,clickTolerance:8,
     canvasContextAttributes:{antialias:gfx().msaa>1}});
   map.touchZoomRotate.disableRotation();
   // klavye: MapLibre'nin kendi ok tuşu kullanımı kapalı, ortak klavye denetimi (initMapKeys) kullanılır
   map.keyboard.disable();map.getCanvas().setAttribute("tabindex","-1");
-  // arazi verisi hiç gelmiyorsa (ör. önizleme) yakınlaşma sınırlanır: büyütülmüş bulanık görüntü gösterilmez
-  let demOk=false,demErr=0;
-  map.on("error",e=>{if(e.sourceId==="omt"&&!vectorOk)useFallback(true);
-    if(e.sourceId==="dem"&&!demOk&&++demErr===3)map.setMaxZoom(HD?11:8);});
-  map.on("data",e=>{if(e.sourceId==="dem"&&e.tile&&!demOk){demOk=true;map.setMaxZoom(16);}});
+  // Yerel çizim her yakınlaştırmada çalışır, DEM kesintisi zoom'u sınırlamaz.
+  map.on("error",e=>{if(e.sourceId==="omt"&&!vectorOk)useFallback(true);});
   // başarılı yükleme TileJSON'dan katman listesi gelmesiyle anlaşılır (başarısız yüklemede de "loaded" olur)
   map.on("sourcedata",e=>{if(e.sourceId==="omt"&&!vectorOk&&e.sourceDataType==="metadata"&&map.getSource("omt").vectorLayerIds){vectorOk=true;useFallback(false);}});
-  await new Promise(r=>map.once("load",r));
+  // Dış sunuculardan gelen tüm karoları beklemek, bağlantı yavaşken
+  // oyuncunun kendi sahasını da geciktirir. Yerel katmanlar için stil yeterli.
+  await new Promise(r=>map.once("style.load",r));
   // atıf kutusu kapalı başlasın (dar ekranda haritanın altını kapatmasın); ⓘ ile açılır
   // (kaynaklar değiştikçe kendiliğinden yeniden açılır; kullanıcı ⓘ'ye basmadıkça kapalı tutulur)
   const att=document.querySelector("#map .maplibregl-ctrl-attrib");
@@ -453,14 +465,17 @@ async function initFlat(){
     new MutationObserver(close).observe(att,{attributes:true,attributeFilter:["class","open"]});close();}
   // vektör kaynağı birkaç saniyede gelmezse yerel adlarla devam et
   if(ONLINE)setTimeout(()=>{if(!vectorOk)useFallback(true);},8000);
-  addNight();addPotential();addGameLayers();initWeatherLayer(map);pulseLoop();map.on("zoomend",syncFacilities);map.on("zoom",rescaleFacilities);
+  addNight();addLights(map);addPotential();addGameLayers();
+  initExplore(map,goTo);
+  updatePlantMarker=initPlantMarker(map,FAC_Z,selectSite);
+  initWeatherLayer(map);pulseLoop();map.on("zoomend",syncFacilities);map.on("zoom",rescaleFacilities);
   map.on("click",onClick);
   // gerçek santraller: görünen ülkelerin dosyaları görünüme göre yüklenir
   const realView=()=>{const b=map.getBounds(),c=map.getCenter();setRealView({w:b.getWest(),s:b.getSouth(),e:b.getEast(),n:b.getNorth(),z:map.getZoom(),lat:c.lat,lon:c.lng});};
   map.on("moveend",realView);realView();
   ["rivals","sites","realpl"].forEach(l=>{map.on("mouseenter",l,()=>map.getCanvas().style.cursor="pointer");map.on("mouseleave",l,()=>map.getCanvas().style.cursor="");});
   ready=true;onGfx(applyGfx);applyGfx(gfx());drawMap();setGameClock(S.hour);
-  if(!reducedMotion.matches)map.flyTo({...end,duration:4500,curve:1.6,essential:false});
+  if(!direct)map.flyTo({...end,duration:4500,curve:1.6,essential:false});
   if(new URLSearchParams(location.search).has("fps"))fpsMeter();
   if(new URLSearchParams(location.search).has("perf"))import("./perfprobe.js").then(m=>m.probeFlatMap(map)); // ?perf=1: karo süreleri
   if(import.meta.env.DEV){window.__map=map;}
@@ -484,6 +499,7 @@ export function drawMap(){
   renderMySites(focusSite);
   if(!ready)return;
   if(mk){mk.draw();return;}
+  updatePlantMarker?.();
   let live=false;
   setSrc("sites",fc(Object.entries(S.sites).map(([id,o])=>{
     const mix=techMix(id),top=mix[0],sec=secondOf(mix),mw=siteMW(id),st=plantStatus(id);

@@ -14,6 +14,7 @@ const out=process.env.WATTLAS_SCREENSHOTS;
     const shot=async n=>{if(out)await p.screenshot({path:out+"/"+n+".png",animations:"disabled"});};
     const load=async u=>{await p.goto(u,{waitUntil:"domcontentloaded"});await p.waitForSelector("#mission .mtitle");};
     await load(url);
+    await p.click('[data-launch="custom"]');
     assert.equal(await p.locator(".first-lang").textContent(),"English");
     await p.fill('input[name="name"]',"Deniz");await p.fill('input[name="company"]',"Günebakan");
     await p.click("#profileDlg button.pri");

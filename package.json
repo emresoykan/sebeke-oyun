@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "test": "node scripts/test_finance.mjs",
-    "test:smoke": "node scripts/test_all.cjs --only strategy,onboarding,i18n",
+    "test:smoke": "node scripts/test_all.cjs --only strategy,onboarding,i18n,firstproject",
     "test:game": "node scripts/test_all.cjs",
     "build": "vite build",
     "build:preview": "CESIUM_LITE=1 VITE_LEAGUE_DEMO=1 VITE_RELIEF_HD=1 vite build --base=./",

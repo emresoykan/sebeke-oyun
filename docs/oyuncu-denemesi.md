@@ -1,10 +1,10 @@
 # Wattlas oyuncu denemesi
 
-Bu form beş kısa oturum için hazırlanmıştır. Sonuç alanlarını yalnızca gözlemlerle doldur. Aynı oyun sürümünü ve Türkiye senaryosunu kullan. Enerji sektöründe çalışan ve oyunu ilk kez gören katılımcılara yer ver. Oyuncudan takma ad kullanmasını iste. Kişisel bilgi toplama.
+Bu form beş kısa oturum için hazırlanmıştır. Sonuç alanlarını yalnızca gözlemlerle doldur. Her denemede aynı sürümde, yeni bir tarayıcı profiliyle normal oyunu aç. Türkiye senaryosu doğrudan haritada başlar. Enerji sektöründe çalışan ve oyunu ilk kez gören katılımcılara yer ver. Oyuncudan takma ad kullanmasını iste. Kişisel bilgi toplama.
 
 ## Uygulama
 
-1. Şirket formundan başlayarak oyuncudan ilk elektriğini satmasını iste. Form açıldığında süreyi başlat, ilk satış kartı geldiğinde durdur. Yardım gerekirse önce takıldığı adımı kaydet.
+1. Oyuncudan ilk elektriğini satmasını iste. Saha seçimi açıldığında süreyi başlat, ilk satış kartı geldiğinde durdur. Seçtiği yolu ve araziye ödeme yapmadan önce kalan nakdi anlayıp anlamadığını kaydet. Yardım gerekirse önce takıldığı adımı kaydet.
 2. Oyuncudan bir yatırımı geri alıp yeniden kurmasını iste. Görev doğru noktaya dönüyor mu ve ödülü iki kez alıyor mu gözle.
 3. Oyuncu iki aday sahayı karşılaştırsın ve ikinci yatırımını seçsin. Tercihini hangi veriye dayandırdığını kendi sözleriyle anlatmasını iste.
 4. Bir kredi ödemesi içeren günlük raporu aç. Faaliyet sonucu pozitifken bakiyenin nasıl azalabileceğini sor. Faiz ve anapara ile diğer hareketleri bulabildiğini kaydet.

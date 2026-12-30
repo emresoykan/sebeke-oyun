@@ -40,7 +40,7 @@ function formHtml(P){
     <div class="pact">${P?`<button value="cancel" formnovalidate>${T("Vazgeç","Cancel")}</button>`:""}<button class="pri" value="ok">${P?T("Kaydet","Save"):T("Başla","Start")}</button></div>
   </form>`;
 }
-function openForm(P){
+function openForm(P,back){
   const d=dlg();d.innerHTML=formHtml(P);
   const f=d.querySelector("form");
   if(!P){
@@ -49,6 +49,13 @@ function openForm(P){
       if(draft)for(const key of ["name","company","color","spec"])f.elements.namedItem(key).value=draft[key]||"";
       sessionStorage.removeItem("wattlas-form");
     }catch{}
+    if(back){
+      const b=document.createElement("button");
+      b.type="button";
+      b.textContent=T("Saha seçimine dön","Back to sites");
+      b.onclick=()=>{d.close();onCreated=null;back();};
+      f.querySelector(".pact").prepend(b);
+    }
     f.querySelector(".first-lang").onclick=()=>{
       try{sessionStorage.setItem("wattlas-form",JSON.stringify(Object.fromEntries(new FormData(f))));}catch{}
       const lang=EN?"tr":"en",url=new URL(location.href);
@@ -102,9 +109,15 @@ function openView(){
 }
 
 // Başlıktaki rozet profili açar; profil yoksa şirket kurma formu açılır ve oyun form doldurulunca başlar
-export function initProfile(start){
+export function initProfile(start,offer){
   document.getElementById("profileBtn").onclick=()=>openView();
-  dlg().addEventListener("click",e=>{if(e.target===dlg()&&getProfile())dlg().close();}); // dışına tıklayınca kapat
+  dlg().addEventListener("click",e=>{if(e.target===dlg()&&!dlg().classList.contains("launch")&&getProfile())dlg().close();}); // dışına tıklayınca kapat
   renderProfileChip();
-  if(getProfile())start();else{onCreated=start;openForm(null);}
+  const custom=back=>{onCreated=start;openForm(null,back);};
+  const choose=()=>offer?.(dlg(),()=>{renderProfileChip();start();},()=>custom(choose));
+  let draft=false;
+  try{draft=!!sessionStorage.getItem("wattlas-form");}catch{}
+  if(!getProfile()&&draft){custom(choose);return;}
+  if(choose())return;
+  if(getProfile())start();else custom();
 }

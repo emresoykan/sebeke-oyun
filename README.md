@@ -12,6 +12,14 @@ npm run preview  # derlemeyi yerelde sun
 npm run build:preview  # dosya sayısı sınırlı yerler için hafif derleme (göreli yollar, az Cesium varlığı)
 ```
 
+### İlk santralim
+
+Yeni bir normal oyunda haritadan ya da kartlardan **Konya · Güneş** ile **Balıkesir · Rüzgâr** arasında seçim yap. 5 MW için toplam yatırım ve görev ödülleri eklenmeden kalan nakit hemen değişir. İnceleme ekranından geri dönmek ücretsizdir.
+
+Araziyi alıp başvurduğunda oyun izin süresini hızlandırır. Onaydan sonra standart santrali kurabilir veya ekipmanı kendin seçebilirsin. Otomatik akış ilk satışta ve gün sonu raporunda durur. Raporu kapattığında dünya haritasında kendi sahanı görürsün. **Devam et** düğmesine dokunana kadar saat bekler. İzin veya kurulum sırasında yenilersen kayıtlı projeden devam edersin.
+
+**Serbest oyna** dünya haritasını doğrudan açar. Hızlı başlangıç ve serbest oyun, Ufuk Enerji ve Mühendis uzmanlığını kullanır. **Şirketini özelleştir** ile ad, renk ve uzmanlığı kendin seçebilirsin. Kayıtlı şirketler ve senaryolar kendi oyunlarına döner.
+
 ### Yatırım planı ve kariyer
 
 - **Piyasa → Sahalar** bölümünde haritadan iki aday ekle. Her aday için 5 MW standart GES veya kara RES seç. Karşılaştırma bugünün saatlik hava ve fiyatlarına, güncel izin ve kredi koşullarına dayanır. Garanti bittikten sonraki kazancı ve fiyatın %25 düşmesinin etkisini ayrı gösterir.
@@ -28,7 +36,7 @@ Node.js 22 ve `npm ci` ile bağımlılıkları kur. Tarayıcı kontrolleri için
 | Komut | Kapsam |
 | --- | --- |
 | `npm test` | Tarayıcısız finans, kayıt, haftalık başlangıç ve senaryo kuralları |
-| `npm run test:smoke` | İki dilde mobil ekranlar, eğitim, kayıt, geri alma ve yatırım işlemleri |
+| `npm run test:smoke` | İlk santral, serbest başlangıç, iki dilde mobil ekranlar, eğitim, kayıt, geri alma ve yatırım işlemleri |
 | `npm run test:game` | Ana oyun testleri |
 | `node scripts/test_all.cjs --only seasons` | 42 günlük yarış ve Türkiye’de kredili ve kredisiz 120 gün |
 | `node scripts/test_all.cjs --only tap,closeview,wxfx,dark,sitemodel` | Harita, dokunma ve görsel kontroller |
@@ -89,7 +97,10 @@ Anahtar istemci tarafında çalıştığı için derlenmiş JavaScript'te görü
 | `src/cloud.js`, `src/ui/cloud.js` | Bulut kayıt: kurtarma kodu, otomatik eşitleme, kodla yükleme; Ayarlar'daki bölüm |
 | `src/mods.js` | Olaylardan gelen geçici etkiler (fiyat, üretim, sabit fiyat, prim, maliyet, arıza riski) |
 | `src/ui/mission.js`, `src/ui/eventcard.js`, `src/ui/fx.js` | Görev çubuğu, olay kartı penceresi, bildirim balonları, kutlama ve ses |
-| `src/ui/profile.js` | Başlıktaki profil rozeti, ilk açılışta şirket kurma formu, profil penceresi |
+| `src/ui/profile.js` | Başlıktaki profil rozeti, şirket kurma formu, profil penceresi |
+| `src/ui/firstProject.js`, `projectMap.js`, `project.css` | İlk proje, Türkiye haritası ve kayıtlı adımlardan devam |
+| `src/atlas/` | Kıyı ve su verisi, manzara renkleri, yerel çizimler, harita karoları ve çizim işçisi |
+| `src/ui/atlas.js`, `atlasMotion.js`, `explore.js`, `world.css` | Şehir ışıkları, seçili santral, hareketli deniz, Keşfet ve ana ekran düzeni |
 | `src/ui/map.js` | Düz dünya haritası (MapLibre GL): sahalar, rakipler, seçim, korunan alanlar, gece gölgesi, tıklama, açılış uçuşu; 3D pencereyi açar |
 | `src/ui/siteicons.js` | Saha işareti glifleri (RES türbin, GES güneş, HES damla …): düz harita görüntüsü, Apple haritası ve lejant için ortak SVG yolları, zemine göre glif rengi |
 | `src/ui/mapstyle.js` | Harita stili: kabartmalı zemin görüntüleri, OpenFreeMap vektör katmanları, arazi gölgesi, yer adları, yedek katmanlar |
@@ -132,7 +143,7 @@ Anahtar istemci tarafında çalıştığı için derlenmiş JavaScript'te görü
 
 ## Oyuncu profili ve ekipman
 
-İlk açılışta oyuncu şirketini kurar: ad, şirket adı, renk ve uzmanlık. Uzmanlık oyunun bir mekaniğini hafifletir:
+Başlangıçta şirketini özelleştiren oyuncu adını, şirket adını, rengini ve uzmanlığını seçer. Her uzmanlık bir avantaj sağlar.
 
 | Uzmanlık | Etkisi |
 |---|---|
@@ -159,7 +170,7 @@ Ekonomi aynı parayla daha çok MW kurdurur; premium 40 MW'lık saha sınırınd
 - **Mobil:** Harita ekranı doldurur, sayfa kaymaz. Panel alttan açılan bir karttır: kapalıyken yalnızca sekmeler görünür, seçim yapılınca yarıya açılır, tutamağa dokunarak veya sürükleyerek büyütülür/küçültülür. Kart açıkken haritaya ilk dokunuş seçimi değiştirmez, yalnızca kartı küçültür. Seçilen nokta kartın altında kalırsa harita kendiliğinden kayar. Kapalı kartın tutamağında seçili yerin özeti (arazi tipi, en yakın şehir, fiyat ya da sahanın gücü ve izin durumu) görünür. Arazi satın alma ve izin düğmesi kartın altına yapışıktır (masaüstünde de panelin altına yapışır; geri alma kutusu düğmeyi aşağı itmez). Görev açıklaması iki satır görünür; dokununca tamamı açılır.
 - **Sekmeler:** Saha (Sahalarım listesi, seçili nokta/saha paneli), Piyasa (fiyat/üretim grafiği, GÖP masası, lig, hedef), Rapor (gün sonu raporu, bildirimler), Ayarlar (hava katmanı, grafik, ses, sözlük, sürüm notları, "Yeniden başla").
 - **Harita düğmeleri:** Yer ara, potansiyel haritası, yakınlaştır, uzaklaştır, sıradaki sahama git, lejant ve (destekleyen tarayıcıda) tam ekran. İşaretlerin çevresinde 44 piksellik görünmez dokunma alanı vardır; boş haritada dokunulan yerin 16 piksel çevresindeki en yakın işaret seçilir.
-- **Zaman:** Saat ilk arazi alınana kadar işlemez. Başlıktaki düğmeler duraklatır; hız için yan yana üç düğme var (1x, 3x, 8x; seçili olan koyu ve ekran okuyucuya "basılı" bildirilir; klavye: 1, 3, 8).
+- **Zaman:** Saat ilk arazi alınana kadar işlemez. Başlıktaki düğmeler duraklatır; hız için yan yana üç düğme var (1x, 3x, 8x; seçili olan sarı ve ekran okuyucuya "basılı" bildirilir; klavye: 1, 3, 8).
 - **Klavye:** Boşluk duraklat/devam, 1/3/8 hız, / yer ara, Esc mobil kartı küçültür (3D görünüm açıksa onu kapatır). Kısayollar bir düğmeye tıkladıktan sonra da çalışır; odak bir düğmedeyken boşluk o düğmeye basar.
 - **Klavyeyle nokta seçme:** Haritaya Tab ile gelinince ortada bir nişangâh ve kısa ipucu çıkar. Oklar haritayı kaydırır (Shift ile daha hızlı), + / − yakınlaştırır, Enter ortadaki noktayı seçer (panel açılır; kendi sahan seçiliyken "tekrar Enter" koruması geçerli). Klavye modu yalnızca haritaya klavyeyle gelinince açılır; fareyle tıklayınca kapanır, boşluk her zaman oyunu duraklatır. İpucu çubuğu ilk 5 saniye görünür. Kaydırma bitince imlecin yeri (ülke, arazi tipi, en yakın şehir) ekran okuyucuya bildirilir. Klavye modunda bu tuşlar haritanın kendi tuş işleyicisine gitmez; boşluk, 1/3/8 ve / çalışmaya devam eder.
 - **Bildirim balonları:** Haritanın üst kenarında çıkar (masaüstünde sağ üst, mobilde ortada); başlığı, nakdi, görev kartını ve paneli kapatmaz. Ekranda masaüstünde en fazla iki, mobilde bir balon kalır.
@@ -582,7 +593,13 @@ Belirteç kurulumu (Apple Developer Program üyeliği gerekir; ücretsiz kota Ap
 3. Belirteci kopyalayıp GitHub'da Settings → Secrets and variables → Actions → New repository secret: ad `MAPKIT_TOKEN`. Belirteç alan adına kısıtlı olduğu için sayfaya gömülür; yine de sohbet veya depoya yazılmaz.
 4. main'e bir sonraki yayında Ayarlar ▸ Harita düğmesi görünür ve Apple haritası seçilebilir. Yerel geliştirmede `.env.local` içine `VITE_MAPKIT_TOKEN=...` yazılabilir (belirtecin alan adı listesine `localhost` eklenmişse).
 
-Oyun düz bir dünya haritasında (Web Mercator, MapLibre GL) oynanır; görünüm koyu temalı dünya haritalarından örnek alındı: derinliğe göre gölgelenmiş koyu lacivert denizler, mavimsi yeşil kabartmalı kara, gri-haki çöller, mavimsi gri buz. Uzak planda ülke sınırı ve ülke adı yoktur; kıta adları aralıklı büyük harfle, okyanus ve deniz adları italik açık maviyle yazılır. Sınırlar ve ülke adları yakınlaştıkça soluk olarak belirir, şehirler büyüklüğüne göre sırayla gelir. Bu zemin oyunla gelen iki görüntüdür (dünya ~2,4 km/piksel, Türkiye ve çevresi ~300 m/piksel; `scripts/build_relief.py`), bu yüzden harita sunucusuna ulaşılamasa da harita çalışır. Çevrimiçiyken yakınlaştıkça zemin AWS arazi verisinden (terrarium, ~13. yakınlığa kadar) yeniden renklendirilir: deniz derinliği lacivert tonlarıyla, karada yükseklik renkle ve kabartma gölgesiyle; denizde gölge yumuşatılır. Ayrıca [OpenFreeMap](https://openfreemap.org) vektör katmanları (kıyı ve göller, nehirler, otoyol ve yollar, şehir ve kasaba adları; Türkçe ad varsa o) eklenir. Vektör katmanları yüklenemezse oyunun kendi ülke adları, şehirleri ve sınırları gösterilir. Arazi verisine hiç ulaşılamazsa yakınlaşma sınırlanır (bulanık büyütme gösterilmez).
+### Çizimli dünya haritası
+
+Varsayılan 2B harita MapLibre GL ile Web Mercator üzerinde çalışır. Sağ üstteki **Keşfet** menüsünden 16 durağa gidebilir, oklarla gezebilir ve **Seçime dön** ile seçili konuma dönebilirsin. Keşif seçimi değiştirmez. Oyun saati açıksa işlemeyi sürdürür. Bir yatırım için istediğin noktaya dokun ve arazi bilgilerine bak.
+
+Dünya genelinde 17 farklı manzara paleti kullanılır. Dağ, orman, çöl, nehir ve göl çizimleri yakınlaştırma düzeyine göre ayrıntılanır. Simgeler temsili çizimlerdir. Yatırım ve izin kurallarını, enerji verimini ve kapasiteyi değiştirmezler. Uygun ölçekte seçili güneş veya rüzgâr santrali büyüdükçe yeni panel sıraları veya türbinler görünür. Yakındaki şehre uzanan hat da temsili bir üretim göstergesidir. Gece şehir ışıkları enlem, boylam, mevsim ve oyun saatine göre yanar. Hareketi azalt seçeneği dalgaları, türbin animasyonlarını ve hat üzerindeki hareketi durdurur.
+
+İlk karede iki hafif WebP gösterilir. Arkasından haritanın görünen bölümleri tarayıcıda çizilir. Çizim için gereken Natural Earth kıyı, göl ve nehir verileri oyunla birlikte gelir. Türkiye kıyılarında oyunla aynı ayrıntılı veri kullanılır. Çizim ayrı bir iş parçacığında çalışır, desteklenmeyen tarayıcılarda ana iş parçacığına geçer. Yakın planda bağlantı varsa AWS arazi gölgeleri ve [OpenFreeMap](https://openfreemap.org) yol, yapı ve yer adı katmanları da görünür. İnternet bağlantısı yoksa yerel sınırlar, ülke ve şehir adları kullanılır. İsteğe bağlı Apple Haritalar ve 3B görünümler kendi harita stillerini korur.
 
 **Harita yükleme (30.10.2026).** Yakınlaşınca ve yer değiştirince beklenen şey ayrıntı karolarıdır (zemin her zaman vardır). Üç değişiklik:
 - **Yükseklik verisi bir kademe kaba** (`tileSize` 512, `src/ui/mapstyle.js`): 256 piksellik AWS karoları 512 sayılır, aynı görünüm için ~2–3 kat az karo indirilir. Bedeli: kabartma gölgesi özellikle bölge görünümünde (~9. yakınlık) daha yumuşak. Yalnızca yakın planda sınırlamak (en ince kademe 12 veya 11) de denendi: veri tasarrufu küçük kaldı (12'de ~%10), 11 yakın planda dağları belirgin bulanıklaştırdı.
@@ -628,7 +645,9 @@ Kayıt anahtarı `sebeke-world-v3`. Kare tabanlı eski sürümün kayıtları (`
 pip install pillow numpy
 python3 scripts/build_geo.py                      # Natural Earth'ten src/data/*.json
 python3 scripts/build_coast_tr.py                 # Türkiye çevresi ayrıntılı kıyı (Natural Earth 1:10m; src/data/coast-tr.json)
-python3 scripts/build_relief.py                   # düz haritanın kabartmalı zemini (AWS Terrain Tiles, ~300 karo indirir)
+python3 scripts/build_atlas.py                    # public/data/atlas.bin, Natural Earth 1:50m ve yerel Türkiye kıyıları
+node scripts/build_atlas_previews.cjs             # Vite açıkken atlas-world.webp ve atlas-tr.webp üretir
+python3 scripts/build_relief.py                   # eski kabartma dokuları (AWS Terrain Tiles, ~300 karo indirir)
 python3 scripts/build_relief_hd.py                # önizleme için Türkiye ayrıntılı karoları (public/relief-hd, depoya eklenmez; ~1.600 karo indirir)
 pip install numcodecs
 python3 scripts/build_resource.py                 # güneş/rüzgâr kaynak ızgarası (NASA POWER, AWS Open Data; src/data/resource.js, ~270 KB)

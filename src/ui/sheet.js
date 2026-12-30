@@ -36,6 +36,7 @@ export function initSheet(opts={}){
   const grip=document.getElementById("grip");
   // tutamak: dokununca bir sonraki duruma geçer; dikey sürükleme yukarı büyütür, aşağı küçültür
   let y0=null,moved=false;
+  grip.addEventListener("click",e=>{if(e.detail===0)setSheet(STATES[(STATES.indexOf(sheetState())+1)%STATES.length]);});
   grip.addEventListener("pointerdown",e=>{y0=e.clientY;moved=false;grip.setPointerCapture(e.pointerId);});
   grip.addEventListener("pointermove",e=>{if(y0!=null&&Math.abs(e.clientY-y0)>12)moved=true;});
   grip.addEventListener("pointerup",e=>{if(y0==null)return;const dy=e.clientY-y0,i=STATES.indexOf(sheetState());y0=null;

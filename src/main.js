@@ -8,6 +8,7 @@ import { resumeEvent } from "./events.js";
 import { initMap, drawMap, initMap3DUI, initMapEngine } from "./ui/map.js";
 import { renderPanel } from "./ui/panel.js";
 import { render, renderLog, renderReport, drawChart } from "./ui/hud.js";
+import { offerProject } from "./ui/firstProject.js";
 import { initProfile } from "./ui/profile.js";
 import { PROFILE_KEY } from "./profile.js";
 import { skipDone, checkMissions, restoreTutorialStep } from "./missions.js";
@@ -52,7 +53,7 @@ initSound(document.getElementById("soundBtn"));initAmbient();initGfxToggle(docum
 const pauseBtn=document.getElementById("pauseBtn"),speedBtns=[...document.querySelectorAll(".speedgrp [data-sp]")];
 const ICON={pause:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>',
   play:'<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M4 2.2v11.6a.6.6 0 0 0 .9.5l9.2-5.8a.6.6 0 0 0 0-1L4.9 1.7a.6.6 0 0 0-.9.5z" fill="currentColor"/></svg>'};
-function setPaused(v){paused=v;S.paused=v;if(v)save();pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.setAttribute("aria-label",paused?T("Devam et","Resume"):T("Duraklat","Pause"));loop();}
+function setPaused(v){paused=v;S.paused=v;if(v)save();pauseBtn.innerHTML=paused?ICON.play:ICON.pause;pauseBtn.setAttribute("aria-pressed",String(paused));pauseBtn.setAttribute("aria-label",paused?T("Devam et","Resume"):T("Duraklat","Pause"));loop();renderMission();}
 // hız: üç ayrı düğme (1x, 3x, 8x); seçili olan basılı görünür (aria-pressed)
 function setSpeed(v){speed=v;speedBtns.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sp===v)));loop();}
 pauseBtn.onclick=()=>setPaused(!paused);pauseBtn.innerHTML=ICON.pause;
@@ -119,7 +120,18 @@ window.addEventListener("sebeke:select",()=>{if(inTutorial()&&!ob().pick&&!S.sel
 window.addEventListener("resize",drawChart);
 
 // ilk açılışta oyun, oyuncu şirketini kurduktan sonra başlar
-window.addEventListener("sebeke:saveerror",()=>toast(T("Oyun kaydedilemedi","Game not saved"),T("Ayarlar’dan kaydını indir ve depolama alanını kontrol et.","Download a save from Settings and check your storage."),"neg"));
+window.addEventListener("sebeke:saveerror",()=>toast(T("Oyun kaydedilemedi","Game not saved"),T("Ayarlar’dan kaydını indir ve depolama alanını kontrol et.","Download a save from Settings and check your storage."),"neg save-error"));
 window.addEventListener("pagehide",()=>save(true));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(true);});
-setS(load());if(S.mi==null){S.mi=0;skipDone();}restoreTutorialStep();initHelp();initInstall(document.getElementById("installBtn"));resumeDay();initPlanner();renderMission();initMap();drawMap();renderPanel();renderLog();renderReport();render();initTicker();initProfile(()=>{if(S.challenge?.result){window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}));return;}if(S.over){showLose();return;}setPaused(!!S.paused);initGuide();resumeTender();resumeEvent();openDesk(false,true);initLeague();initFirstSale();});
+setS(load());
+if(S.mi==null){S.mi=0;skipDone();}
+restoreTutorialStep();
+initHelp();initInstall(document.getElementById("installBtn"));resumeDay();initPlanner();
+renderMission();drawMap();renderPanel();renderLog();renderReport();render();initTicker();
+initProfile(()=>{
+  initMap();
+  if(S.challenge?.result){window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}));return;}
+  if(S.over){showLose();return;}
+  setPaused(!!S.paused);
+  initGuide();resumeTender();resumeEvent();openDesk(false,true);initLeague();initFirstSale();
+},offerProject);
