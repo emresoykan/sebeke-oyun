@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {dayNet,instalment,projectCash,closeLedger,contractDifference,imbalance,compareDay,variableMWh} from "../src/economy.js";
 import {snapshot,validDay,validGame,replaceEntries} from "../src/checkpoint.js";
 import {useSequences,draw} from "../src/random.js";
-import {newChallenge,weekId,finishDay} from "../src/modes.js";
+import {newChallenge,weekId,finishDay,matchesSlot} from "../src/modes.js";
 
 test("Gün sonu hareketleri ve kredi sonrası bakiye",()=>{
   const net=dayNet({R:{ges:260.21},opex:60,bNet:0,fee:5,imb:3});
@@ -80,4 +80,18 @@ test("Hafta sınırı UTC, senaryo sonucu yalnızca bir defa hesaplanır",()=>{
   assert.equal(s.challenge.result.success,true);
   assert.equal(s.challenge.result.loanCost,6);
   assert.equal(s.challenge.result.curtailed,4);
+});
+
+test("Senaryo yedekleri ana oyundan ve birbirinden ayrılır",()=>{
+  assert.ok(matchesSlot({},null));
+  for(const kind of ["turkey","weekly"]){
+    const c=newChallenge(kind,new Date("2026-12-30T00:00:00Z"));
+    const s={challenge:c,dayNo:4,seed:c.seed};
+    assert.ok(matchesSlot(s,kind));
+    assert.ok(!matchesSlot(s,null));
+    assert.ok(!matchesSlot({},kind));
+    assert.ok(!matchesSlot(s,kind==="weekly"?"turkey":"weekly"));
+    assert.ok(!matchesSlot({...s,dayNo:c.days+1},kind));
+    assert.ok(!matchesSlot({...s,seed:c.seed+1},kind));
+  }
 });

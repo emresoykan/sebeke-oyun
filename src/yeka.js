@@ -58,11 +58,21 @@ function award(k,s,bid,y){
   return {id,cap,fee};
 }
 
+// Bekleyen ihaleyi aynı teknoloji ve aynı sahayla geri aç.
+export function resumeTender(){
+  const p=S.pendingTender;
+  if(!p)return;
+  const site=["res","ges"].includes(p.k)&&Number.isInteger(p.site)&&YEKA[p.k].sites[p.site];
+  if(p.day!==S.dayNo||!site){delete S.pendingTender;return;}
+  yekaCard(p.k,rnd,site);
+}
+
 // kart: yılın yarışması (yalnızca bir kez); çıkmazsa false
-export function yekaCard(k,random=rnd){
+export function yekaCard(k,random=rnd,site=null){
   const rnd=random;
   k??=rnd()<0.5?"res":"ges";
-  const y=CAL.date.getUTCFullYear(),s=pickSite(k,rnd);if(!s)return false;
+  const y=CAL.date.getUTCFullYear(),s=site??pickSite(k,rnd);if(!s)return false;
+  S.pendingTender={day:S.dayNo,k,site:YEKA[k].sites.indexOf(s)};
   const [nm,mw]=s,cap=yekaCap(mw),P=yekaPrice(k),T=YEKA[k],merchD=Math.round(T.merch*ECON_YEAR),fixD=Math.round(YEKA.years*ECON_YEAR);
   const real=T.ec*10*YEKA.eur,avg=D.T?D.T.avg:null,title=`YEKA ${T.n}-${y}: ${nm}`;
   const text=TL(`Bakanlık ${nm} için ${mw} MWe'lık bir ${k==="res"?"rüzgâr":"güneş"} sahası ve şebeke bağlantı kapasitesi tahsis ediyor (oyunda ${cap} MW). Teklifler 5,50 €c/kWh tavandan iner; 2026'da bütün yarışmalar taban fiyatta (${trn(T.ec,2)} €c/kWh) kapandı, kazananı MW başına katkı payı belirledi. Kazanırsan izni hazır sahayı alırsın (bağlantı kontenjanına sayılmaz): ${T.merch} ekonomik yıl (~${merchD} gün) serbest piyasada satarsın, sonra ${YEKA.years} yıl (~${fixD} gün) ${trn(P)} $/MWh sabit fiyat${avg!=null?`; bugün Türkiye ortalaması ${trn(avg)} $/MWh`:""}.${y>2026?" Koşullar 2026 yarışmalarındaki gibi varsayıldı.":""}`,
@@ -78,7 +88,7 @@ export function yekaCard(k,random=rnd){
       news("📰",TL(`${title}: yarışmayı ${r} bin €/MW katkı payıyla bir rakip kazandı.`,`${title}: a rival won the tender with a contribution fee of ${r} thousand €/MW.`),"event");
       return TL(`Kaybettin: rakip ${r} bin €/MW teklif etti. Katkı payı ödenmedi.`,`You lost: the rival bid ${r} thousand €/MW. No contribution fee was paid.`);}};});
   opts.push({l:TL("Katılma","Don't take part"),e:TL("Değişiklik yok.","No change."),run:()=>TL("Bu yılki YEKA yarışmasına girmedin.","You did not enter this year's YEKA tender.")});
-  showEvent({tag:TL("Yarışma","Tender"),title,text,learn,opts},i=>{const r=opts[i].run();addLog(`${title}: ${opts[i].l}. ${r}`);save();
+  showEvent({tag:TL("Yarışma","Tender"),title,text,learn,opts},i=>{delete S.pendingTender;const r=opts[i].run();addLog(`${title}: ${opts[i].l}. ${r}`);save();
     window.dispatchEvent(new CustomEvent("sebeke:yeka"));return r;});
   return true;
 }

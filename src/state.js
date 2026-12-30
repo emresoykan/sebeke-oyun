@@ -2,7 +2,7 @@
 // S: kalıcı oyun durumu (localStorage), D: günlük simülasyon verisi (checkpoint.js).
 // ES modül bağlamaları dışarıdan yeniden atanamadığı için atamalar setS/setD ile yapılır.
 // S.sites: satın alınan sahalar (id -> konum, arazi bilgisi, izin durumu); S.sel: seçili nokta {id, lat, lon}.
-import { mode, slot, newChallenge } from "./modes.js";
+import { mode, slot, newChallenge, matchesSlot } from "./modes.js";
 import { SAVE_KEY as NORMAL_SAVE, REG, TECH, MARKETS, START_MONEY, START_TOPUP } from "./config.js";
 import { describe, placeName } from "./world.js";
 import { landTR, coastKmTR, nearestValid, SHORE_KM } from "./coasttr.js";
@@ -82,7 +82,7 @@ function migrate(o){o.plants.forEach(p=>{if(!p.q)p.q="std";});if(!o.topup1){o.mo
 let frozen=false;
 // Kayıt dosyası yüklenirken sayfa yenilenene kadar mevcut durum kaydın üzerine yazılmaz
 export const gameSnapshot=()=>snapshot(S,D);
-export const canLoad=state=>validGame(state,TECH) && (state.challenge?.kind??null)===mode &&
+export const canLoad=state=>validGame(state,TECH) && matchesSlot(state,mode) &&
   (!state.checkpoint||validDay(state,MARKETS));
 export function replaceGame(state,extras=[]){
   if(!canLoad(state))return false;

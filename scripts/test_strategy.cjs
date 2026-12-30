@@ -52,6 +52,10 @@ const out=process.env.WATTLAS_SCREENSHOTS;
     await close();
     const before=await p.evaluate(()=>{
       const {st,a,sim}=game,s=st.S;s.sel={id:null,lat:38.1,lon:32.6};a.buyLand();
+      const paid=s.money;
+      a.undoLast();
+      if(s.mi!==1||Object.keys(s.sites).length)throw Error("land undo");
+      a.buyLand();if(s.money!==paid||s.mi!==2)throw Error("duplicate land reward");
       const id=s.sel.id;a.applyPermit(id);
       for(let h=0;h<48;h++)sim.tick();
       a.build(id,"ges");const cash=s.money;
@@ -68,6 +72,23 @@ const out=process.env.WATTLAS_SCREENSHOTS;
     assert.equal(before.hour,16);
     assert.equal(before.checkpoint.data.st.fee,40);
     assert.ok(before.checkpoint.data.st.E.ges>0);
+    await p.evaluate(async()=>{
+      const {openDesk}=await import("/src/ui/desk.js");
+      openDesk(true);
+      document.querySelector('#deskDlg input[value="std"]').click();
+      const slider=document.querySelector("#ratio");
+      slider.value="70";slider.dispatchEvent(new Event("input"));
+      const {st}=game,actual=st.S.desk;
+      if(actual.fc!=="pre"||actual.ratio!==1||!document.getElementById("ratioV").textContent.includes("70"))
+        throw Error("draft applied before submission");
+      if(JSON.stringify(st.S.plants[0].cm)!==JSON.stringify(JSON.parse(localStorage.getItem("sebeke-world-v3")).plants[0].cm))
+        throw Error("draft overwrote bid");
+      document.querySelector('#deskDlg input[value="pre"]').click();
+      slider.value="100";slider.dispatchEvent(new Event("input"));
+      document.querySelector("#deskGo").click();
+    });
+    assert.equal(await p.evaluate(()=>game.st.S.money),before.money);
+    console.log("✓ Teklif taslağı kayıtlı teklifi değiştirmedi, ikinci kez ücret alınmadı");
     await Promise.all([p.waitForNavigation(),p.evaluate(()=>{document.getElementById("langBtn").click();document.querySelector('#confirmDlg [data-v="1"]').click();})]);
     await p.waitForSelector("#mission .mtitle");
     const after=await p.evaluate(async()=>{
@@ -126,6 +147,7 @@ const out=process.env.WATTLAS_SCREENSHOTS;
     await plan("career");await p.click('[data-do="start:turkey"]');
     await p.waitForURL(/run=turkey/);await p.waitForSelector("#mission .mtitle");
     await sizes();
+    assert.ok(await p.evaluate(()=>!document.getElementById("saveImport").hidden));
     const main=await p.evaluate(()=>localStorage.getItem("sebeke-world-v3"));
     await p.evaluate(async()=>{
       const st=await import("/src/state.js"),a=await import("/src/actions.js"),sim=await import("/src/sim.js");
@@ -138,5 +160,43 @@ const out=process.env.WATTLAS_SCREENSHOTS;
     assert.equal(await p.evaluate(async()=>(await import("/src/state.js")).S.plants.length),3);
     assert.deepEqual(errors,[]);
     console.log("✓ Senaryo sınırı, sonuç ekranı ve ana oyuna dönüş");
+
+    // YEKA ve günün olayı aynı gün sıraya girebilir. Yenileme ikisini de korumalı.
+    const cards=await p.evaluate(async()=>{
+      const st=await import("/src/state.js"),{yekaCard}=await import("/src/yeka.js"),{maybeEvent}=await import("/src/events.js");
+      const s=st.S;
+      s.evCool=s.evDone=0;s.evHist=[];
+      if(!s.paused)document.getElementById("pauseBtn").click();
+      if(!yekaCard("ges"))throw Error("tender");
+      maybeEvent();st.save();
+      return {sequences:s.sequences,event:s.pendingEvent,tender:s.pendingTender,html:document.querySelector("#eventDlg").textContent};
+    });
+    assert.ok(cards.event&&cards.tender);
+    const loadCard=async()=>{
+      await p.reload({waitUntil:"domcontentloaded"});
+      await p.waitForSelector("#eventDlg[open]");
+      return p.evaluate(async()=>{
+        const {S}=await import("/src/state.js");
+        return {sequences:S.sequences,event:S.pendingEvent,tender:S.pendingTender,html:document.querySelector("#eventDlg").textContent};
+      });
+    };
+    assert.deepEqual(await loadCard(),cards);
+    const decide=async()=>{
+      await p.locator("#eventDlg [data-i]:enabled").last().click();
+      await p.click('#eventDlg [data-a="ok"]');
+    };
+    await decide();await p.waitForSelector("#eventDlg[open] [data-i]");
+    const text=await p.textContent("#eventDlg");
+    const next=await loadCard();
+    assert.equal(next.tender,undefined);
+    assert.equal(next.html,text);
+    assert.deepEqual(next.event,cards.event);
+    assert.deepEqual(next.sequences,cards.sequences);
+    await decide();
+    await p.reload({waitUntil:"domcontentloaded"});await p.waitForSelector("#mission .mtitle");
+    assert.equal(await p.locator("#eventDlg[open]").count(),0);
+    assert.equal(await p.evaluate(async()=>(await import("/src/state.js")).S.evDone),1);
+    assert.deepEqual(errors,[]);
+    console.log("✓ Yenilemede ihale ve olay sırası korundu, karar yalnızca bir kez işlendi");
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

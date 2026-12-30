@@ -59,7 +59,7 @@ function sigma(p,w,h){
 }
 
 // tahmin hatasının genlik çarpanı: premium servis yarıya, tüccar uzmanlığı %35 azaltır
-const fcK=()=>(S.desk.fc==="pre"?0.5:1)*(spec()==="trd"?0.65:1);
+const fcK=(desk=S.desk)=>(desk.fc==="pre"?0.5:1)*(spec()==="trd"?0.65:1);
 export const hasRenew=()=>S.plants.some(p=>RENEW.includes(p.k)&&p.fc);
 
 // Gün başı: her yenilenebilir santral için gerçek üretim (gizli), tahmin ve belirsizlik; ardından teklif
@@ -75,24 +75,33 @@ export function dayAhead(){
   applyDesk();
 }
 // Teklif ayarlarını uygula: tahmin = gerçek × (1 + hata), taahhüt = tahmin × teklif oranı (sıfır fiyatlı GES saatleri hariç)
+function plantBid(p,desk,k,from){
+  const fc=p.fc?.slice()??Array(24).fill(0),cm=p.cm?.slice()??Array(24).fill(0);
+  const m=S.sites[p.t].mreg;
+  for(let h=from;h<24;h++){
+    const e=production(p,h).e;
+    fc[h]=clamp(e*(1+k*p.sg[h]*p.fz[h]),0,p.mw);
+    const sp=salePrice(m,p.k,h,D[m].price[h]);
+    cm[h]=sp<0||(PV.includes(p.k)&&sp<=0)?0:fc[h]*desk.ratio;
+  }
+  return {fc,cm};
+}
 export function applyDesk(from=0){
-  const d=S.desk,k=fcK();
+  const k=fcK();
   S.plants.forEach(p=>{
     if(!RENEW.includes(p.k)){p.fc=p.cm=null;return;}
-    if(!p.fz)return; // gün ortasında kurulan santral: taahhüt yok, üretimi tahmin hatasız sayılır
-    if(!p.fc)p.fc=Array(24).fill(0),p.cm=Array(24).fill(0);
-    const t=S.sites[p.t],M=D[t.mreg];
-    for(let h=from;h<24;h++){const e=production(p,h).e,f=clamp(e*(1+k*p.sg[h]*p.fz[h]),0,p.mw);p.fc[h]=f;
-      const sp=salePrice(t.mreg,p.k,h,M.price[h]);p.cm[h]=sp<0||(PV.includes(p.k)&&sp<=0)?0:f*d.ratio;}
+    if(!p.fz)return; // Gün ortasında kurulan santralin henüz taahhüdü yok.
+    Object.assign(p,plantBid(p,S.desk,k,from));
   });
 }
-// Masada gösterilecek özet: toplam tahmin, taahhüt, fiyat (seçili piyasa), beklenen GÖP geliri, belirsizlik
-export function deskSummary(){
+// Taslak yalnızca önizleme içindir. Onaylanana kadar kayıt ve saatlik uzlaştırma değişmez.
+export function deskSummary(draft,from=0){
   const fc=Array(24).fill(0),cm=Array(24).fill(0),band=Array(24).fill(0),pw=Array(24).fill(0);let rev=0,mw=0,su=0,n=0;
-  const k=fcK();
+  const k=fcK(draft);
   S.plants.forEach(p=>{if(!RENEW.includes(p.k)||!p.fc)return;mw+=p.mw;const t=S.sites[p.t],M=D[t.mreg];
-    for(let h=0;h<24;h++){fc[h]+=p.fc[h];cm[h]+=p.cm[h];band[h]+=p.fc[h]*p.sg[h]*k;pw[h]+=p.mw*M.price[h];
-      rev+=p.cm[h]*salePrice(t.mreg,p.k,h,M.price[h]);if(p.fc[h]>0.05){su+=p.sg[h]*k;n++;}}});
+    const bid=draft&&p.fz?plantBid(p,draft,k,from):p;
+    for(let h=0;h<24;h++){fc[h]+=bid.fc[h];cm[h]+=bid.cm[h];band[h]+=bid.fc[h]*p.sg[h]*k;pw[h]+=p.mw*M.price[h];
+      rev+=bid.cm[h]*salePrice(t.mreg,p.k,h,M.price[h]);if(bid.fc[h]>0.05){su+=p.sg[h]*k;n++;}}});
   // fiyat: santrallerin kurulu gücüyle ağırlıklı ortalama piyasa fiyatı
   const price=pw.map(v=>mw?v/mw:0);
   return {fc,cm,band,price,rev,mw,unc:n?su/n:0,fee:Math.round(mw*FC_FEE)};

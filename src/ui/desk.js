@@ -51,8 +51,7 @@ function intro(T){
   </ol><p class="dgl">In the glossary: ${T.g?`<button type="button" class="hlink" data-gloss="gop">GÖP</button>, <button type="button" class="hlink" data-gloss="ptf">PTF</button>`:`<button type="button" class="hlink" data-gloss="gop">day-ahead market</button>, <button type="button" class="hlink" data-gloss="tbolge">bidding zone</button>`}, <button type="button" class="hlink" data-gloss="imb">imbalance</button></p></details>`);
 }
 function show(done){
-  const d=dlg(),from=S.hour,mid=from>0,pre0=S.desk.fc==="pre";
-  applyDesk(from);
+  const d=dlg(),from=S.hour,mid=from>0,draft={...S.desk};
   const opt=(name,v,l,sub,on)=>`<label class="dopt"><input type="radio" name="${name}" value="${v}" ${on?"checked":""}><span><b>${l}</b><small>${sub}</small></span></label>`;
   const fee=deskSummary().fee,T=terms(),ex=deskExchanges();d.setAttribute("aria-label",T.desk);
   d.innerHTML=`<div class="desk">
@@ -75,26 +74,27 @@ function show(done){
       <div class="dhint">${TL("Hangisinin kârlı olduğu günün fiyat farkına ve tahmin belirsizliğine bağlı; dünün raporunda karşılaştır.","Which one pays off depends on the day's price spread and forecast uncertainty; compare them in yesterday's report.")}</div></fieldset>`:""}
     <label class="dauto"><input type="checkbox" id="deskAuto" ${S.desk.auto?"checked":""}> ${TL("Her gün bu ayarlarla otomatik gönder (masayı düğmeyle yine açabilirsin)","Send automatically with these settings every day (you can still open the desk with its button)")}</label>
     <div class="pact"><button class="pri" id="deskGo">${mid?TL("Güncelle","Update"):TL("Teklifi gönder","Send bid")}</button></div></div>`;
-  const upd=()=>{applyDesk(from);if(hasRenew())paint(from);};
+  const upd=()=>{if(hasRenew())paint(from,draft);};
   const r=d.querySelector("#ratio");
-  if(r)r.oninput=()=>{S.desk.ratio=r.value/100;upd();};
-  d.querySelectorAll('input[name="fc"]').forEach(i=>i.onchange=()=>{S.desk.fc=i.value;upd();});
-  d.querySelectorAll('input[name="batt"]').forEach(i=>i.onchange=()=>{S.desk.batt=i.value;});
-  d.querySelector("#deskAuto").onchange=e=>{S.desk.auto=e.target.checked;};
+  if(r)r.oninput=()=>{draft.ratio=r.value/100;upd();};
+  d.querySelectorAll('input[name="fc"]').forEach(i=>i.onchange=()=>{draft.fc=i.value;upd();});
+  d.querySelectorAll('input[name="batt"]').forEach(i=>i.onchange=()=>{draft.batt=i.value;});
+  d.querySelector("#deskAuto").onchange=e=>{draft.auto=e.target.checked;};
   const go=()=>{
+    S.desk=draft;
     applyDesk(from);
     // premium servis gün içinde seçildiyse o günün ücreti bir kez alınır
-    if(S.desk.fc==="pre"&&!pre0&&!D.st.fee){const f=deskSummary().fee;S.money-=f;D.st.fee=f;addLog(TL(`Premium tahmin servisi alındı: ${fmt$(f)}.`,`Premium forecast service bought: ${fmt$(f)}.`));}
+    if(S.desk.fc==="pre"&&!D.st.fee){const f=deskSummary().fee;S.money-=f;D.st.fee=f;addLog(TL(`Premium tahmin servisi alındı: ${fmt$(f)}.`,`Premium forecast service bought: ${fmt$(f)}.`));}
     ob().desk=1;save();d.close();render();done();
   };
   d.querySelector("#deskGo").onclick=go;
   d.oncancel=e=>{e.preventDefault();go();}; // Esc: mevcut ayarlarla gönder
   d.showModal();d.scrollTop=0;
-  if(hasRenew())requestAnimationFrame(()=>paint(from));
+  if(hasRenew())requestAnimationFrame(()=>{if(d.open)paint(from,draft);});
 }
 
-function paint(from){
-  const s=deskSummary(),cv=document.getElementById("deskChart");if(!cv)return;
+function paint(from,draft){
+  const s=deskSummary(draft,from),cv=document.getElementById("deskChart");if(!cv)return;
   const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;
   const x=cv.getContext("2d");x.scale(dpr,dpr);
   const padT=10,padB=18,padL=6,padR=6,cw=(W-padL-padR)/24,bot=H-padB,ph=bot-padT;
@@ -110,7 +110,7 @@ function paint(from){
   x.fillStyle="rgba(255,255,255,.8)";x.font="11px 'Bricolage Grotesque',system-ui,sans-serif";x.textAlign="center";
   [0,6,12,18,23].forEach(h=>x.fillText(String(h).padStart(2,"0"),padL+h*cw+cw/2,H-4));
   const tot=a=>a.reduce((q,v)=>q+v,0),u=s.unc;
-  document.getElementById("ratioV").textContent=TL("%"+Math.round(S.desk.ratio*100),Math.round(S.desk.ratio*100)+"%");
+  document.getElementById("ratioV").textContent=TL("%"+Math.round(draft.ratio*100),Math.round(draft.ratio*100)+"%");
   document.getElementById("deskStats").innerHTML=`
     <div><small>${TL("Tahmini üretim","Forecast generation")}</small><b>${tot(s.fc).toFixed(0)} MWh</b></div>
     <div><small>${TL("Teklif","Bid")}</small><b>${tot(s.cm).toFixed(0)} MWh</b></div>

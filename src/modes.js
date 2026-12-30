@@ -8,10 +8,22 @@ export function weekId(now=new Date()){
   d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);
   return d.toISOString().slice(0,10).replaceAll("-","");
 }
+function scenario(kind,week){
+  return {kind,week,days:week?42:120,seed:week?Number(week):20260320};
+}
 export function newChallenge(kind,now){
-  const week=kind==="weekly"?weekId(now):null;
-  return {kind,week,days:week?42:120,seed:week?Number(week):20260320,
+  return {...scenario(kind,kind==="weekly"?weekId(now):null),
     minCash:250000,interest:0,curtailed:0,ppa:0};
+}
+// Kayıtlar yalnızca kendi moduna yüklenebilir. Eski bir haftayı açmak o haftanın koşullarını korur.
+export function matchesSlot(state,kind){
+  const c=state?.challenge;
+  if(!kind)return c==null;
+  if(!c||c.kind!==kind)return false;
+  if(kind==="weekly"?typeof c.week!=="string"||!/^\d{8}$/.test(c.week):c.week!==null)return false;
+  const {days,seed}=scenario(kind,c.week);
+  return c.days===days&&c.seed===seed&&state.seed===seed&&state.dayNo<=days&&
+    (!c.result||(c.result.kind===kind&&Array.isArray(c.result.tech)&&c.result.day===state.dayNo));
 }
 export function finishDay(s,last,value,production,bankruptDays=7){
   const c=s.challenge;

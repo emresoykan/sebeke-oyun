@@ -118,6 +118,8 @@ export function initPlanner(){
     const b=document.getElementById("resetBtn");
     b.textContent=T("Senaryo seçenekleri","Scenario options");
     b.nextElementSibling.textContent=T("Ana oyun ayrı kaydedilir.","Main game saved separately.");
-    document.getElementById("saveImport").hidden=true;
+    document.getElementById("saveHint").textContent=T(
+      "Bu dosyayı aynı senaryoda yükleyebilirsin. Ana oyun ve şirket profili korunur.",
+      "Load this file in the same scenario. Your main game and company profile are kept.");
   }
 }

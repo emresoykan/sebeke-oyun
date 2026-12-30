@@ -71,7 +71,7 @@ export const EVENTS=[
   {id:"forward",tag:T("Piyasa","Market"),title:T("Vadeli satış teklifi","Forward sale offer"),ok:()=>S.plants.length>0,
     text:m=>T(`Bir enerji tedarikçisi, ${mName(m)} piyasasındaki önümüzdeki 5 günlük üretiminin tamamını bugünkü ortalama fiyatın %5 üstünden almayı teklif ediyor.`,`An energy supplier offers to buy all your generation in the ${mName(m)} market for the next 5 days at 5% above today's average price.`),
     learn:T("Vadeli satış (hedge) fiyat riskini karşı tarafa devreder. Fiyatlar düşerse kazanırsın, yükselirse fırsatı kaçırırsın; amaç tahmin değil, gelirin öngörülebilir olmasıdır.","A forward sale (hedge) transfers price risk to the other party. If prices fall you gain; if they rise you miss out. The aim is not to predict, but to make revenue predictable."),
-    opts:m=>{const fix=Math.round(D[m].avg*1.05),drift=0.8+rnd()*0.45; // piyasanın gizli yönü
+    opts:(m,roll=rnd)=>{const fix=Math.round(D[m].avg*1.05),drift=0.8+roll()*0.45; // piyasanın gizli yönü
       const go=()=>{mod({t:"price",m,v:drift,d:5,w:1});};return [
       {l:T(`Kabul et (${fix} $/MWh)`,`Accept (${fix} $/MWh)`),e:T("5 gün tüm üretimin sabit fiyattan satılır.","All your generation sells at a fixed price for 5 days."),run:()=>{go();mod({t:"fix",m,k:RENEW,v:fix,d:5,label:L2(`Vadeli satış: ${fix} $/MWh`,`Forward sale: ${fix} $/MWh`)});return drift<1?T("İyi zamanlama: fiyatlar düşüş eğiliminde, sabit fiyat seni koruyacak.","Good timing: prices are trending down and the fixed price will protect you."):T("Fiyatlar yükseliş eğiliminde; sabit fiyat bu kez fırsat kaçırtabilir. Öngörülebilirliğin bedeli.","Prices are trending up; the fixed price may make you miss out this time. That is the price of predictability.");}},
       {l:T("Reddet, spotta kal","Decline, stay on spot"),e:T("Fiyat riski sende kalır.","You keep the price risk."),run:()=>{go();return drift<1?T("Fiyatlar düşüş eğiliminde; spotta kalmak bu kez pahalıya mal olabilir.","Prices are trending down; staying on spot may cost you this time."):T("Fiyatlar yükseliş eğiliminde; spotta kalmak kazandırabilir.","Prices are trending up; staying on spot may pay off.");}}];}},
@@ -123,7 +123,7 @@ export const EVENTS=[
   {id:"trafo",tag:T("Operasyon","Operations"),title:T("Trafo arızası","Transformer fault"),ok:()=>S.plants.length>0,
     text:()=>T(`Sahalarından birinin trafo merkezinde aşırı ısınma tespit edildi. Acil müdahale pahalı; beklemek sahanın birkaç gün durması demek.`,`Overheating has been detected at the substation of one of your sites. An emergency repair is expensive; waiting means the site stops for a few days.`),
     learn:T("Tek bağlantı noktası (trafo, iletim hattı) bütün sahayı durdurabilir. Yedekli tasarım ve kritik yedek parça stoğu bu riski azaltır.","A single connection point (transformer, transmission line) can stop an entire site. Redundant design and a stock of critical spare parts reduce this risk."),
-    opts:()=>{const id=S.plants[Math.floor(rnd()*S.plants.length)].t,nm=placeName(S.sites[id]);return [
+    opts:(_,roll=rnd)=>{const id=S.plants[Math.floor(roll()*S.plants.length)].t,nm=placeName(S.sites[id]);return [
       {l:T("Acil onarım (8 b$)","Emergency repair (8 k$)"),c:8000,e:T(`${nm} durmadan çalışmaya devam eder.`,`${nm} keeps running without a stop.`),run:()=>{pay(8000);return T(`${nm} trafosu aynı gün onarıldı.`,`The ${nm} transformer was repaired the same day.`);}},
       {l:T("Normal onarım","Standard repair"),e:T(`${nm} sahasındaki tüm santraller 2 gün durur.`,`All plants at the ${nm} site stop for 2 days.`),run:()=>{S.plants.filter(p=>p.t===id).forEach(p=>p.down=Math.max(p.down||0,2));S.stats.outages++;return T(`${nm} 2 gün devre dışı.`,`${nm} is offline for 2 days.`);}}];}}
 ];
@@ -134,14 +134,45 @@ export function maybeEvent(){
   if(S.evCool>0){S.evCool--;return;}
   if(S.evDone>0&&rnd()>0.45)return;
   // ilk olay kartı en az iki seçenekli olsun (görev seçenekleri tartmayı istiyor); seçenekler bir kez hesaplanır
-  const m=mainMkt(),OPT=new Map(),optsOf=e=>{if(!OPT.has(e.id))OPT.set(e.id,e.opts(m));return OPT.get(e.id);};
-  const recent=S.evHist||[],pool=EVENTS.filter(e=>e.ok()&&!recent.includes(e.id)&&(S.evDone>0||optsOf(e).length>1));if(!pool.length)return;
+  const m=mainMkt(),cache=new Map();
+  // Sadece kart hazırlanırken çekilen sayıları sakla. Karar anındaki çekilişler henüz yapılmadı.
+  const optsOf=e=>{
+    if(!cache.has(e.id)){
+      const rolls=[];
+      const opts=e.opts(m,()=>{const value=rnd();rolls.push(value);return value;});
+      cache.set(e.id,{opts,rolls});
+    }
+    return cache.get(e.id);
+  };
+  const recent=S.evHist||[],pool=EVENTS.filter(e=>e.ok()&&!recent.includes(e.id)&&(S.evDone>0||optsOf(e).opts.length>1));if(!pool.length)return;
   // mevsime göre olasılık: yazın kuraklık, sıcak hava ve toz; kışın fırtına
   const sk=seasonOf(CAL.date).k,W={sum:{drought:2.5,heat:2.5,dust:2,storm:0.6},win:{storm:2,drought:0.2,heat:0.1,dust:0.4},spr:{drought:0.5,heat:0.5},aut:{storm:1.4,heat:0.5}}[sk];
   const wt=e=>W[e.id]??1,tot=pool.reduce((a,e)=>a+wt(e),0);let r=rnd()*tot,ev=pool[pool.length-1];for(const e of pool){r-=wt(e);if(r<=0){ev=e;break;}}
-  const opts=optsOf(ev),title=typeof ev.title==="function"?ev.title(m):ev.title;
+  const {opts,rolls}=optsOf(ev);
   S.evHist=[ev.id,...recent].slice(0,4);
+  S.pendingEvent={day:S.dayNo,id:ev.id,rolls};
+  present(ev,m,opts);
+}
+
+// Yenileme, günün kararını atlamasın veya yeni bir sonuç üretmesin.
+export function resumeEvent(){
+  const p=S.pendingEvent;
+  if(!p)return;
+  const ev=EVENTS.find(e=>e.id===p.id);
+  if(p.day!==S.dayNo||!ev?.ok()||!Array.isArray(p.rolls)||
+     !p.rolls.every(x=>Number.isFinite(x)&&x>=0&&x<1)){
+    delete S.pendingEvent;
+    return;
+  }
+  const m=mainMkt();
+  let i=0;
+  present(ev,m,ev.opts(m,()=>p.rolls[i++]??0));
+}
+
+function present(ev,m,opts){
+  const title=typeof ev.title==="function"?ev.title(m):ev.title;
   showEvent({tag:ev.tag,title,text:ev.text(m),learn:ev.learn,opts},i=>{
+    delete S.pendingEvent;
     const r=opts[i].run();S.evDone=(S.evDone||0)+1;S.evCool=2;applyDesk(S.hour); // olayın etkisi tahmine ve teklife yansısın
     addLog(`${title}: ${opts[i].l}. ${r}`);news("📰",`${title}: ${opts[i].l}.`,"event");checkMissions();save();renderPanel();render();
     return r;

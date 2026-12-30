@@ -275,10 +275,10 @@ export function endDay(){
   if(S.money<0){S.debt=(S.debt||0)+1;if(S.debt>=BANKRUPT_DAYS)S.over=true;else{warn=BANKRUPT_DAYS-S.debt;
     addLog(T(`Nakit eksi (${fmt$(S.money)}). ${warn} gün içinde artıya dönmezse şirket iflas eder.`,`Cash is negative (${fmt$(S.money)}). If it is not positive again within ${warn===1?"1 day":`${warn} days`}, the company goes bankrupt.`));}}
   else S.debt=0;
-  save();renderReport();renderPanel();drawMap();render();
-  if(S.over){showLose();return;}
+  renderReport();renderPanel();drawMap();render();
+  if(S.over){save();showLose();return;}
   dayFx(S.last);if(warn)toast(T("Nakit eksi","Negative cash"),T(`${warn} gün içinde düzelmezse iflas`,`Bankruptcy unless fixed within ${warn===1?"1 day":`${warn} days`}`),"neg");
-  maybeEvent();openDesk();leagueDay();window.dispatchEvent(new CustomEvent("sebeke:dayend"));
+  maybeEvent();save();openDesk();leagueDay();window.dispatchEvent(new CustomEvent("sebeke:dayend"));
 }
 
 // Arızalar: her santral her gün ekipmanının arızasız gün olasılığına göre bozulabilir; 1-2 gün üretmez.

@@ -11,7 +11,7 @@ import { slopeCached } from "./slope.js";
 import { siteMW, newDayHydro, planBio, planStore, planH2, planCSP, awardAch } from "./sim.js";
 import { locked } from "./rules.js";
 import { capexOf, eqName, TIERS } from "./equipment.js";
-import { checkMissions } from "./missions.js";
+import { checkMissions, restoreTutorialStep } from "./missions.js";
 import { sfx } from "./ui/fx.js";
 import { fmt$ } from "./utils.js";
 import { siteWx } from "./wxsite.js";
@@ -48,13 +48,9 @@ export function undoLast(){
     const t=S.sites[u.id];
     if(u.firstFit && !S.ob?.prod){delete t.fit;delete S.fitDone;}
     if(u.previousNew==null)t.yekNew=undefined;
-    if(!S.plants.length && S.mi===5 && !S.ob?.prod){
-      S.mi=4;
-      (S.paidMissions??={})[4]=true;
-    }
     if(u.grid==="quota"&&S.grid)S.grid.used=Math.max(0,S.grid.used-BLOCK);else if(u.grid==="store"){const o=S.sites[u.id];o.depMW=Math.max(0,(o.depMW||0)-BLOCK);}
     addLog(T(`${placeName(S.sites[u.id])}: +${BLOCK} MW ${TECH[u.k].n} geri alındı. ${fmt$(u.c)} iade edildi.`,`${placeName(S.sites[u.id])}: +${BLOCK} MW ${TECH[u.k].n} undone. ${fmt$(u.c)} refunded.`));}
-  refresh();window.dispatchEvent(new CustomEvent("sebeke:land"));
+  restoreTutorialStep();refresh();window.dispatchEvent(new CustomEvent("sebeke:land"));
 }
 
 // Seçili noktada yeni saha aç (arazi satın al / deniz alanı kirala)
@@ -117,4 +113,4 @@ export function sellSite(id){const f=saleOffer(id);if(!f||!f.ok)return null;cons
   const st=S.stats;st.sold=(st.sold||0)+1;st.saleGain=(st.saleGain||0)+f.gain;
   addLog(T(`${placeName(o)} satıldı: ${fmt$(f.price)}${f.debt>0?`, ${fmt$(f.debt)} kredi kapatıldı, nakde ${fmt$(f.net)} geçti`:""}. Defter değerine göre ${f.gain>=0?"kâr":"zarar"}: ${fmt$(Math.abs(f.gain))}.`,
     `${placeName(o)} sold: ${fmt$(f.price)}${f.debt>0?`, ${fmt$(f.debt)} of loans repaid, ${fmt$(f.net)} added to cash`:""}. ${f.gain>=0?"Gain":"Loss"} against book value: ${fmt$(Math.abs(f.gain))}.`));
-  sfx("coin");refresh();window.dispatchEvent(new CustomEvent("sebeke:sell",{detail:f}));return f;}
+  sfx("coin");restoreTutorialStep();refresh();window.dispatchEvent(new CustomEvent("sebeke:sell",{detail:f}));return f;}

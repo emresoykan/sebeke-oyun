@@ -57,6 +57,19 @@ export const MISSIONS=[
 const nice=v=>{if(v<=0)return 0;const k=10**Math.max(0,Math.floor(Math.log10(v))-1);return Math.round(v/k)*k;};
 export const avgNet=()=>{const a=S.nh||[];return a.length?a.reduce((x,y)=>x+y,0)/a.length:0;};
 export function rewardOf(m){return m.r!=null?m.r:Math.max(REWARD_MIN,nice(REWARD_DAYS*avgNet()));}
+// Geri alma, satış veya eski bir kayıt eğitimde gereken saha ya da tesisi kaldırmış olabilir.
+// Tamamlanan adımların ödülünü ikinci kez ödemeden ilk uygulanabilir adıma dön.
+export function restoreTutorialStep(){
+  if(S.mi<2||S.mi>=TUT_N||S.plants.length||ob().repReady)return;
+  const owned=sites();
+  const step=!owned.length?1:owned.every(o=>o.permit==="none")?2:
+    owned.some(o=>o.permit==="ok")?4:3;
+  if(step>=S.mi)return;
+  for(let i=step;i<S.mi;i++)(S.paidMissions??={})[i]=true;
+  if(step<4)delete ob().tech;
+  S.mi=step;
+}
+
 // Tamamlanan görevleri sırayla ödüllendir (aynı anda birden çok görev bitebilir)
 export function checkMissions(){
   checkPath();

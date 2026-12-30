@@ -3,12 +3,14 @@ import { applyStatic, T } from "./i18n.js";
 import { wp } from "./perfmark.js";
 import { S, setS, fresh, load, save, replaceGame, clearSelCache, selSite } from "./state.js";
 import { resumeDay, tick } from "./sim.js";
+import { resumeTender } from "./yeka.js";
+import { resumeEvent } from "./events.js";
 import { initMap, drawMap, initMap3DUI, initMapEngine } from "./ui/map.js";
 import { renderPanel } from "./ui/panel.js";
 import { render, renderLog, renderReport, drawChart } from "./ui/hud.js";
 import { initProfile } from "./ui/profile.js";
 import { PROFILE_KEY } from "./profile.js";
-import { skipDone, checkMissions } from "./missions.js";
+import { skipDone, checkMissions, restoreTutorialStep } from "./missions.js";
 import { ob, spotCheck, inTutorial } from "./tutorial.js";
 import { initFirstSale } from "./ui/firstsale.js";
 import { renderMission } from "./ui/mission.js";
@@ -42,6 +44,7 @@ let timer=null, speed=1, paused=false, held=0; // held: açık bekletici pencere
 const waiting=()=>!Object.keys(S.sites).length;
 function loop(){const stop=S.over||paused||held||waiting();clearInterval(timer);clock.ms=500/speed;clock.paused=stop;clock.at=performance.now();if(!stop)timer=setInterval(()=>{const t=performance.now();tick();renderMission();wp("oyun saati (sim + arayüz)",t);},500/speed);}
 window.addEventListener("sebeke:land",loop);
+window.addEventListener("sebeke:sell",loop);
 // held bir sayaçtır: pencere sırası ve kazanma/kaybetme ekranı ayrı ayrı bekletebilir; biri kapanınca diğeri açıkken oyun sürmesin
 window.addEventListener("sebeke:hold",()=>{held++;loop();});
 window.addEventListener("sebeke:release",()=>{held=Math.max(0,held-1);loop();});
@@ -119,4 +122,4 @@ window.addEventListener("resize",drawChart);
 window.addEventListener("sebeke:saveerror",()=>toast(T("Oyun kaydedilemedi","Game not saved"),T("Ayarlar’dan kaydını indir ve depolama alanını kontrol et.","Download a save from Settings and check your storage."),"neg"));
 window.addEventListener("pagehide",()=>save(true));
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save(true);});
-setS(load());if(S.mi==null){S.mi=0;skipDone();}initHelp();initInstall(document.getElementById("installBtn"));resumeDay();initPlanner();renderMission();initMap();drawMap();renderPanel();renderLog();renderReport();render();initTicker();initProfile(()=>{if(S.challenge?.result){window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}));return;}if(S.over){showLose();return;}setPaused(!!S.paused);initGuide();openDesk(false,true);initLeague();initFirstSale();});
+setS(load());if(S.mi==null){S.mi=0;skipDone();}restoreTutorialStep();initHelp();initInstall(document.getElementById("installBtn"));resumeDay();initPlanner();renderMission();initMap();drawMap();renderPanel();renderLog();renderReport();render();initTicker();initProfile(()=>{if(S.challenge?.result){window.dispatchEvent(new CustomEvent("wattlas:planner",{detail:"career"}));return;}if(S.over){showLose();return;}setPaused(!!S.paused);initGuide();resumeTender();resumeEvent();openDesk(false,true);initLeague();initFirstSale();});
