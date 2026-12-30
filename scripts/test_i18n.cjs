@@ -19,7 +19,12 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
       tabs:[...document.querySelectorAll('[role="tab"]')].map(t=>t.textContent.trim()),ph:q("#searchIn")?.placeholder||"",
       cashTitle:q(".cash").title,langBtn:q("#langBtn").textContent,sound:q("#soundBtn").textContent,wx:q("#wxBtn")?.textContent||"",
       gfx:q("#gfxBtn").textContent,stale:[...document.querySelectorAll("[data-en]")].filter(e=>e.textContent!==e.getAttribute("data-en")).length,
-      staleAria:[...document.querySelectorAll("[data-en-aria]")].filter(e=>e.getAttribute("aria-label")!==e.getAttribute("data-en-aria")).length,
+      // Kayıt duraklatılmışsa düğmenin işlevi ve erişilebilir adı değişir.
+      resume:q("#pauseBtn").getAttribute("aria-pressed")==="true"&&q("#pauseBtn").getAttribute("aria-label")==="Resume",
+      staleAria:[...document.querySelectorAll("[data-en-aria]")].filter(e=>{
+        const expected=e.id==="pauseBtn"&&e.getAttribute("aria-pressed")==="true"?"Resume":e.getAttribute("data-en-aria");
+        return e.getAttribute("aria-label")!==expected;
+      }).length,
       nEn:document.querySelectorAll("[data-en]").length};});
 
   // 1) Türkçe (varsayılan)
@@ -55,6 +60,7 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
     return {ls:localStorage.getItem("sebeke-lang"),sites:Object.keys(S.sites).length,day:S.dayNo,hour:S.hour,money:S.money};
   });
   ok(r.lang==="en"&&after.ls==="en","seçim saklandı, sayfa İngilizce açıldı (html lang=en)");
+  ok(r.resume,"duraklama korundu, ekran okuyucu Devam et düğmesini Resume olarak okuyor");
   ok(after.sites===1&&after.day===before.day&&after.hour===6&&after.hour===before.hour&&after.money===before.money,"dil değişince saha, gün, saat ve nakit korundu");
 
   // 3) İngilizce görünüm
