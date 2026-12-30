@@ -124,8 +124,9 @@ function openProject(dialog,start,custom,done){
       `<div aria-live="polite">${row(T("Toplam yatırım","Total investment"),cash(total),"total")}
       ${row(T("Ödüller öncesi nakit","Cash before rewards"),cash(S.money-total))}</div>`+
       button("review",T(`${p.city} projesini incele`,`Review ${p.city} project`))+
-      `<div class="routes"><button data-launch="free">${T("Serbest oyna","Free play")}</button>
-       <button data-launch="custom">${T("Şirketini özelleştir","Custom company")}</button></div>`,focus);
+      `<div class="routes"><button data-city aria-haspopup="dialog">${T("Şehir kur","Build a city")}</button>
+       <button data-launch="free">${T("Serbest oyna","Free play")}</button>
+       <button data-launch="custom">${T("Şirket ayarı","Company")}</button></div>`,focus);
   }
   function review(){
     const t=describe(...projects[choice].points[0]);

@@ -18,7 +18,16 @@ Yeni bir normal oyunda haritadan ya da kartlardan **Konya · Güneş** ile **Bal
 
 Araziyi alıp başvurduğunda oyun izin süresini hızlandırır. Onaydan sonra standart santrali kurabilir veya ekipmanı kendin seçebilirsin. Otomatik akış ilk satışta ve gün sonu raporunda durur. Raporu kapattığında dünya haritasında kendi sahanı görürsün. **Devam et** düğmesine dokunana kadar saat bekler. İzin veya kurulum sırasında yenilersen kayıtlı projeden devam edersin.
 
-**Serbest oyna** dünya haritasını doğrudan açar. Hızlı başlangıç ve serbest oyun, Ufuk Enerji ve Mühendis uzmanlığını kullanır. **Şirketini özelleştir** ile ad, renk ve uzmanlığı kendin seçebilirsin. Kayıtlı şirketler ve senaryolar kendi oyunlarına döner.
+**Serbest oyna** dünya haritasını doğrudan açar. Hızlı başlangıç ve serbest oyun, Ufuk Enerji ve Mühendis uzmanlığını kullanır. **Şirket ayarı** ile ad, renk ve uzmanlığı kendin seçebilirsin. Kayıtlı şirketler ve senaryolar kendi oyunlarına döner.
+
+### Şehir kur
+
+Açılıştaki **Şehir kur** düğmesini veya mevcut şirkette **Ayarlar → Şehir kur** seçeneğini kullan. Doğrudan erişim için oyun adresine `?city=1` ekle. Bu mod açıkken dünya haritasındaki zaman durur. Her şehrin ilerlemesi ve en iyi puanı bu tarayıcıda `wattlas-city-v1` anahtarına kaydedilir. Şirket kaydını dışa aktarmak şehirleri taşımaz.
+
+1. Şimşekli merkezden başlayarak parmağınla veya fareyle yol çiz. **Hat** aracıyla aynı yolu izleyebilirsin. Klavyede oklarla kare seç, Enter ile inşa et. Geçersiz bir çizimin tamamı ücretsiz iptal edilir.
+2. Artı işaretli arsalar hem yola hem elektriğe bağlıdır. Bir ev 1 MW ile 100 kişiye hizmet verir. Atölye 2 MW tüketir. Türbin 4 MW sağlar. Kesintide evler önceliklidir.
+3. **Günü bitir** ile geliri topla. İlk iki bölge ihalesi ikinci ve dördüncü gündedir. Yalnızca kazanan ödeme yapar. Rakiplerle eşit teklif kazanmaz. Bir bölgede nüfus hedefi için ihaleyi kazandıktan sonra en az bir evi çalıştır.
+4. Krizde bakım yaptırabilir veya iki gün boyunca 3 MW kaybı göze alabilirsin. Son krize ulaşıp hedefleri süre içinde tamamla. Erken bitirmek ve nakit hedefini tutturmak birer ek yıldız getirir. Gün düğmesi hedefleri ve kriz takvimini açar.
 
 ### Haritada büyüme
 
@@ -43,7 +52,8 @@ Node.js 22 ve `npm ci` ile bağımlılıkları kur. Tarayıcı kontrolleri için
 
 | Komut | Kapsam |
 | --- | --- |
-| `npm test` | Tarayıcısız finans, kayıt, haftalık başlangıç ve senaryo kuralları |
+| `npm test` | Tarayıcısız finans, kayıt, haftalık başlangıç, senaryo ve şehir kuralları |
+| `node scripts/test_all.cjs --only cityplay` | Dokunmatik yol ve hat çizimi, kayıt, ihale, kriz, üç yıldız ve sonraki şehri açma |
 | `npm run test:smoke` | İlk santral, serbest başlangıç, iki dilde mobil ekranlar, eğitim, kayıt, geri alma ve yatırım işlemleri |
 | `node scripts/test_all.cjs --only district,atlas` | Santral büyümesi, şehir, genel merkez, mevsimler, mobil harita araçları ve keşif |
 | `npm run test:game` | Ana oyun testleri |

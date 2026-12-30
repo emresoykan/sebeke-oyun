@@ -137,3 +137,15 @@ initProfile(()=>{
   setPaused(!!S.paused);
   initGuide();resumeTender();resumeEvent();openDesk(false,true);initLeague();initFirstSale();
 },offerProject);
+
+async function openCities(){
+  try{
+    const {openCampaign}=await import("./ui/campaign.js");
+    openCampaign();
+  }catch(error){
+    console.error(error);
+    toast(T("Şehirler yüklenemedi","Cities could not load"),T("Bağlantını kontrol et.","Check your connection."),"neg");
+  }
+}
+document.addEventListener("click",e=>{if(e.target.closest("[data-city]"))openCities();});
+if(new URLSearchParams(location.search).get("city")==="1")openCities();

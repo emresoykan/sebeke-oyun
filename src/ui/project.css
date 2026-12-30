@@ -196,3 +196,5 @@ background:radial-gradient(ellipse at 37% 42%,#347f7e,#155865 62%,#134e59);isola
 .launch .pin.building .module{animation-delay:.6s}
 .launch .pin.building .worksite{animation-duration:2.4s}
 .launch .pin.building .tipper{animation-duration:2.3s}
+
+.launch .routes [data-city]{background:#ffda74;color:#11463f;font-weight:800;text-decoration:none;padding-inline:12px;border-radius:14px}
