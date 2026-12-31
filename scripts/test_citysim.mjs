@@ -50,8 +50,19 @@ test("kurallar: eğim, su, dolu hücre, yolsuz arsa, kıyıda havai hat ve yeter
 test("proje kredisi: yatırımın en çok %70'i, taksiti karşılar; geri ödeme defteri kapatır",()=>{
   const {S,ctx}=begin("balikesir");run(S,ctx,30);const t=terrain("balikesir");let i=null;for(let x=0;x<N*N&&i==null;x++)if(E.quote(S,ctx,{a:"place",k:"pv",i:x}).ok)i=x;const q=E.quote(S,ctx,{a:"place",k:"pv",i,fin:1});assert.ok(q.loan>0&&q.loan<=q.full*.7+1);const c=E.money(S);E.act(S,ctx,{a:"place",k:"pv",i,fin:1});near(c-E.money(S),q.full-q.loan,1);near(E.debt(S),q.loan,1);near(books(S),0,.5);E.act(S,ctx,{a:"repay",v:1e5});near(E.debt(S),q.loan-1e5,1);void t;
 });
-test("bölümler kazanılabilir: basit otomatik oyuncu beş bölümün hepsinde iki yıldıza ulaşır, batmaz",()=>{
-  for(const c of CHAPTERS){const o=play(c.id,{days:90,seed:5,stopStar:2});assert.ok(o.S.star>=2,`${c.id} yıldız ${o.S.star}`);assert.ok(!o.S.over);}
+test("faiz krizi geçicidir: 8 ayda geri iner, 4 puanı aşmaz, rakipler de öder",()=>{
+  const {S,ctx}=begin("konya",11);run(S,ctx,24);S.loans.push({id:"t",p:4e5,bal:4e5,r:E.loanRate(S),x:0,n:10,t:S.t});S.led.bal.loan=(S.led.bal.loan||0)-4e5;S.led.bal.cash+=4e5;const l=S.loans.at(-1),base=l.r;
+  const v=S.riv[0];v.debt=1e6;v.pay=0;const cash=()=>v.cash;startCrisis(S,"rate",E.API);assert.equal(E.act(S,ctx,{a:"crisis",o:"none"}).ok,true);near(l.r,base+.02,1e-12);near(E.loanRate(S),base+.02,1e-12);assert.equal(CRISES.rate.ok(S,E.API),true,"ilk artıştan sonra en çok bir kez daha");
+  const c0=cash(),own=Object.values(S.e).filter(e=>e.o==="r"+v.id).length;assert.equal(own,0);run(S,ctx,24-S.t%24);near(c0-cash(),1e6*(.02-.0025)/12,1,"rakip faiz farkı");S.lastCrisis=1e9;run(S,ctx,24*8);near(l.r,base,1e-9,"kredi faizi eski düzeyine iner");assert.equal(S.fx.rate,0);
+  startCrisis(S,"rate",E.API);S.crisis=null;startCrisis(S,"rate",E.API);S.crisis=null;assert.equal(CRISES.rate.ok(S,E.API),false,"4 puanın üstüne çıkmaz");
+});
+test("hedefler yalnızca ana şebekeye bağlı tesisi sayar",()=>{
+  const ctx=ctxOf("balikesir"),S=E.create("balikesir",ctx,{seed:4,cashMul:3}),V=idx(...CHAPTERS.find(c=>c.id==="balikesir").vil),put=(k,av)=>{const i=site(S,ctx,k,V,{avoid:av});assert.ok(i!=null,k);return E.act(S,ctx,{a:"place",k,i}).id;};
+  const w=put("wt",i=>dist(i,V)<5),x=put("bess",i=>dist(i,V)<4);run(S,ctx,60);assert.ok(S.e[w].d<=S.t&&S.e[x].d<=S.t);assert.deepEqual(["windmw","batt","rival"].map(k=>E.metric(S,k)),[0,0,0]);
+  assert.ok(connect(S,ctx,w,"hawk").ok);assert.ok(connect(S,ctx,x).ok);run(S,ctx,3);assert.equal(E.metric(S,"windmw"),K.wt.mw);assert.equal(E.metric(S,"batt"),K.bess.mwh);
+});
+test("bölümler kazanılabilir: basit otomatik oyuncu üç ayrı başlangıçta beş bölümün hepsinde iki yıldıza ulaşır, batmaz",()=>{
+  for(const c of CHAPTERS)for(const seed of [3,5,9]){const o=play(c.id,{days:90,seed,stopStar:2});assert.ok(o.S.star>=2,`${c.id} tohum ${seed} yıldız ${o.S.star}`);assert.ok(!o.S.over);}
 });
 test("kayıt: paketle-aç aynı durum; bozuk kayıt yedeğe döner; ileri sürüm reddedilir; klasik kayda dokunulmaz",()=>{
   const m={};globalThis.localStorage={getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v);},removeItem:k=>{delete m[k];}};m["wattlas-city-v1"]='{"stars":{"konya":3}}';

@@ -181,6 +181,8 @@ export function outlook(S,ctx){let v=-FINC.staff*12;for(const e of list(S,e=>min
 export const payments=S=>S.loans.reduce((a,l)=>a+annuity(l.p,l.r,l.n),0);
 export const loanRate=S=>FINC.rate+(S.fx.rate||0);
 export function loanLimit(S,ctx){const d=debt(S),rate=loanRate(S),eb=outlook(S,ctx),pay=payments(S),ltv=max(0,(money(S)*.35+max(0,assets(S)))*FINC.ltv-d),ds=max(0,(eb/FINC.dscr-pay)/annuity(1,rate,FINC.tenor));return {max:round(max(0,min(ltv,ds))),ltv,ds,dscr:pay?eb/pay:null,eb,rate,pay,why:ds<ltv?"dscr":"ltv"};}
+// Faiz şoku kalıcı değildir: ayda 0,25 puan geri iner. Kredideki x, faizin şoktan gelen payıdır
+function easeRate(S){const q=min(.0025,S.fx.rate||0);if(!q)return;S.fx.rate=S.fx.rate-q<1e-9?0:S.fx.rate-q;for(const l of S.loans){const y=min(q,l.x||0);l.x-=y;l.r-=y;}}
 // Proje kredisi: santralin kendi nakdi taksiti en az 1,2 kat karşılamalı; en çok yatırımın %70'i
 export function projectLoan(S,ctx,k,i,o={}){const e=estimate(S,ctx,k,i,o);if(!e)return 0;const a=annuity(1,loanRate(S),FINC.tenor),cash=e.mwh*e.price-e.om;let v=min(.7*e.capex,cash/1.2/a);v=min(v,(outlook(S,ctx)+cash)/1.02/a-payments(S)/a);return v<5e4?0:floor(v/1000)*1000;}
 
@@ -189,7 +191,7 @@ export function act(S,ctx,a){
   const q=quote(S,ctx,a);if(!q.ok)return q;if(q.cost>0&&money(S)-q.cost<0)return no(T(`Nakit yetmiyor: ${Math.ceil((q.cost-money(S))/1000)} bin $ eksik`,`Not enough cash: $${Math.ceil((q.cost-money(S))/1000)}k short`),{need:"cash"});
   const t=S.t;
   switch(a.a){
-    case "place":{const e=add(S,a.k,a.i,{o:"p",b:t,d:t+K[a.k].h,cost:q.full,...(a.k==="tr"?{tk:a.tk||"d1000"}:{}),...(a.trk?{trk:1}:{}),...(a.mod?{mod:a.mod}:{}),...(a.k==="bess"?{bat:makeBattery({mw:K.bess.mw,mwh:K.bess.mwh},.5),mode:"auto"}:{})});for(const c of q.cells)S.zone[c]=0;if(q.loan)S.loans.push({id:"pl"+e.id,p:q.loan,bal:q.loan,r:loanRate(S),n:FINC.tenor,t,e:e.id});book(S,"cap"+e.id,[["assets",q.full],["cash",-q.cost],...(q.loan?[["loan",-q.loan]]:[])],K[a.k].n);emit(S,"build",{id:e.id});return {ok:true,id:e.id,cost:q.cost};}
+    case "place":{const e=add(S,a.k,a.i,{o:"p",b:t,d:t+K[a.k].h,cost:q.full,...(a.k==="tr"?{tk:a.tk||"d1000"}:{}),...(a.trk?{trk:1}:{}),...(a.mod?{mod:a.mod}:{}),...(a.k==="bess"?{bat:makeBattery({mw:K.bess.mw,mwh:K.bess.mwh},.5),mode:"auto"}:{})});for(const c of q.cells)S.zone[c]=0;if(q.loan)S.loans.push({id:"pl"+e.id,p:q.loan,bal:q.loan,r:loanRate(S),x:S.fx.rate||0,n:FINC.tenor,t,e:e.id});book(S,"cap"+e.id,[["assets",q.full],["cash",-q.cost],...(q.loan?[["loan",-q.loan]]:[])],K[a.k].n);emit(S,"build",{id:e.id});return {ok:true,id:e.id,cost:q.cost};}
     case "road":for(const x of a.cells)S.road[x]=max(S.road[x],a.kind),S.zone[x]=0;book(S,uid(S,"road"),[["assets",q.cost],["cash",-q.cost]],T("Yol","Road"));touch(S);emit(S,"road");return {ok:true,cost:q.cost};
     case "line":for(let j=1;j<a.cells.length;j++){const k=ekey(a.cells[j-1],a.cells[j]),l=S.ln[k];if(l&&l.t===a.kind&&!l.fail)continue;S.ln[k]={t:a.kind,b:t,d:t+1};}book(S,uid(S,"line"),q.cost>0?[["assets",q.cost],["cash",-q.cost]]:[["cash",-q.cost],["assets",q.cost]],T("Hat","Line"));touch(S);emit(S,"line");return {ok:true,cost:q.cost};
     case "zone":for(const x of q.cells)S.zone[x]=a.z;if(q.cost)book(S,uid(S,"zone"),[["assets",q.cost],["cash",-q.cost]],T("İmar","Zoning"));touch(S);emit(S,"zone");return {ok:true,cost:q.cost};
@@ -199,7 +201,7 @@ export function act(S,ctx,a){
     case "switch":{const l=S.ln[a.key];if(!l)return no("?");l.open=l.open?0:1;touch(S);return {ok:true};}
     case "mode":S.e[a.id].mode=a.m;S.plan={};return {ok:true};
     case "tariff":S.tariff=clamp(round(a.v),50,220);return {ok:true};
-    case "loan":{const l=loanLimit(S,ctx),id=uid(S,"loan");S.loans.push({id,p:a.v,bal:a.v,r:l.rate,n:FINC.tenor,t});book(S,id,[["cash",a.v],["loan",-a.v]],T("Kredi","Loan"));return {ok:true};}
+    case "loan":{const l=loanLimit(S,ctx),id=uid(S,"loan");S.loans.push({id,p:a.v,bal:a.v,r:l.rate,x:S.fx.rate||0,n:FINC.tenor,t});book(S,id,[["cash",a.v],["loan",-a.v]],T("Kredi","Loan"));return {ok:true};}
     case "repay":{let v=min(a.v,money(S),debt(S)),x=v;for(const l of S.loans){const y=min(l.bal,x);l.bal-=y;x-=y;}S.loans=S.loans.filter(l=>l.bal>1);if(v>0)book(S,uid(S,"rep"),[["loan",v],["cash",-v]],T("Borç ödemesi","Debt repayment"));return {ok:true};}
     case "bid":if(!S.tender||S.tender.bid!=null)return no("?");S.tender.bid=a.v;return {ok:true};
     case "crisis":return resolveCrisis(S,ctx,a.o,API);
@@ -300,7 +302,7 @@ function endDay(S,ctx){
   const A=S.acc,d=S.t/24-1,m=(chapter(S.ch).start+d)%12;let om=FINC.staff;
   for(const e of list(S,e=>mine(e)&&isBuilt(S,e)))om+=(K[e.k].om||0)/12+(e.k==="tr"?TR_KINDS[e.tk].cost*.015/12:0);let ln=0;const t=terr(S);for(const k in S.ln)ln+=stepKm(t,...ends(+k))*LINES[S.ln[k].t].cost;om+=ln*.02/12;
   book(S,"om"+d,[["opex",om-FINC.staff],["wages",FINC.staff],["cash",-om]],T("İşletme","Operations"));
-  let it=0,pr=0;for(const l of S.loans){const i=l.bal*l.r/12,a=min(l.bal+i,annuity(l.p,l.r,l.n)/12*1.045);it+=i;const x=min(l.bal,max(0,a-i));l.bal-=x;pr+=x;}S.loans=S.loans.filter(l=>l.bal>1);
+  let it=0,pr=0;for(const l of S.loans){const i=l.bal*l.r/12,a=min(l.bal+i,annuity(l.p,l.r,l.n)/12*1.045);it+=i;const x=min(l.bal,max(0,a-i));l.bal-=x;pr+=x;}S.loans=S.loans.filter(l=>l.bal>1);easeRate(S);
   const od=money(S)<0?-money(S)*FINC.over/12:0;if(it+pr+od)book(S,"loanpay"+d,[["interest",it+od],["loan",pr],["cash",-it-od-pr]],T("Kredi taksiti","Loan payment"));
   const gross=balance(S.led,"assets"),dep=min(gross/FINC.dep/12,max(0,assets(S)));if(dep>0)book(S,"dep"+d,[["deprx",dep],["depr",-dep]],T("Amortisman","Depreciation"));
   const ebitda=(A.rev||0)-(A.cost||0)-om,ebt=ebitda-it-od-dep;S.fx.ytd=(S.fx.ytd||0)+ebt;
@@ -340,18 +342,21 @@ function grow(S,ctx,av){
 export const rivalOf=id=>RIVALS.find(r=>r.id===id);
 export const rivalMw=(S,id)=>Object.values(S.e).filter(e=>e.o==="r"+id).reduce((a,e)=>a+K[e.k].mw,0);
 export const ownMw=S=>list(S,e=>mine(e)&&isBuilt(S,e)&&K[e.k].mw&&e.k!=="bess").reduce((a,e)=>a+K[e.k].mw,0);
+// Hedef ve taahhütte yalnızca ana şebekeye bağlı, bitmiş tesis sayılır
+const onGrid=(S,e)=>{const r=topology(S),c=r.cOf("e"+e.id);return c>=0&&c===r.main;};
+export const liveMw=(S,f=()=>true)=>list(S,e=>mine(e)&&isBuilt(S,e)&&K[e.k].mw&&e.k!=="bess"&&f(e)&&onGrid(S,e)).reduce((a,e)=>a+K[e.k].mw,0);
 export const rivalCost=(S,ctx,r,k,i)=>{const e=estimate(S,ctx,k,i);return lcoe(e.capex,e.om,Array(25).fill(e.mwh),r.wacc);};
 function rivalSite(S,k){const t=terr(S),o=occ(S),[vr,vc]=chapter(S.ch).vil,V=idx(vr,vc),R=S.rng.r;let best=null,bs=-1;for(let n=0;n<160;n++){const i=floor(next(R)*N*N),cs=cellsOf({k,i}),[r,c]=rc(i);if(r+K[k].size>=N||c+K[k].size>=N)continue;if(cs.some(x=>t.water[x]||o[x]||S.road[x]||S.zone[x]||t.slope[x]>K[k].slope||lineAt(S,x)))continue;const d=dist(i,V);if(d<9)continue;if(k==="wt"&&(list(S,"wt").some(e=>dist(e.i,i)<3)||list(S,"b").some(e=>dist(e.i,i)<5)))continue;const s=k==="wt"?t.gain[i]*2+d*.004:1-t.slope[i]*.02+d*.01;if(s>bs){bs=s;best=i;}}return best;}
 export function rivalBuild(S,ctx,v,k,ppa){const i=rivalSite(S,k);if(i==null)return false;const used=Object.values(S.e).filter(e=>(e.o||"")[0]==="r").reduce((a,e)=>a+K[e.k].mw,0);if(used+K[k].mw>S.tm.conn*.7)return false;const c=capex(S,k,i)+dist(i,list(S,"tm")[0].i)*.1*LINES.xlpe95.cost;if(v.cash<c*.3)return false;v.cash-=c*.3;v.debt+=c*.7;v.pay+=annuity(c*.7,FINC.rate,FINC.tenor)/12;add(S,k,i,{o:"r"+v.id,b:S.t,d:S.t+K[k].h,cost:c,...(ppa?{ppa}:{})});say(S,T(`${rivalOf(v.id).n} ${K[k].n.toLocaleLowerCase("tr")} kuruyor`,`${rivalOf(v.id).n} is building a ${K[k].n.toLowerCase()}`),"rival");return true;}
 function rivals(S,ctx,d){
-  for(const v of S.riv){const R=rivalOf(v.id),own=Object.values(S.e).filter(e=>e.o==="r"+v.id);v.cash+=v.rev-own.reduce((a,e)=>a+K[e.k].om/12,0)-v.pay;v.debt=max(0,v.debt-v.pay*.55);if(v.debt<=0)v.pay=0;v.rev=0;
+  for(const v of S.riv){const R=rivalOf(v.id),own=Object.values(S.e).filter(e=>e.o==="r"+v.id);v.cash+=v.rev-own.reduce((a,e)=>a+K[e.k].om/12,0)-v.pay-v.debt*(S.fx.rate||0)/12;v.debt=max(0,v.debt-v.pay*.55);if(v.debt<=0)v.pay=0;v.rev=0;
     if(d<4||own.length>=4||next(S.rng.r)>.22)continue;const k=R.style==="mix"?(next(S.rng.r)<.5?"pv":"wt"):R.style,i=rivalSite(S,k);if(i==null)continue;const e=estimate(S,ctx,k,i);if(e.lcoe&&rivalCost(S,ctx,R,k,i)*(1+R.margin)<e.price)rivalBuild(S,ctx,v,k);}
 }
 // --- İhaleler ---
 function tenders(S,ctx,d){
   if(S.tender&&S.t>=S.tender.due)closeTender(S,ctx);
   for(const x of S.ppa.slice()){if(x.from>S.t)continue;if(S.t>=x.until){S.ppa.splice(S.ppa.indexOf(x),1);say(S,T("Satış sözleşmesi sona erdi","Power contract expired"));}}
-  for(const x of S.ppa)if(x.need&&S.t>=x.need){const mw=list(S,e=>mine(e)&&isBuilt(S,e)&&(K[e.k].mwdc||K[e.k].turb)).reduce((a,e)=>a+K[e.k].mw,0),sum=S.ppa.reduce((a,y)=>a+y.mw,0);if(mw+.01<sum){const pen=x.mw*40000;S.tm.conn-=x.mw;spend(S,"pen","penalty",pen,T("İhale cezası","Tender penalty"));S.ppa=S.ppa.filter(y=>y!==x);say(S,T(`Santral yetişmedi: sözleşme düştü, ${round(pen/1000)} bin $ ceza`,`Capacity missed the deadline: contract lost, $${round(pen/1000)}k penalty`),"bad");}else x.need=0;}
+  for(const x of S.ppa)if(x.need&&S.t>=x.need){const mw=liveMw(S,e=>K[e.k].mwdc||K[e.k].turb),sum=S.ppa.reduce((a,y)=>a+y.mw,0);if(mw+.01<sum){const pen=x.mw*40000;S.tm.conn-=x.mw;spend(S,"pen","penalty",pen,T("İhale cezası","Tender penalty"));S.ppa=S.ppa.filter(y=>y!==x);say(S,T(`Santral yetişmedi: sözleşme düştü, ${round(pen/1000)} bin $ ceza`,`Capacity missed the deadline: contract lost, $${round(pen/1000)}k penalty`),"bad");}else x.need=0;}
   if(!S.tender&&d>=5&&(d-5)%7===0){const R=S.rng.r,fab=d>8&&next(R)<.45&&!list(S,"fab").length&&fabSite(S)!=null;S.tender=fab?{id:"T"+d,k:"fab",mw:2.4,due:S.t+48,cap:round(market(S).tariff*1.05),i:fabSite(S)}:{id:"T"+d,k:"ppa",mw:[2,3,5,6][floor(next(R)*4)],months:36,due:S.t+48,cap:round(market(S).base*1.35)};
     say(S,fab?T("İhale: sanayi kampüsüne elektrik tedariği","Tender: power supply for an industrial campus"):T(`İhale: ${S.tender.mw} MW yenilenebilir enerji alımı`,`Tender: ${S.tender.mw} MW of renewable power`),"tender");emit(S,"tender");}
 }
@@ -373,7 +378,7 @@ export const loopOk=S=>{const r=topology(S);return r.trs.filter(e=>(r.useKw[e.id
 export function metric(S,k){
   const H=S.hist.slice(-12),s=f=>H.reduce((a,x)=>a+f(x),0);
   switch(k){case "pop":return people(S).pop;case "ren":{const l=s(x=>x.load+x.loss);return l?min(100,100*s(x=>x.gen-x.exp)/l):0;}case "avail":return H.length<6?0:100*s(x=>x.av)/H.length;case "worth":return worth(S);case "loop":return loopOk(S)?1:0;
-    case "windmw":return list(S,e=>mine(e)&&e.k==="wt"&&isBuilt(S,e)).length*K.wt.mw;case "batt":return list(S,e=>mine(e)&&e.k==="bess"&&isBuilt(S,e)).length*K.bess.mwh;case "rival":{const o=ownMw(S);return o>0&&S.riv.every(v=>o>rivalMw(S,v.id))?1:0;}case "peak":return S.stat.peak;
+    case "windmw":return liveMw(S,e=>e.k==="wt");case "batt":return list(S,e=>mine(e)&&e.k==="bess"&&isBuilt(S,e)&&onGrid(S,e)).length*K.bess.mwh;case "rival":{const o=liveMw(S);return o>0&&S.riv.every(v=>o>rivalMw(S,v.id))?1:0;}case "peak":return S.stat.peak;
     case "winter":{const w=H.filter(x=>[11,0,1].includes(x.m)),l=w.reduce((a,x)=>a+x.load+x.loss,0);return w.length>=3&&l?min(100,100*w.reduce((a,x)=>a+x.gen-x.exp,0)/l):0;}}return 0;
 }
 export const goalOf=(S,n)=>{const g=chapter(S.ch).stars[n],o=[];for(let i=0;i<g.length;i+=2)o.push({k:g[i],v:g[i+1],x:metric(S,g[i]),ok:metric(S,g[i])>=g[i+1]});return o;};
