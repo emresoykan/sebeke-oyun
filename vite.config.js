@@ -18,6 +18,13 @@ function labPlugin() {
   const render = () => execFileSync(process.execPath, ["investment/build.mjs", "--stdout"], { maxBuffer: 8 * 1024 * 1024 });
   return {
     name: "wattlas-investment",
+    transformIndexHtml: {
+      order: "post",
+      handler(html,ctx) {
+        if (!ctx.bundle || !ctx.filename.endsWith("/index.html")) return html;
+        return html.replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">`);
+      },
+    },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "investment/index.html", source: render() });
     },
@@ -40,5 +47,5 @@ export default defineConfig({
   plugins: [labPlugin(), viteStaticCopy({
     targets: [...assets, "Workers", "ThirdParty", "Widgets"].map(src => ({ src: `${C}/${src}`, dest: "cesium", rename: { stripBase: 4 } })),
   })],
-  build: { chunkSizeWarningLimit: 6000 },
+  build: { chunkSizeWarningLimit: 6000, rollupOptions: { input: ["index.html", "play.html"] } },
 });

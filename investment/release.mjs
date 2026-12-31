@@ -145,13 +145,13 @@ try {
   }
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
   await p.route(/^https:/, (r) => r.abort());
-  await p.goto(base + "?lang=tr");
+  await p.goto(base + "play.html?lang=tr");
   const a = p.locator(".launch .investment-link");
   await a.waitFor({ timeout: 60000 });
   await p.screenshot({ path: resolve(out, "launch.png") });
-  assert.equal(await a.evaluate((el) => el.href), base + "investment/?lang=tr");
+  assert.equal(await a.evaluate((el) => el.href), base + "?lang=tr");
   const [tab] = await Promise.all([p.waitForEvent("popup"), a.click()]);
-  await tab.waitForSelector("#assetForm");
+  await tab.waitForSelector("#portfolio");
   assert.equal(await tab.getAttribute("html", "lang"), "tr");
   await p.close();
   console.log("PASS launch");

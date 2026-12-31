@@ -1,6 +1,8 @@
 # Wattlas
 
-Wattlas — dünya haritasında yenilenebilir enerji portföyü kurma oyunu (depo adı: `sebeke-oyun`; eski çalışma adı "Şebeke"). Vite + vanilla JS (ES modülleri), MapLibre GL düz dünya haritası; isteğe bağlı 3D yakın görünüm için CesiumJS ve three.js ile kurulan 3D santraller.
+Ana ürün [Wattlas Finance](https://emresoykan.github.io/sebeke-oyun/), İngilizce ve Türkçe yenilenebilir enerji portföyü stres testi sunar. [Model, veriler ve sürüm testleri](finance/README.md).
+
+[Wattlas Play](https://emresoykan.github.io/sebeke-oyun/play.html?lang=tr) — dünya haritasında yenilenebilir enerji portföyü kurma oyunu (depo adı: `sebeke-oyun`; eski çalışma adı "Şebeke"). Vite + vanilla JS (ES modülleri), MapLibre GL düz dünya haritası; isteğe bağlı 3D yakın görünüm için CesiumJS ve three.js ile kurulan 3D santraller.
 
 ## Çalıştırma
 

@@ -3,7 +3,7 @@
   "short_name": "Wattlas",
   "description": "Dünya haritasında yenilenebilir enerji şirketini kur ve büyüt.",
   "lang": "tr",
-  "start_url": "./",
+  "start_url": "./play.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0B3737",

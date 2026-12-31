@@ -19,7 +19,7 @@ const TILE=/^https:\/\/(tiles\.openfreemap\.org\/planet\/[^/]+\/\d+\/\d+\/\d+\.p
 const TILEJSON="https://tiles.openfreemap.org/planet";
 const SCOPE=new URL(self.registration.scope).pathname;
 
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./","./manifest.webmanifest","./icons/icon-192.png"])).catch(()=>{}));self.skipWaiting();});
+self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./play.html","./manifest.webmanifest","./icons/icon-192.png"])).catch(()=>{}));self.skipWaiting();});
 self.addEventListener("activate",e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&&k!==TILES)await caches.delete(k);await self.clients.claim();})());});
 
 const puts={};
@@ -44,7 +44,7 @@ self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET"||r.headers.has("range"))return;
   const u=new URL(r.url),own=u.origin===self.location.origin&&u.pathname.startsWith(SCOPE);
   if(r.mode==="navigate"&&own){
-    e.respondWith(fresh(r).catch(async()=>(await caches.match(r))||(await caches.match(SCOPE))||(await caches.match("./"))||Response.error()));return;}
+    e.respondWith(fresh(r).catch(async()=>(await caches.match(r))||(await caches.match(u.pathname.endsWith("/play.html")?"./play.html":SCOPE))||Response.error()));return;}
   if(own){e.respondWith(u.pathname.startsWith(SCOPE+"assets/")?cacheFirst(r):swr(e));return;}
   if(FONTS.test(r.url)){e.respondWith(swr(e));return;}
   if(TILE.test(r.url)){e.respondWith(tile(r));return;}

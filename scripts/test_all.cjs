@@ -26,7 +26,7 @@ const freePort = () => new Promise((res,reject) => {
 });
 const up = (url) => new Promise(res => { const t0 = Date.now(); const go = () => http.get(url, r => { r.resume(); res(true); }).on("error", () => Date.now() - t0 > 60000 ? res(false) : setTimeout(go, 500)); go(); });
 (async () => {
-  const port = await freePort(), url = `http://localhost:${port}/sebeke-oyun/`;
+  const port = await freePort(), url = `http://localhost:${port}/play.html`;
   const vite = spawn(process.execPath, [path.join(ROOT,"node_modules/vite/bin/vite.js"), "--port", String(port), "--strictPort"], { cwd: ROOT, env, stdio: ["ignore","ignore",process.env.WATTLAS_VITE_LOG?"inherit":"ignore"], detached: true });
   const stop = () => { try { process.kill(-vite.pid); } catch (e) {} };
   process.on("SIGINT", () => { stop(); process.exit(130); });
