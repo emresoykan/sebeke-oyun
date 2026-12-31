@@ -62,3 +62,6 @@ test("danışman: sorun, neden ve uygulanabilir çözüm verir",()=>{
   const ctx=ctxOf("konya"),S=E.create("konya",ctx,{seed:5});E.step(S,ctx);const a=advise(S,ctx)[0];assert.equal(a.sev,3);assert.ok(a.at!=null&&a.d.length>20&&a.tool==="tr");
   const o=play("konya",{days:18,seed:5});for(const e of E.list(o.S,"tr"))e.ld=.97;const x=advise(o.S,o.ctx).find(a=>a.id.startsWith("ld")&&a.fix);assert.ok(x);assert.ok(E.quote(o.S,o.ctx,x.fix).ok);void TR_KINDS;void K;void lineTo;
 });
+test("öneriler: parsel bitince yeni sokak açılır, önerilen her adım kurulabilir",async()=>{
+  const A=await import("../src/city/assist.js");for(const {id:ch} of CHAPTERS.filter(c=>c.wx)){const o=play(ch,{days:1,seed:5}),{S,ctx}=o;for(let k=0;k<4;k++){const z=A.suggestZone(S,1,99);assert.ok(z.length>=4,`${ch} parsel ${k}`);const q=E.act(S,ctx,{a:"zone",cells:z,z:1});assert.ok(q.ok,`${ch} imar: ${q.m}`);const w=A.suggestRoad(S);assert.ok(w,`${ch} sokak ${k}`);S.led&&E.act(S,ctx,{a:"loan",v:2e5});const r=E.quote(S,ctx,{a:"road",cells:w,kind:1});assert.ok(r.ok||/nakit|cash/i.test(r.m),`${ch} yol: ${r.m}`);for(const i of w){S.road[i]=Math.max(S.road[i],1);S.zone[i]=0;}E.touch?.(S);}}
+});

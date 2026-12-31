@@ -1,12 +1,12 @@
 // --- Bölüm görevleri: ilk adımlar elden tutar, sonrası ölçülebilir hedeftir ---
 import { T } from "../i18n.js";
-import { TR_R } from "./data.js";
+import { TR_R, chapter } from "./data.js";
 // tool: arayüzün vurgulayacağı araç; at(S,X): haritada gösterilecek hücre
 const built=(S,X,f)=>X.list(S,e=>X.mine(e)&&f(e)&&X.isBuilt(S,e));
 const vil=(S,X)=>{const[r,c]=X.chapter(S.ch).vil;return r*X.N+c;};
 const live=(S,X)=>{const r=X.topology(S);return e=>r.cOf("e"+e.id)===r.main;};
 export const BASE=[
-  {id:"plant",t:T("İlk santralini kur","Build your first plant"),d:S=>S.ch==="balikesir"||S.ch==="helsinki"?T("Yol kenarında düz bir yere Küçük GES yerleştir.","Place a Small solar plant on flat ground next to the road."):T("Köyün yanında, yol kenarına Küçük GES yerleştir.","Place a Small solar plant next to the road by the village."),tool:"pvs",at:vil,ok:(S,X)=>X.list(S,e=>X.mine(e)&&X.K[e.k].mw&&e.k!=="bess").length>0},
+  {id:"plant",t:T("İlk santralini kur","Build your first plant"),d:S=>S.ch==="balikesir"?T("Yol kenarında düz bir yere Küçük GES yerleştir.","Place a Small solar plant on flat ground next to the road."):T("Köyün yanında, yol kenarına Küçük GES yerleştir.","Place a Small solar plant next to the road by the village."),tool:"pvs",at:vil,ok:(S,X)=>X.list(S,e=>X.mine(e)&&X.K[e.k].mw&&e.k!=="bess").length>0},
   {id:"link",t:T("Hattı ana trafoya bağla","Connect it to the main substation"),d:()=>T("Havai hattı seç, santralden ana trafo merkezine sürükle.","Pick the overhead line and drag it from the plant to the main substation."),tool:"pigeon",at:(S,X)=>X.list(S,"tm")[0].i,ok:(S,X)=>built(S,X,e=>X.K[e.k].mw&&e.k!=="bess").some(live(S,X))||X.list(S,e=>X.mine(e)&&X.K[e.k].mw&&e.k!=="bess").some(e=>X.cellsOf(e).some(c=>reaches(S,X,c)))},
   {id:"light",t:T("Köyü aydınlat","Light the village"),d:()=>T(`Hattın üstüne ya da köyün ortasına trafo koy. ${Math.round(TR_R*100)} m çevresini besler.`,`Put a transformer on the line or in the village. It feeds everything within ${Math.round(TR_R*100)} m.`),tool:"tr",at:vil,reward:60000,ok:(S,X)=>X.list(S,e=>e.k==="b"&&e.on).length>=5},
   {id:"zone",t:T("Yeni parseller aç","Open new plots"),d:()=>T("Yol kenarında en az 12 hücreyi Konut imarına aç. İnsanlar kendileri gelir.","Zone at least 12 cells next to a road as Homes. People move in on their own."),tool:"r",at:vil,ok:(S)=>S.zone.filter(z=>z===1).length>=19},
@@ -45,4 +45,8 @@ const EXTRA={
     own("loop",T("Kesintisiz şebeke","A grid that holds"),T("Her trafoya iki yönden besleme ver.","Feed every transformer from two sides."),(S,X)=>X.loopOk(S),{tool:"xlpe240",reward:250000}),
     own("p5000",T("5.000 kişi","5,000 people"),T("Bulvar, hastane, park ve okul yüksek konut getirir.","A boulevard, hospital, park and school bring towers."),(S,X)=>X.people(S).pop>=5000,{reward:500000})]
 };
-export const missionsOf=S=>[...BASE,...(EXTRA[S.ch]||[])];
+// Güneşin borç faizini karşılamadığı bölümlerde (chapter.first) ilk santral önerisi türbindir
+const WIND1={...BASE[0],tool:"wt",d:()=>T("Burada güneş yatırımı kredi faizini karşılamıyor, rüzgâr karşılıyor. Yol kenarına bir Rüzgâr türbini kur.","Here solar does not earn its loan interest, wind does. Build a Wind turbine next to a road.")};
+// Türbin iki günde kurulur: o sırada köy ana şebekeden aydınlanır, hat türbin bitince çekilir
+const LIGHT1={...BASE[2],d:()=>T("Türbin kurulurken köy karanlık kalmasın: köyün ortasına trafo koy, ana trafo merkezine bağla.","Do not leave the village dark while the turbine is built: put a transformer in the village and connect it to the main substation.")};
+export const missionsOf=S=>[...(chapter(S.ch).first==="wt"?[WIND1,LIGHT1,BASE[1]]:BASE.slice(0,3)),...BASE.slice(3),...(EXTRA[S.ch]||[])];

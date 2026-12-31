@@ -33,3 +33,16 @@ export function suggestSite(S,ctx,k,opt={}){
 }
 // İki nokta arasında yol önerisi (düşük eğim, az köprü)
 export function autoRoad(S,from,to,kind=1){const t=terrain(S.ch),o=E.occ(S);const w=route(from,to,(a,b)=>o[b]||!t.water[b]&&t.slope[b]>(kind===1?22:kind===2?16:12)?Infinity:(S.road[b]?.15:1)*(1+t.slope[b]*.06)*(t.water[b]?5:1));return w&&w.cells.length>1?w.cells:null;}
+// İmar önerisi: yol kenarında boş, düz, mümkünse enerjili trafonun kapsamında hücreler. Sanayi konuttan uzağa.
+export function suggestZone(S,z,n=z===1?12:6){
+  const t=terrain(S.ch),o=E.occ(S),V=idx(...chapter(S.ch).vil),r=E.topology(S),TR=r.trs.filter(e=>r.cOf("e"+e.id)===r.main),homes=E.list(S,e=>e.k==="b"&&e.z==="r"),L=[];
+  for(let i=0;i<N*N;i++){if(o[i]||S.road[i]||S.zone[i]||t.water[i]||t.slope[i]>18||E.lineAt(S,i)||!neigh(i).some(x=>S.road[x]))continue;const dh=homes.length?Math.min(...homes.map(b=>dist(b.i,i))):9;L.push([dist(i,V)+(TR.some(e=>dist(e.i,i)<=TR_R)?0:7)+(z===3?Math.max(0,3-dh)*4:0),i]);}
+  return L.sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+}
+// Yeni sokak önerisi: var olan yoldan düz bir kol; iki yanında en çok boş, düz ve köye yakın parsel açan.
+export function suggestRoad(S,len=6){
+  const t=terrain(S.ch),o=E.occ(S),V=idx(...chapter(S.ch).vil),open=i=>!o[i]&&!S.road[i]&&!t.water[i]&&t.slope[i]<=18,free=i=>open(i)&&!S.zone[i],D=[[0,1],[0,-1],[1,0],[-1,0]];let best=null;
+  for(let i=0;i<N*N;i++){if(!S.road[i]||dist(i,V)>14)continue;const r=i/N|0,c=i%N;for(const[a,b]of D){const L=[i],P=new Set();for(let k=1;k<=len;k++){const y=r+a*k,x=c+b*k;if(y<1||x<1||y>N-2||x>N-2)break;const j=idx(y,x);if(!(k===1?open(j):free(j))||E.lineAt(S,j))break;L.push(j);for(const s of[-1,1]){const q=idx(y+b*s,x+a*s);if(free(q)&&!E.lineAt(S,q)&&!neigh(q).some(n=>S.road[n]))P.add(q);}}
+    if(L.length<4||P.size<4)continue;const v=P.size*2-dist(L[L.length>>1],V)-L.length*.3;if(!best||v>best.v)best={v,cells:L};}}
+  return best?.cells||null;
+}

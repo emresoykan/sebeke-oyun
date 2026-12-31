@@ -69,7 +69,7 @@ export const CHAPTERS=[
     d:T("Kapıdağ kıstağında rüzgâr sırtlarda, yük kıyıda. Uzun hattın kaybını ve fırtınayı yönet.","On the Kapıdağ isthmus the wind blows on the ridges and the load sits on the coast. Manage long lines and storms."),
     p:T("Sırttaki türbinler uzun hat ve yüksek gerilim ister; fırtına havai hattı devirir.","Ridge turbines need long lines and strong voltage; storms bring down overhead lines."),
     stars:[["pop",2500],["windmw",10,"avail",98.5],["worth",13e6,"rival",1]]}),
-  C({id:"helsinki",no:3,n:"Helsinki",t:T("Kışa hazırlık","Ready for winter"),market:"F",wx:"helsinki",cash:6.5e6,tm:[13,3],vil:[18,9],gate:[16,0],start:7,mva:25,conn:10,rivals:2,heat:.03,cool:.004,
+  C({first:"wt",id:"helsinki",no:3,n:"Helsinki",t:T("Kışa hazırlık","Ready for winter"),market:"F",wx:"helsinki",cash:6.5e6,tm:[13,3],vil:[18,9],gate:[16,0],start:7,mva:25,conn:10,rivals:2,heat:.03,cool:.004,
     d:T("Östersundom'da yaz uzun, kış karanlık. Isıtma yükü güneşin olmadığı aylarda zirve yapar.","In Östersundom summer is long and winter is dark. Heating load peaks when there is no sun."),
     p:T("Aralıkta GES neredeyse durur; fiyatlar sıçrar.","Solar nearly stops in December and prices spike."),
     stars:[["pop",3000],["winter",60,"avail",99],["worth",15e6,"batt",16]]}),
@@ -77,7 +77,7 @@ export const CHAPTERS=[
     d:T("Çeşme yarımadasında yazın nüfus ve klima yükü katlanır. Kıyıda toprak pahalı, havai hat istenmez.","On the Çeşme peninsula the summer crowd multiplies the load. Coastal land is scarce and overhead lines are unwelcome."),
     p:T("Temmuz–ağustos yükü kışın iki katı; kıyı mahallelerinde yalnızca yeraltı kablosu.","July–August load doubles; only underground cable is allowed near the coast."),
     ugCoast:1,stars:[["pop",4000],["peak",4,"avail",99],["worth",13e6,"batt",16]]}),
-  C({id:"istanbul",no:5,n:"İstanbul",t:T("Büyük talep","Big demand"),market:"T",wx:"istanbul",cash:9e6,tm:[21,13],vil:[12,16],gate:[27,20],start:3,mva:25,conn:8,rivals:3,heat:.013,cool:.014,grow:1.7,
+  C({first:"wt",id:"istanbul",no:5,n:"İstanbul",t:T("Büyük talep","Big demand"),market:"T",wx:"istanbul",cash:9e6,tm:[21,13],vil:[12,16],gate:[27,20],start:3,mva:25,conn:8,rivals:3,heat:.013,cool:.014,grow:1.7,
     d:T("Arnavutköy kıyısında nüfus hızla artıyor. Bağlantı kapasitesi dar, rakipler kalabalık.","On the Arnavutköy coast the population is surging. Grid connection is tight and rivals are many."),
     p:T("Yük üretimden hızlı büyür; ana trafo ve bağlantı izni darboğazdır.","Load grows faster than supply; the main transformer and connection permits are the bottleneck."),
     stars:[["pop",5500],["avail",99.3,"loop",1],["worth",20e6,"rival",1]]})
