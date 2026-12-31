@@ -26,7 +26,9 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   const wait=ms=>new Promise(r=>setTimeout(r,ms)),close=()=>document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   const dayFor=(y,m,d)=>Math.ceil((Date.UTC(y,m,d)-Date.UTC(2026,2,20))/864e5/3)+1;
   const put=(id,la,lo,permit="none")=>{S.sites[id]={...w.describe(la,lo),permit};return S.sites[id];};
-  const panel=id=>{const o=S.sites[id];S.sel={id,lat:o.lat,lon:o.lon};pn.renderPanel();return document.getElementById("panel").innerText;};
+  const panel=id=>{const o=S.sites[id];S.sel={id,lat:o.lat,lon:o.lon};pn.renderPanel();
+    // piyasa bilgisi "Kaynaklar ve hava durumu" bölümünde: oyuncu gibi açılır, sonra görünen metin okunur
+    const d=document.querySelector("#panel .site-details");if(!d.open)d.querySelector("summary").click();return document.getElementById("panel").innerText;};
   // 1) panel: Almanya (Hamburg yakını ve iç kesim) ve Türkiye
   put("DE1",53.55,10.0);put("DE2",51.0,10.0);put("TR1",37.9,32.5);
   const pD1=panel("DE1"),pD2=panel("DE2"),pT=panel("TR1");

@@ -22,7 +22,7 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
     const cur=pop&&pop.querySelector("li.cur"),ul=pop&&pop.querySelector(".tk-list"),r=pop&&pop.getBoundingClientRect();
     const vis=e=>{if(!e)return false;const a=e.getBoundingClientRect(),u=ul.getBoundingClientRect();return a.top>=u.top-0.5&&a.bottom<=u.bottom+0.5&&a.top>=0&&a.bottom<=innerHeight;};
     return {shown:!t.hidden,exp:btn.getAttribute("aria-expanded"),open:!!pop&&!pop.hidden,item:it.textContent,cut:it.scrollWidth>it.clientWidth,
-      desc:(document.getElementById(btn.getAttribute("aria-describedby"))||{}).textContent||"",chev:getComputedStyle(btn,"::after").content,
+      desc:(document.getElementById(btn.getAttribute("aria-describedby"))||{}).textContent||"",chev:getComputedStyle(btn,"::after").content,bell:(()=>{const g=t.querySelector(".tk-tag"),a=btn.getBoundingClientRect(),c=getComputedStyle(g);return {w:a.width,h:a.height,icon:(c.maskImage||c.webkitMaskImage||"").startsWith("url("),dot:parseFloat(getComputedStyle(btn,"::after").width),name:btn.getAttribute("aria-label")||""};})(),
       cur:cur?cur.textContent:null,curAria:cur?cur.getAttribute("aria-current"):null,curFit:!!cur&&cur.scrollWidth<=cur.clientWidth,curVis:vis(cur),
       n:pop?pop.querySelectorAll(".tk-list li").length:0,inX:!!r&&r.left>=0&&r.right<=innerWidth+0.5,page:document.documentElement.scrollWidth-innerWidth,
       focus:document.activeElement===btn?"btn":document.activeElement.className||document.activeElement.tagName,
@@ -31,7 +31,8 @@ for(const vp of [{width:1366,height:768},{width:390,height:844}]){
   ok(s.shown&&s.item.includes("Uzun haber:"),"bantta en yeni (uzun) haber görünüyor");
   ok(s.cut,"uzun başlık tek satırda kesik (üç nokta)");
   ok(s.exp==="false"&&!s.open,"liste kapalı, aria-expanded=false");
-  ok(s.chev.includes("▾"),`açılabildiğini gösteren ok işareti (${s.chev})`);
+  if(m)ok(s.bell.w>=44&&s.bell.h>=44&&s.bell.icon&&s.bell.dot>=6&&/Haberler/.test(s.bell.name),`telefonda çan düğmesi: en az 44 px, simge, yeni haber noktası ve erişilebilir ad (${JSON.stringify(s.bell)})`);
+  else ok(s.chev.includes("▾"),`açılabildiğini gösteren ok işareti (${s.chev})`);
   ok(s.desc.includes(LONG),"düğmenin açıklaması (aria-describedby) banttaki haberin tam metni");
   // dokunma/tıklama ile açılır
   if(m)await p.tap(".tk-btn");else await p.click(".tk-btn");await p.waitForTimeout(300);

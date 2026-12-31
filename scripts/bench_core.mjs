@@ -1,0 +1,12 @@
+// Hız ölçümü (tarayıcısız): şebeke çözücü ölçeği, şehir saati, stüdyo hesabı. Sonuç makineye bağlıdır.  node scripts/bench_core.mjs
+import {solve} from "../src/core/grid.js";import {play,ctxOf} from "./city_bot.mjs";import * as E from "../src/city/engine.js";import * as M from "../src/studio/model.js";import {priceYear} from "../src/core/price.js";import {CHAPTERS} from "../src/city/data.js";
+import {LINES} from "../src/core/lines.js";import os from "node:os";
+const ms=(f,n=5)=>{f();const a=[];for(let i=0;i<n;i++){const t=performance.now();f();a.push(performance.now()-t);}return a.sort((x,y)=>x-y)[n>>1];},r=x=>+x.toFixed(2);
+console.log("işlemci:",os.cpus()[0].model,"| node",process.version);
+// n düğümlü fider ağı: her biri 40 düğümlük fiderler, tek kaynak; ring: fider uçları çiftler halinde bağlanır
+const net=(n,ring)=>{const buses=[{id:0,kv:34.5,slack:true,p:0,q:0}],branches=[],F=Math.ceil(n/40);let id=1;const tail=[];for(let f=0;f<F;f++){let prev=0;for(let k=0;k<40&&id<=n;k++){buses.push({id,kv:34.5,p:-.1/Math.max(1,40/20),q:-.015});branches.push({id:"l"+id,a:prev,b:id,line:LINES.hawk||Object.values(LINES)[0],km:.2});prev=id++;}tail.push(prev);}if(ring)for(let f=0;f+1<tail.length;f+=2)branches.push({id:"r"+f,a:tail[f],b:tail[f+1],line:LINES.hawk||Object.values(LINES)[0],km:.2});return {buses,branches};};
+for(const n of [100,1000,10000])for(const ring of [false,true]){const g=net(n,ring);let o;const t=ms(()=>{o=solve(g);},n>5000?3:7);console.log(`şebeke ${n} düğüm, ${ring?"halkalı (Newton-Raphson)":"dallanan (geri-ileri süpürme)"}: ${r(t)} ms, yakınsadı: ${o.ok}, yineleme ${o.iter}`);}
+for(const c of CHAPTERS){const {S,ctx}=play(c.id,{days:48,seed:9});const n=E.list(S,"b").length,t=performance.now();for(let i=0;i<48;i++)E.step(S,ctx);const dt=(performance.now()-t)/48;
+  const wt=E.list(S,e=>E.mine(e)&&e.k==="wt").map(e=>E.estimate(S,ctx,"wt",e.i,e).cf),pv=E.list(S,e=>E.mine(e)&&(e.k==="pv"||e.k==="pvs")).map(e=>E.estimate(S,ctx,e.k,e.i,e).cf),av=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length*100).toFixed(1)+"%":"–";
+  console.log(`${c.n}: ${n} yapı, ${E.people(S).pop} kişi, saat başına ${r(dt)} ms, kayıt ${Math.round(JSON.stringify(S).length/1024)} KB; KF rüzgâr ${av(wt)}, güneş ${av(pv)}`);}
+const wx={...ctxOf("konya").wx,sd:{ghi:.018,ws:.031}},px=priceYear({mean:66,seedNo:7});console.log("stüdyo, dört seçenek 8.760 saat:",r(ms(()=>M.VARIANTS.forEach(v=>M.evaluate(v,wx,px)),3)),"ms");const q=M.evaluate(M.VARIANTS[0],wx,px);console.log("stüdyo, 480 denemelik risk:",r(ms(()=>M.risk(q,480),3)),"ms");

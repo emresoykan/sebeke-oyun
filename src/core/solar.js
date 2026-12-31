@@ -2,7 +2,7 @@
 // Açılar derece, ışınım W/m², sıcaklık °C, güç MW. Azimut kuzeyden saat yönünde (güney = 180).
 // Kaynaklar: NOAA/Meeus güneş konumu; Erbs vd. 1982; Hay-Davies 1980; Perez vd. 1990; De Soto 2006 (fiziksel IAM);
 // Faiman 2008; PVWatts V5 (Dobos 2014); Lorenzo vd. 2011 (geri izleme); Passias ve Källbäck 1984 (sıra maskesi).
-// pvlib karşılaştırması: scripts/test_core_solar.mjs ve docs/model-dogrulama.md.
+// pvlib karşılaştırması: scripts/test_core.mjs ve docs/model-dogrulama.md.
 const D=Math.PI/180,{sin,cos,tan,asin,acos,atan2,abs,min,max,floor,exp,sign}=Math,clip=(x,a,b)=>x<a?a:x>b?b:x;
 export const GSC=1366.1;
 

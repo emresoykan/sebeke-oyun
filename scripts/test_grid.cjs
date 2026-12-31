@@ -48,7 +48,8 @@ const r=await p.evaluate(async(u)=>{const imp=n=>import(u.find(x=>new URL(x).pat
   // 8) 1 Ocak'ta yenilenir; boşta batarya önce kullanılır
   go(dayFor(2027,0,1));out.renew={left:G.gridLeft(),news:(S.news||[]).some(n=>/^Bağlantı kapasitesi 2027: Türkiye'de yeni RES ve GES için 75 MW/.test(n.t))};
   put("D",37.6,30.3);ac.build("D","batt","std");ac.build("D","ges","std");out.storeFirst={left:G.gridLeft(),dep:S.sites.D.depMW};ac.build("D","ges","std");out.storeFirst2={left:G.gridLeft(),dep:S.sites.D.depMW};
-  S.sel={id:"D",lat:S.sites.D.lat,lon:S.sites.D.lon};pn.renderPanel();out.panelOpen=document.getElementById("panel").innerText.includes("serbest kontenjanından 70 MW kaldı");
+  S.sel={id:"D",lat:S.sites.D.lat,lon:S.sites.D.lon};pn.renderPanel();document.querySelector('#panel [data-a="tab"][data-k="ges"]').click(); // sahanın ilk tesisi batarya: panel o sekmeyle açılır, kontenjan GES sekmesinde yazar
+  out.panelOpen=document.getElementById("panel").innerText.includes("serbest kontenjanından 70 MW kaldı");
   // 9) gerçek dünya haberleri, sözlük, kayıt
   out.real=["2026-03-02-lisanssiz","2026-09-30-lisanssiz"].every(k=>(S.rn||[]).includes(k));
   out.gloss=gl.TERMS.some(t=>t.k==="baglanti");
