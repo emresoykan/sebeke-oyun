@@ -1,6 +1,6 @@
 # Geliştirme durumu
 
-Son güncelleme: 31.12.2026. Dal: `claude/bold-faraday-t3p5sc`. Ana dala birleştirilmedi, yayına çıkmadı.
+Son güncelleme: 31.12.2026. 31.12.2026'da ana dala birleştirildi; önceki yayın sürümü `e70dab3`. Yayın, GitHub Actions içindeki "GitHub Pages" işiyle yapılır.
 
 İlgili belgeler: [mimari](mimari.md) · [formüller](formuller.md) · [veri kaynakları](veri-kaynaklari.md) · [doğrulama](model-dogrulama.md) · [performans](performans.md) · [ekran görüntüleri](gorseller/)
 
