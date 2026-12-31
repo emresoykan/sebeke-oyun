@@ -1,0 +1,299 @@
+{
+ "versions": {
+  "pvlib": "0.16.2",
+  "pandapower": "3.5.6",
+  "numpy_financial": "1.1.0",
+  "windpowerlib": "0.2.2",
+  "PySAM": "8.0.0"
+ },
+ "rows": [
+  {
+   "name": "Güneş başucu açısı",
+   "ref": "pvlib SPA",
+   "unit": "°",
+   "max": 0.014067908468689438,
+   "mean": 0.0029781271322632465,
+   "n": 194
+  },
+  {
+   "name": "Güneş azimutu (sin z ağırlıklı)",
+   "ref": "pvlib SPA",
+   "unit": "°",
+   "max": 0.012404013184707335,
+   "mean": 0.003224457129187348,
+   "n": 177
+  },
+  {
+   "name": "Erbs ayrıştırması",
+   "ref": "pvlib",
+   "unit": "W/m²",
+   "max": 0.00012600201830537117,
+   "mean": 0.000004152560795157624,
+   "n": 480
+  },
+  {
+   "name": "Panel düzlemi, izotropik",
+   "ref": "pvlib",
+   "unit": "W/m²",
+   "max": 0.000009837603556661634,
+   "mean": 0.0000010804601980514879,
+   "n": 240
+  },
+  {
+   "name": "Panel düzlemi, Hay-Davies",
+   "ref": "pvlib",
+   "unit": "W/m²",
+   "max": 0.00000940141677574502,
+   "mean": 0.0000011985012731881757,
+   "n": 240
+  },
+  {
+   "name": "Panel düzlemi, Perez",
+   "ref": "pvlib",
+   "unit": "W/m²",
+   "max": 0.000009655470705638436,
+   "mean": 0.0000013271182342844411,
+   "n": 240
+  },
+  {
+   "name": "Geliş açısı katsayısı",
+   "ref": "pvlib",
+   "unit": "-",
+   "max": 4.934210722229437e-7,
+   "mean": 2.404251361578953e-7,
+   "n": 240
+  },
+  {
+   "name": "Sıra maskesi (Passias)",
+   "ref": "pvlib",
+   "unit": "-",
+   "max": 4.980189616731953e-7,
+   "mean": 2.539408762571711e-7,
+   "n": 239
+  },
+  {
+   "name": "Sıra gölgesi",
+   "ref": "pvlib",
+   "unit": "-",
+   "max": 3.7797341401191176e-7,
+   "mean": 1.277632370970467e-8,
+   "n": 228
+  },
+  {
+   "name": "İzleyici açısı (geri izleme)",
+   "ref": "pvlib",
+   "unit": "°",
+   "max": 0.000006480673555131489,
+   "mean": 4.840422908746385e-7,
+   "n": 240
+  },
+  {
+   "name": "Hücre sıcaklığı (Faiman)",
+   "ref": "pvlib",
+   "unit": "°C",
+   "max": 6.240390248990479e-7,
+   "mean": 2.534176955689323e-7,
+   "n": 240
+  },
+  {
+   "name": "Evirici (PVWatts)",
+   "ref": "pvlib",
+   "unit": "pu",
+   "max": 4.6933693059747483e-7,
+   "mean": 2.1016308672155404e-7,
+   "n": 24
+  },
+  {
+   "name": "Yıllık üretim Konya sabit",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 0.29985800494898296,
+   "mean": 1.8937126923143754,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Konya izleyicili",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 1.0939867427677497,
+   "mean": 2.5009280704256787,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Balıkesir sabit",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 0.14606943225967672,
+   "mean": 1.9625608346576673,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Balıkesir izleyicili",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 1.009372799046937,
+   "mean": 2.5778712790204494,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Helsinki sabit",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 0.2334017450384085,
+   "mean": 3.5563158581890963,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Helsinki izleyicili",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 1.2030485825422987,
+   "mean": 3.1999772118601832,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Dubai sabit",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 1.0658653850823985,
+   "mean": 2.1972256366248333,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Dubai izleyicili",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 1.8044937451593634,
+   "mean": 2.6150174136405857,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Berlin sabit",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 0.5310265014731419,
+   "mean": 2.8865746333221365,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Berlin izleyicili",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 1.4807507549406518,
+   "mean": 3.101750210113763,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Singapur sabit",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 2.59765048616154,
+   "mean": 3.1952723854003384,
+   "n": 1
+  },
+  {
+   "name": "Yıllık üretim Singapur izleyicili",
+   "ref": "PVWatts V8 (PySAM)",
+   "unit": "%",
+   "max": 2.709356568173682,
+   "mean": 2.8501998390666916,
+   "n": 1
+  },
+  {
+   "name": "Yoğunluk düzeltmeli güç eğrisi",
+   "ref": "windpowerlib",
+   "unit": "MW",
+   "max": 0.0000013814880128748541,
+   "mean": 2.1653490964931853e-7,
+   "n": 60
+  },
+  {
+   "name": "AC gerilim",
+   "ref": "pandapower",
+   "unit": "pu",
+   "max": 4.974153970938033e-7,
+   "mean": 2.5084940131557784e-7,
+   "n": 464
+  },
+  {
+   "name": "AC dal kaybı",
+   "ref": "pandapower",
+   "unit": "MW",
+   "max": 4.967102897879272e-7,
+   "mean": 2.5566504325154145e-7,
+   "n": 464
+  },
+  {
+   "name": "AC dal yüklenmesi",
+   "ref": "pandapower",
+   "unit": "pu",
+   "max": 5.000257351783777e-7,
+   "mean": 2.3607137217089268e-7,
+   "n": 464
+  },
+  {
+   "name": "DC dal akışı",
+   "ref": "pandapower",
+   "unit": "MW",
+   "max": 4.442904995016761e-7,
+   "mean": 2.7038966925825868e-8,
+   "n": 232
+  },
+  {
+   "name": "İç verim oranı",
+   "ref": "numpy-financial",
+   "unit": "puan",
+   "max": 0.0000397097253163059,
+   "mean": 0.000022285876195154986,
+   "n": 12
+  },
+  {
+   "name": "Sentetik yıl GES verimi Konya",
+   "ref": "tipik yıl (NASA)",
+   "unit": "%",
+   "max": -3.717030036886748,
+   "mean": -2.3511239491417535,
+   "n": 1
+  },
+  {
+   "name": "Sentetik yıl GES verimi Balıkesir",
+   "ref": "tipik yıl (NASA)",
+   "unit": "%",
+   "max": -1.5838927965232452,
+   "mean": 1.6400638789317856,
+   "n": 1
+  },
+  {
+   "name": "Sentetik yıl GES verimi Berlin",
+   "ref": "tipik yıl (NASA)",
+   "unit": "%",
+   "max": -6.599990519046129,
+   "mean": -1.4264074382154268,
+   "n": 1
+  },
+  {
+   "name": "Sentetik yıl GES verimi Dubai",
+   "ref": "tipik yıl (NASA)",
+   "unit": "%",
+   "max": 3.6069835530063044,
+   "mean": 1.8690446218153856,
+   "n": 1
+  },
+  {
+   "name": "Sentetik yıl GES verimi Singapur",
+   "ref": "tipik yıl (NASA)",
+   "unit": "%",
+   "max": 10.962586449098888,
+   "mean": 0.15329844202527365,
+   "n": 1
+  },
+  {
+   "name": "Sentetik yıl GES verimi Helsinki",
+   "ref": "tipik yıl (NASA)",
+   "unit": "%",
+   "max": -8.02662874379305,
+   "mean": 0.5101542542644832,
+   "n": 1
+  }
+ ]
+}
