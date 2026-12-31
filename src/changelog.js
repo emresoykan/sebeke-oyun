@@ -4,6 +4,12 @@
 // Yeni kayıtlar iki dilli yazılır: başlık ve her madde T("Türkçe","English") ile (i18n.js); id'ler çevrilmez (görülen sürüm işareti onlara bakar).
 import { T } from "./i18n.js";
 export const NOTES=[
+  {id:"2026-12-31",t:T("Yaşayan şehirler ve fizibilite stüdyosu","Living cities and the feasibility studio"),items:[
+    T("Şehir kur yenilendi: gerçek arazide yol ve hat çek, mahallenin ışığını yak, şehrin kendi kendine büyümesini izle. Konya, Balıkesir, Helsinki, İzmir ve İstanbul oynanabilir.","Build a city is new: lay roads and lines on real terrain, light the homes and watch the town grow. Konya, Balıkesir, Helsinki, İzmir and Istanbul are playable."),
+    T("Hatların ve trafoların sınırı var: yük, gerilim ve kayıp saat saat hesaplanır. Yedek bağlantı çekersen bir arıza mahalleyi karartmaz.","Lines and transformers have limits: load, voltage and losses are calculated every hour. Add a second connection and one fault no longer blacks out a neighbourhood."),
+    T("Fizibilite stüdyosu bir yer için dört seçeneği 25 yıllık hesapla karşılaştırır; sonucu PDF ya da Excel olarak al. Rapor sekmesinden aç.","The feasibility studio compares four options for a site over 25 years; save the result as PDF or Excel. Open it from the Report tab."),
+    T("Kurduğun şehirler dünya haritasında görünür. Eski şehirlerin duruyor: bölüm listesindeki “Klasik şehir oyununu aç” bağlantısını kullan.","Your cities now appear on the world map. Your earlier cities are still there: use the classic city game link in the chapter list.")
+  ]},
   {id:"2026-12-30",t:T("Yatırım planı ve yeni kariyerler","Investment planning and new careers"),items:[
     T("Piyasa sekmesinde iki aday sahayı karşılaştır, sabit fiyatlı satış sözleşmesi yap veya bir rakibin sahalarını devral.","In Market, compare two potential sites, sign a fixed-price power contract or acquire a rival’s sites."),
     T("Raporda saatlik hareketleri, kredi sonrası nakdi ve fiyat düşerse önümüzdeki yedi günü incele. Görevleri kredi almadan da tamamlayabilirsin.","Review hourly movements, cash after debt service and a seven-day price stress test in Report. You can now complete missions without borrowing."),

@@ -26,7 +26,9 @@ async function audit(p,name,root="body"){
     while((n=tw.nextNode())){const t=n.textContent.trim();if(!t)continue;const el=n.parentElement;if(!el||seen.has(el))continue;seen.add(el);
       if(el.closest("[hidden],script,style,svg,canvas")||el.closest("button:disabled,input:disabled"))continue;
       const rc=el.getBoundingClientRect();if(rc.width<1||rc.height<1)continue; // kaydırılarak görülen metin de ölçülür
-      const cs=getComputedStyle(el);if(cs.visibility==="hidden"||+cs.opacity===0)continue;
+      const cs=getComputedStyle(el);if(cs.visibility==="hidden"||+cs.opacity===0||parseFloat(cs.fontSize)===0)continue; // yazı boyutu 0: yerine simge çizilen metin görünmez
+      // yalnızca ekran okuyucuya bırakılan (kırpılmış) metin görünmez
+      let sr=false;for(let e=el;e&&e!==document.body;e=e.parentElement){const c=getComputedStyle(e),q=e.getBoundingClientRect();if(c.clipPath==="inset(50%)"||(q.width<=1&&q.height<=1&&c.overflow==="hidden")){sr=true;break;}}if(sr)continue;
       // üst üste binen modal varken altta kalanlar ölçülmez
       const dlg=document.querySelector("dialog[open]");if(dlg&&!dlg.contains(el))continue;
       let op=1;for(let e=el;e;e=e.parentElement)op*=+getComputedStyle(e).opacity;

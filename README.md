@@ -22,12 +22,23 @@ Araziyi alıp başvurduğunda oyun izin süresini hızlandırır. Onaydan sonra 
 
 ### Şehir kur
 
-Açılıştaki **Şehir kur** düğmesini veya mevcut şirkette **Ayarlar → Şehir kur** seçeneğini kullan. Doğrudan erişim için oyun adresine `?city=1` ekle. Bu mod açıkken dünya haritasındaki zaman durur. Her şehrin ilerlemesi ve en iyi puanı bu tarayıcıda `wattlas-city-v1` anahtarına kaydedilir. Şirket kaydını dışa aktarmak şehirleri taşımaz.
+Açılıştaki **Şehir kur** düğmesini veya mevcut şirkette **Ayarlar → Şehir kur** seçeneğini kullan. Doğrudan erişim: `?city=1`, belirli bir bölüm için `?city=konya` (`balikesir`, `helsinki`, `izmir`, `istanbul`). Bu mod açıkken dünya haritasındaki zaman durur.
 
-1. Şimşekli merkezden başlayarak parmağınla veya fareyle yol çiz. **Hat** aracıyla aynı yolu izleyebilirsin. Klavyede oklarla kare seç, Enter ile inşa et. Geçersiz bir çizimin tamamı ücretsiz iptal edilir.
-2. Artı işaretli arsalar hem yola hem elektriğe bağlıdır. Bir ev 1 MW ile 100 kişiye hizmet verir. Atölye 2 MW tüketir. Türbin 4 MW sağlar. Kesintide evler önceliklidir.
-3. **Günü bitir** ile geliri topla. İlk iki bölge ihalesi ikinci ve dördüncü gündedir. Yalnızca kazanan ödeme yapar. Rakiplerle eşit teklif kazanmaz. Bir bölgede nüfus hedefi için ihaleyi kazandıktan sonra en az bir evi çalıştır.
-4. Krizde bakım yaptırabilir veya iki gün boyunca 3 MW kaybı göze alabilirsin. Son krize ulaşıp hedefleri süre içinde tamamla. Erken bitirmek ve nakit hedefini tutturmak birer ek yıldız getirir. Gün düğmesi hedefleri ve kriz takvimini açar.
+1. Küçük bir santral kur, yanına yol çek. Hattı parmağınla veya fareyle santralden ana trafoya sürükle; bırakmadan önce uzunluk, eğim ve maliyet görünür.
+2. Mahalleye bir dağıtım trafosu koy ve hatta bağla. Işıklar yanar, satış başlar.
+3. Konut, ticaret ve sanayi parseli aç. Yapılar yola, elektriğe ve talebe göre kendiliğinden büyür.
+4. Hattın yükünü, gerilimi ve kaybı **Enerji** panelinden izle. Tek hat kopunca sönen yerlere ikinci bağlantı çek.
+5. İhaleye gir, kredi al, krizde çözümünü seç. Bir oyun günü bir ayı temsil eder. Her bölümün ölçülebilir üç yıldızı vardır.
+
+Kayıtlar bu tarayıcıda tutulur (otomatik ve üç yuva); **Şirket → Kayıtlar** bölümünden dosyaya aktarabilirsin. Şehrin parası dünya şirketine aktarılmaz. Önceki sürüm `?city=classic` ile açılır, kaydına dokunulmaz.
+
+![Konya, gündüz](docs/gorseller/konya-gunduz.webp)
+
+### Fizibilite stüdyosu
+
+`?studio=1`, **Rapor** sekmesi, saha paneli ya da şehirde **Şirket** paneli. Bir yer için dört seçeneği (güneş, güneş + batarya, güneş + rüzgâr, takipli güneş) 8.760 saatlik hesapla karşılaştırır: üretim, NPV, IRR, LCOE, DSCR, P90, duyarlılık, risk. Oyun çarpanı kullanmaz. PDF, Excel, CSV, JSON ve SVG verir. Ön fizibilite aracıdır; saha ölçümü ve bağlantı görüşü yerine geçmez.
+
+Belgeler: [durum](docs/durum.md), [mimari](docs/mimari.md), [formüller](docs/formuller.md), [veri kaynakları](docs/veri-kaynaklari.md), [doğrulama](docs/model-dogrulama.md), [performans](docs/performans.md).
 
 ### Haritada büyüme
 
@@ -52,8 +63,11 @@ Node.js 22 ve `npm ci` ile bağımlılıkları kur. Tarayıcı kontrolleri için
 
 | Komut | Kapsam |
 | --- | --- |
-| `npm test` | Tarayıcısız finans, kayıt, haftalık başlangıç, senaryo ve şehir kuralları |
-| `node scripts/test_all.cjs --only cityplay` | Dokunmatik yol ve hat çizimi, kayıt, ihale, kriz, üç yıldız ve sonraki şehri açma |
+| `npm test` | Tarayıcısız: finans, kayıt, senaryo, mühendislik çekirdeği, şehir ve stüdyo |
+| `node scripts/test_citylive.cjs <adres>` | Şehir: çizim, paneller, krizler, dünya haritası, 11 ekran boyutu (geliştirme sunucusu gerekir) |
+| `node scripts/test_studioui.cjs <adres>` | Stüdyo: sonuç, dosya çıktıları, giriş noktaları, 11 ekran boyutu |
+| `node scripts/bench_core.mjs` | Hesap süreleri |
+| `node scripts/test_all.cjs --only cityplay` | Klasik şehir: dokunmatik yol ve hat çizimi, kayıt, ihale, kriz, üç yıldız ve sonraki şehri açma |
 | `npm run test:smoke` | İlk santral, serbest başlangıç, iki dilde mobil ekranlar, eğitim, kayıt, geri alma ve yatırım işlemleri |
 | `node scripts/test_all.cjs --only district,atlas` | Santral büyümesi, şehir, genel merkez, mevsimler, mobil harita araçları ve keşif |
 | `npm run test:game` | Ana oyun testleri |
@@ -82,6 +96,11 @@ Anahtar istemci tarafında çalıştığı için derlenmiş JavaScript'te görü
 |---|---|
 | `index.html` | Sayfa iskeleti (markup) |
 | `src/style.css` | Tüm stiller ve açık/koyu tema token'ları. Teknoloji renkleri (`--solar` …) harita ve grafikte aynen kullanılır; yazılı zeminde (düğme, sekme, rozet) `techVars()` (`src/utils.js`) açık temada kontrastlı tonu (`--X-f`) ve yazı rengini (`--X-on`) seçer. `node scripts/test_dark.cjs <adres> --light` 29.10.2026'da açık temada 42 düşük kontrastlı metin buldu; düzeltmeden sonra 0 (koyu tema da 0) |
+| `src/core/` | Mühendislik çekirdeği: güneş, rüzgâr, hidro, batarya, şebeke, finans, defter |
+| `src/city/`, `src/ui/city/` | Yaşayan şehir: arayüzsüz simülasyon ve 3B görünüm, arayüz |
+| `src/studio/`, `src/ui/studio/` | Fizibilite modeli ve ekranı |
+| `src/ui/cityMap.js` | Kurulan şehirlerin dünya haritasındaki işaretleri |
+| `public/data/wx/`, `scripts/build_weather.py`, `scripts/build_cityterrain.py` | Saatlik hava ve arazi verisi, üreten betikler |
 | `src/config.js` | Sabitler, piyasalar (`REG`, `MARKETS`), teknolojiler (`TECH`) |
 | `src/world.js` | Gerçek dünya sorguları: ülke, arazi tipi, kıyıya uzaklık, en yakın şehir (`describe(lat, lon)`) |
 | `src/rules.js` | İzinli teknolojiler, arazi/izin maliyeti ve olasılıkları |
@@ -687,6 +706,7 @@ python3 scripts/build_sentinel_mosaic.py --bluemarble public/textures/earth-day.
 - Türkiye yakın görüntüsü: Contains modified Copernicus Sentinel data 2024–2025 (Copernicus Sentinel-2 L2A, [AWS Open Data](https://registry.opendata.aws/sentinel-2-l2a-cogs/)). Copernicus verisi kaynak gösterilerek serbestçe kullanılabilir.
 - 3D motor: [three.js](https://threejs.org), MIT.
 - Güneş ve rüzgâr kaynağı: [NASA POWER Projesi](https://power.larc.nasa.gov) (NASA Langley Research Center), Analysis Ready Data ([AWS Open Data](https://registry.opendata.aws/nasa-power/), `s3://nasa-power`), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yıllık ortalama ALLSKY_SFC_SW_DWN (CERES SYN1deg) ve WS50M (MERRA-2).
+- Şehirlerin saatlik havası: NASA POWER (CERES SYN1deg, MERRA-2; 2013–2020), CC BY 4.0. Şehir arazileri: Copernicus DEM GLO-30, © DLR e.V. 2010–2014 ve © Airbus Defence and Space GmbH 2014–2018, COPERNICUS kapsamında Avrupa Birliği ve ESA tarafından sağlanmıştır. Ayrıntı: [veri kaynakları](docs/veri-kaynaklari.md).
 - Yerleşim alanları: [Natural Earth](https://www.naturalearthdata.com) 1:10m Urban Areas (MODIS uydu verisinden türetilmiş kentsel alanlar), kamu malı.
 - Ülke sınırları, şehirler, coğrafi bölgeler ve kıyı çizgisi: [Natural Earth](https://www.naturalearthdata.com), kamu malı.
 - 3D görünüm motoru: [CesiumJS](https://cesium.com/platform/cesiumjs/), Apache 2.0.
