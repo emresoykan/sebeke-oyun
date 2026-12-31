@@ -58,3 +58,5 @@
   .st{display:block;height:auto}.st-top,.st-mini,.st-in,.st .ex,.st .msg,.st .cg-ch details,.st .sm{display:none!important}.st-out{overflow:visible;padding:0}.st .pr{display:block;border-bottom:1.5px solid #123936;padding-bottom:6px}
   .st .cg-ch svg{overflow:visible}.st .two{grid-template-columns:1fr 1fr}.cmp{overflow:visible;margin:0;padding:0}.cmp table{min-width:0;font-size:11px}.cmp tbody th{position:static;font-size:11px}.st .d{font-size:11px}.cmp :is(th,td){padding:4px 6px}.st .tb{overflow:visible;font-size:10px;margin:0;padding:0}.st .tb table,.tor{font-size:10.5px}.st section{break-inside:avoid-page;padding-top:10px}.st section:has(.cf){break-inside:auto}.st-out h2{font-size:15px}.ver h2{font-size:22px}.ver p{font-size:13px}
 }
+.st-top .st-lab{font-size:14px;color:#ffdc85;text-decoration:none;padding:10px 0;font-weight:680}
+@media(max-width:480px){.st-top{gap:7px;padding-inline:9px}.st-top h1{font-size:16px}.st-top .st-lab{font-size:13px}}

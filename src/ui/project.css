@@ -198,3 +198,9 @@ background:radial-gradient(ellipse at 37% 42%,#347f7e,#155865 62%,#134e59);isola
 .launch .pin.building .tipper{animation-duration:2.3s}
 
 .launch .routes [data-city]{background:#ffda74;color:#11463f;font-weight:800;text-decoration:none;padding-inline:12px;border-radius:14px}
+.launch .investment-link{position:absolute;top:clamp(14px,3vw,44px);left:clamp(240px,27%,450px);z-index:3;background:#083b40;color:#ffdf89;border:1px solid #9bb9a4;border-radius:14px;padding:10px 15px;font-size:14px;font-weight:720;text-decoration:none}
+.launch .investment-link:hover{text-decoration:underline}
+.launch:not([data-step=pick]) .investment-link{display:none}
+@media(max-width:800px){.launch .investment-link{top:5px;left:auto;right:10px;padding:7px 11px;font-size:12px}}
+.launch .investment-link{display:inline-flex;align-items:center;gap:6px}
+.launch .investment-link svg{width:14px;height:14px}

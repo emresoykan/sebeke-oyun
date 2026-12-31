@@ -153,6 +153,9 @@ async function openStudio(o){
   try{await (await import("./ui/studio/index.js")).openStudio(o);}
   catch(error){console.error(error);toast(T("Stüdyo açılamadı","The studio could not open"),T("Bağlantını kontrol et.","Check your connection."),"neg");}
 }
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-investment]"))window.open(import.meta.env.BASE_URL+"investment/?lang="+T("tr","en"),"_blank","noopener");
+});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-studio]");if(b)openStudio({lat:b.dataset.lat,lon:b.dataset.lon,name:b.dataset.name,site:b.dataset.site,back:b});});
 if(new URLSearchParams(location.search).has("studio"))openStudio();
 {const p=new URLSearchParams(location.search),c=p.get("city");if(c)openCities(c==="classic"?c:c==="1"?{}:{chapter:c});}

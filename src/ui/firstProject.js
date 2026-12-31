@@ -92,7 +92,7 @@ function openProject(dialog,start,custom,done){
       <div class="budget">${T("Nakit","Cash")} <b id="projectCash"></b></div>
       <button class="language first-lang" data-launch="lang" aria-label="${T("Switch to English","Türkçeye geç")}">${T("EN","TR")}</button>
     </div>
-    <div class="atlas">${projectMap()}<div class="choices"><div class="decision"></div></div></div>
+    <div class="atlas">${projectMap()}<a class="investment-link" href="${import.meta.env.BASE_URL}investment/?lang=${EN?"en":"tr"}" target="_blank" rel="noopener">${T("Proje simülatörü","Project simulator")} ${svg('<path d="M6 18 18 6M6 6h12v12"/>')}</a><div class="choices"><div class="decision"></div></div></div>
   </div>`;
   const flow=dialog.querySelector(".decision"),atlas=dialog.querySelector(".atlas");
   const lang=dialog.querySelector(".language");
