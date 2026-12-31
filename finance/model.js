@@ -1,3 +1,4 @@
+import { types } from "./plant-model.js";
 // Annual pay-as-produced contracts. Ring-fenced SPVs with monthly debt service,
 // a restricted DSRA, an annual covenant test and a single year-end distribution.
 import { asset, columns, readFleet, csv, number } from "../investment/portfolio.js";
@@ -35,7 +36,7 @@ export function project(input) {
   locationTerms(input, a);
   a.country = String(input.country || "").toUpperCase();
   if (a.country && !/^[A-Z]{2}$/.test(a.country)) throw Error("country");
-  a.kind = ["wind", "solar", "hydro", "other"].includes(input.kind) ? input.kind : "other";
+  a.kind = types.includes(input.kind) ? input.kind : "other";
   for (const [k, v] of Object.entries(defaults)) a[k] = number(input[k] ?? v);
   if (
     a.test < 0 ||

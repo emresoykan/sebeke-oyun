@@ -1,4 +1,7 @@
 import "./style.css";
+import "./hub.css";
+import { createHub } from "./hub.js";
+import { locale, translate } from "./translate.js";
 import { createWorld, modes } from "./world-ui.js";
 import {
   initial,
@@ -21,11 +24,19 @@ import {
 import { columns, readFleet, number } from "../investment/portfolio.js";
 import { currencies, annualSheet, excel, saveFile } from "../investment/files.js";
 import { sites, question } from "./cases.js";
-import { icon, coast } from "./art.js";
+import { icon } from "./art.js";
+import { types } from "./plant-model.js";
+import { plants, plantName, picture } from "./plants.js";
 import { workbook } from "./workbook.js";
 import { memo } from "./memo.js";
+import { buildStudy, study, readStress, shareLink } from "./studies.js";
+import { insights } from "./insights.js";
+import { installGuide, installFinance } from "./install.js";
+import "./executive.css";
+let year=2019;
 const params = new URLSearchParams(location.search);
 if (
+  !import.meta.env.WATTLAS_NATIVE &&
   [
     "run",
     "city",
@@ -53,9 +64,9 @@ const esc = (s) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
-let tr = params.get("lang") === "tr";
-const L = (a, b) => (tr ? a : b),
-  lang = () => (tr ? "tr" : "en");
+let language = locale(params.get("lang"));
+const lang = () => language;
+const L = (a, b) => (language === "tr" ? a : translate(b, language));
 let view = "portfolio",
   index = 1,
   mask = false,
@@ -71,13 +82,11 @@ const fresh = () => ({
 let state = { ...fresh(), assets: initial() };
 const label = (a, i) => (mask ? "SPV " + String(i + 1).padStart(2, "0") : a.project);
 const num = (v, d = 0) =>
-  v == null
-    ? "—"
-    : v.toLocaleString(tr ? "tr-TR" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  v == null ? "—" : v.toLocaleString(lang(), { minimumFractionDigits: d, maximumFractionDigits: d });
 const cash = (n, d = 0) =>
   n == null
     ? "—"
-    : new Intl.NumberFormat(tr ? "tr-TR" : "en-US", {
+    : new Intl.NumberFormat(lang(), {
         style: "currency",
         currency: state.currency,
         minimumFractionDigits: d,
@@ -99,6 +108,7 @@ const pill = (k) => `<span class="pill ${k}"><i></i>${risk(k)}</span>`;
 const titles = () => ({
   world: L("Dünya", "World"),
   portfolio: L("Portföy", "Portfolio"),
+  plants: L("Santraller","Power plants"),
   options: L("Finansman", "Deal analysis"),
   cases: L("Vakalar", "Case library"),
   method: L("Yöntem", "Method"),
@@ -154,7 +164,17 @@ function err(e) {
   if (sheet.open) $("#error").textContent = note;
   else toast(note);
 }
-const name = () =>
+const lab=plants({L,num,ratio,lang,btn,desk,modal,excel,
+  choose(k){lab.set(k);view="plants";render(true)},
+  add(seed){
+    if(active==="own" && state.currency==="USD" && confirm(L("Mevcut USD portföyüne eklensin mi? İptal ile yeni bir portföy hazırlanır.","Add to the current USD portfolio? Cancel to prepare a new portfolio."))){
+      pending=null;
+    }else pending={...fresh(),shock:{...presets.base},illustrative:true};
+    form(-1,seed);
+  }
+});
+const board = insights({L,lang,num,cash,ratio,btn,esc,label,price,ceil});
+const name = () => study(active) ? (mask ? "SPV 01" : study(active).name)+" · "+year+" · "+L("Örnek","Illustrative") :
   state.world?.company
     ? mask
       ? "Wattlas"
@@ -168,31 +188,50 @@ const name = () =>
         : sites.find((s) => s.id === active)?.name + L(" · Örnek vaka", " · Case study");
 function render(scroll = false) {
   document.documentElement.lang = lang();
-  document.title = "Wattlas Finance · " + titles()[view];
+  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  document.title = "Wattlas Finance by VIRTENS · " + titles()[view];
   const url = new URL(location.href);
+  url.search = "";
   url.searchParams.set("lang", lang());
-  url.searchParams.delete("match");
   url.hash =
     view === "world"
       ? world.role()
-      : view === "portfolio" && sites.some((c) => c.id === active)
+      : view === "portfolio" && (study(active) || sites.some((c) => c.id === active))
         ? active
         : view;
+  if(view==="plants")url.hash=lab.selected();
+  if(study(active) && view==="portfolio" && year===2018) url.searchParams.set("year","2018");
   history.replaceState(null, "", url);
+  document.body.dataset.page=view;
+  const tr=lang()==="tr"?"tr":"en";
+  const home="https://virtens.com/"+tr;
+  const inWorld=view==="world";
   $("#top").innerHTML =
-    `<div class="wrap nav"><a href="./?lang=${lang()}" data-act="world" class="brand"><img src="${import.meta.env.BASE_URL}icons/logo-64.png" alt="" width="38" height="38">Wattlas <b>Finance</b></a>
- <nav>${Object.entries(titles())
+    `<div class="wrap nav"><a href="./?lang=${lang()}" data-act="portfolio" class="brand"><img src="${import.meta.env.BASE_URL}icons/logo-64.png" alt="" width="38" height="38"><span>Wattlas <b>Finance</b><small>by VIRTENS</small></span></a>
+ <nav>${Object.entries(titles()).filter(([id])=>inWorld||id!=="world")
    .map(([id, v]) => btn(id, v, id === view ? "on" : ""))
    .join("")}</nav>
- <div class="tools"><span class="secure">${icon("shield", 16)}${L("Cihazda işlenir", "Local processing")}</span>${btn("lang", L("EN", "TR"), "lang", "globe")}</div></div>`;
+ <div class="tools"><span class="secure">${icon("shield", 16)}${L("Cihazda işlenir", "Local processing")}</span>${btn("lang", lang().toUpperCase(), "lang", "globe")}</div></div>`;
   $("#bottom").innerHTML =
-    `<div class="wrap footer"><span>Wattlas Finance · Yunus Emre Soykan</span><span><a href="investment/?lang=${lang()}" target="_blank" rel="noopener">${L("Üretim profilleri", "Interval analysis")} ↗</a><a href="investment/?lang=${lang()}#capital" target="_blank" rel="noopener">${L("Yatırım", "Capital")} ↗</a><a href="play.html?studio=1&lang=${lang()}" target="_blank" rel="noopener">Studio ↗</a><a href="play.html?lang=${lang()}" target="_blank" rel="noopener">Wattlas Play ↗</a></span></div>`;
+    `<div class="wrap footer"><span><a href="${home}" target="_blank" rel="noreferrer">Wattlas Finance by VIRTENS</a> · Yunus Emre Soykan</span><span>
+ <a href="${home}/research#wattlas" target="_blank" rel="noreferrer">VIRTENS Research ↗</a>
+ <a href="mailto:contact@virtens.com?subject=Wattlas%20Finance%20pilot">${L("Pilot talebi","Request a pilot")}</a>
+ ${btn("install",L("Ana ekrana ekle","Add to Home Screen"),"plain")}
+ <button class="plain" data-hub="policy">${L("Gizlilik","Privacy")} · EN</button>
+ ${!inWorld ? btn("world","Wattlas Academy","plain","globe") : ""}</span></div>
+ <div class="wrap footer secondary"><span>${L("Ek araçlar","More tools")}</span><span><a href="investment/?lang=${lang()}" target="_blank" rel="noopener">${L("Üretim profilleri", "Interval analysis")} ↗</a><a href="investment/?lang=${lang()}#capital" target="_blank" rel="noopener">${L("Yatırım", "Capital")} ↗</a><a href="play.html?studio=1&lang=${lang()}" target="_blank" rel="noopener">Studio ↗</a><a href="play.html?lang=${lang()}" target="_blank" rel="noopener">Wattlas Play ↗</a></span></div>`;
   desk.className = "wrap";
   if (view === "world") world.render();
+  else if (view === "plants") lab.render();
   else if (view === "portfolio") portfolio();
   else if (view === "options") options();
   else if (view === "cases") library();
   else method();
+  if (import.meta.env.WATTLAS_NATIVE)
+    document
+      .querySelectorAll('a[href^="investment/"],a[href^="play.html"],[data-w=legacy]')
+      .forEach((n) => n.remove());
+  hub.draw(inWorld);
   if (scroll) window.scrollTo(0, 0);
 }
 const metric = (title, value, foot = "") =>
@@ -237,17 +276,30 @@ function caseBrief() {
 }
 function portfolio() {
   desk.innerHTML = `<div id="portfolio">${heading(L("Portföy stres testi", "Portfolio stress test"), btn("manage", L("Projelerim", "My projects"), "", "folder") + btn("xlsx", "Excel", "", "download") + btn("memo", L("Komite raporu", "Committee memo"), "primary", "doc"))}
- ${caseBrief()}<section class="hero">${coast()}<div id="signal" aria-live="polite"></div></section>
+ <div id="evidence"></div>${caseBrief()}<section class="hero">${lab.photo(state.assets.length===1?state.assets[0].kind:"hybrid")}<div id="signal" aria-live="polite"></div></section>
+ <section id="decision"></section>
  ${controls()}
+ <div class="utility"><span>${icon("shield",16)} ${L("Cihazda işlenir","Local processing")}</span>
+ <div class="actions">
+ ${btn("share",active==="own"?L("Örnek bağlantısı","Sample link"):L("Vakayı paylaş","Share case"),"plain","upload")}
+ <button type="button" class="plain" data-hub="vault">${icon("shield",16)} ${L("Kasa","Vault")}</button>
+ <button class="plain" data-w="projection">${L("25 yıllık analiz","25-year analysis")}${icon("arrow",16)}</button>
+ </div></div>
  <div class="split"><section class="card ledger"><div class="section"><h2>${L("Proje şirketleri", "Project companies")}<span class="count">${state.assets.length}</span></h2>
  <div class="actions">${btn("mask", mask ? L("Adları göster", "Show names") : L("Gizle", "Mask names"), "plain")}${btn("add", L("Ekle", "Add"), "tiny", "add")}</div></div>
  <div id="rows"></div><p class="hint">${L("Rezerv, ödeme takvimi ve dağıtım koşulları için bir proje seçin.", "Select a project to inspect its debt schedule, reserves and distribution tests.")}</p>
  </section><section class="card gridcard"><h2>${L("Nakit açığı haritası", "Shortfall map")}</h2><p class="hint">${L("Borç sonrası açık veren tesis sayısı", "Projects with negative cash after debt")}</p><div id="heat"></div></section></div>
  <section class="card" id="holding"></section>
+ <div class="section explore"><h2>${L("Santral simülatörü","Power plant simulator")}</h2>${btn("plants",L("Santraller","Power plants"),"tiny","arrow")}</div>
+ ${lab.strip()}
+ <div class="bridgeLinks"><a target="_blank" rel="noreferrer" href="https://virtens.com/${lang()==="tr"?"tr":"en"}/research#wattlas">VIRTENS Research ↗</a>
+ ${btn("cases",L("Uluslararası vakalar","International cases"),"tiny","arrow")}
+ ${btn("new",L("Yeni portföy","New portfolio"),"primary","add")}</div>
  <p class="fine">${icon("shield", 17)}${L("Ön değerlendirme. Test eşikleri, yasal temerrüt veya temettü kararı oluşturmaz. Yenilemeden önce kendi dosyanızı kaydedin.", "Screening only. Thresholds do not establish legal default or dividend permission. Save your private file before refreshing.")}</p></div>`;
   update();
 }
 function update() {
+  hub.persist();
   const t = total(),
     s = state.shock;
   for (const k of Object.keys(limits)) {
@@ -269,24 +321,19 @@ function update() {
       "Prices affect merchant sales. Set floating debt and FX exposure in each project.",
     ),
   ].join(" ");
-  const danger = t.rows.filter((r) => r.support > 0).sort((a, b) => b.support - a.support)[0];
-  let note = danger
-    ? esc(label(danger.a, t.rows.indexOf(danger))) +
-      L(" için gereken destek ", " needs ") +
-      cash(danger.support) +
-      L(".", " in cash support.")
-    : L("Projeler bu dönemde nakit desteği gerektirmiyor.", "No project requires cash support this year.");
+  $("#evidence").innerHTML = mask?"":board.evidence(active,year,s);
+  $("#decision").innerHTML=board.headline(t,active);
   $("#signal").innerHTML =
     `<div class="heroTag"><i></i>${L("Borç sonrası portföy nakdi", "Portfolio cash after debt")}</div>
  <div class="big">${cash(t.cash)}</div>
  <div class="herometrics">${metric("DSCR", ratio(t.dscr))}${metric(L("Kredi eşiği altında", "Below covenant"), t.breaches + " / " + t.rows.length)}${metric(L("Kısıtlı nakit", "Cash retained"), cash(t.retained))}</div>
- <div class="signalText">${icon(danger ? "arrow" : "tick", 16)}${note}</div>`;
+ <div class="signalText">${icon("shield",16)}${L("Yıl içi ihtiyaç","Interim shortfall")} <strong>${cash(t.bridge)}</strong></div>`;
   $("#rows").innerHTML =
     `<div class="row hd"><span>${L("Proje", "Asset")}</span><span>DSCR</span><span>${L("Net nakit", "After debt")}</span><span>${L("Durum", "Status")}</span></div>` +
     t.rows
       .map(
         (r, i) =>
-          `<button data-act="detail-${i}" class="row"><span class="identity"><i class="kind ${r.a.kind}">${icon(r.a.kind, 21)}</i><span>${esc(label(r.a, i))}<small>${mask ? "" : esc(r.a.country) + " "}${num(r.a.mw_ac, 2)} MW</small></span></span><strong>${ratio(r.dscr)}</strong><b class="${r.cash < 0 ? "neg" : ""}">${cash(r.cash)}</b>${pill(r.status)}${icon("right", 15)}</button>`,
+          `<button data-act="detail-${i}" class="row"><span class="identity"><img class="assetThumb" src="${picture(r.a.kind,true)}" width="54" height="42" alt=""><span>${esc(label(r.a, i))}<small>${mask ? "" : esc(r.a.country) + " "}${num(r.a.mw_ac, 2)} MW</small></span></span><strong>${ratio(r.dscr)}</strong><b class="${r.cash < 0 ? "neg" : ""}">${cash(r.cash)}</b>${pill(r.status)}${icon("right", 15)}</button>`,
       )
       .join("");
   const ps = [0, -10, -20, -30, -40],
@@ -317,7 +364,7 @@ function update() {
   $("#holding").innerHTML =
     `<div class="section"><h2>${icon("bank")}${L("Holding likiditesi", "Holding company liquidity")}</h2>${btn("hold", L("Varsayımlar", "Assumptions"), "tiny", "edit")}</div>
  <div class="hold">${metric(L("Dağıtım payı", "Dividend share"), cash(t.upstream))}${metric(L("Ortak desteği", "Sponsor funding"), cash(t.contribution))}${metric(L("Yıl içi ihtiyaç", "Interim shortfall"), cash(t.bridge))}${metric(L("Kapanış nakdi", "Closing cash"), cash(t.end))}</div>
- <p class="hint">${L("Pay oranları uygulanır. Destek ve holding giderleri, yıl sonu dağıtımından önce ödenir. Kapanış nakdi ek köprü finansmanı içermez.", "Ownership shares apply. Support and parent costs precede year-end distributions. Closing cash excludes new bridge funding.")}</p>`;
+ <p class="hint">${L("Pay oranları uygulanır. Destek ve holding giderleri, yıl sonu dağıtımından önce ödenir. Kapanış nakdi ek köprü finansmanı içermez.", "Ownership shares apply. Support and parent costs precede year-end distributions. Closing cash excludes new bridge funding.")}</p>${board.liquidity(t,state)}`;
 }
 function detail(i) {
   index = i;
@@ -326,7 +373,7 @@ function detail(i) {
   const title = esc(label(a, i));
   modal(
     title,
-    `<div class="section">${pill(r.status)}<div class="actions">${btn("edit-" + i, L("Düzenle", "Edit"), "", "edit")}${btn("options", L("Teklifleri test et", "Test offers"), "primary", "arrow")}</div></div>
+    `<div class="detailPhoto">${lab.photo(a.kind)}</div><div class="section">${pill(r.status)}<div class="actions">${btn("edit-" + i, L("Düzenle", "Edit"), "", "edit")}${btn("options", L("Teklifleri test et", "Test offers"), "primary", "arrow")}</div></div>
  <div class="duo">${metric("DSCR", ratio(r.dscr))}${metric(L("Borç sonrası", "After debt"), cash(r.cash))}</div>
  ${a.plan ? world.siteSummary(a.plan) : ""}
  <h3>${L("Sözleşme testleri", "Covenant tests")}</h3>
@@ -356,15 +403,15 @@ const input = (k, title, v, opts = "") =>
   `<label>${title}<input name="${k}" type="text" inputmode="decimal" required value="${esc(v)}" ${opts}></label>`;
 const curSelect = () =>
   `<label>${L("Para birimi", "Currency")}<select id="currency">${currencies.map((c) => `<option ${c === state.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label>`;
-function form(i) {
-  const a = state.assets[i] || { ...defaults, net_mwh: "", ppa_pct: 0, ppa_price: 0, debt_service: 0 };
+function form(i,seed) {
+  const a = state.assets[i] || (seed && {...defaults,...seed}) || { ...defaults, net_mwh: "", ppa_pct: 0, ppa_price: 0, debt_service: 0 };
   modal(
     i < 0 ? L("Proje ekle", "Add project") : L("Projeyi düzenle", "Edit project"),
     `<form id="asset" data-i="${i}" autocomplete="off">
  <p class="hint">${L("Tek dönemin yıllık tutarları. Binlik ayırıcı kullanmayın.", "Annual amounts for a single period. Omit thousands separators.")} · ${(pending || state).currency}</p>
  <div class="fields"><label class="full">${L("Proje kodu veya adı", "Project alias or name")}<input name="project" required maxlength="75" value="${esc(a.project)}"></label>
  <label>${L("Ülke kodu", "Country code")}<input name="country" maxlength="2" placeholder="US" value="${esc(a.country)}"></label>
- <label>${L("Teknoloji", "Technology")}<select name="kind">${["solar", "wind", "hydro", "other"].map((v, k) => `<option value="${v}" ${a.kind === v ? "selected" : ""}>${L(["Güneş", "Rüzgâr", "Hidro", "Diğer"][k], ["Solar", "Wind", "Hydro", "Other"][k])}</option>`).join("")}</select></label>
+ <label>${L("Teknoloji", "Technology")}<select name="kind">${[...types,"other"].map(v=>`<option value="${v}" ${(a.kind||"other")===v?"selected":""}>${plantName(v,lang())}</option>`).join("")}</select></label>
  ${[
    ["mw_ac", L("Kurulu güç · MW AC", "Capacity · MW AC")],
    ["net_mwh", L("Net satış · MWh", "Net sales · MWh")],
@@ -407,7 +454,7 @@ function manage() {
     `<label class="upload">${icon("upload")}${name}<input id="${id}" type="file" accept="${accept}"></label>`;
   modal(
     L("Projelerim", "My projects"),
-    `<p class="privacy">${icon("shield", 21)}${L("Projeler bu sekmede hesaplanır. Yenileme çalışmanızı siler. İndirilen dosyalar şifresizdir.", "Project data stays in this tab. Refreshing clears it. Downloads are unencrypted.")}</p>
+    `<p class="privacy">${icon("shield", 21)}${L("Projeler bu sekmede hesaplanır. Özel kayıtlar için kasayı açın. İndirilen dosyalar şifresizdir.", "Projects run locally. Use Vault to save privately. Downloads are unencrypted.")}</p>
  <h3>${L("Kendi portföyüm", "Private portfolio")}</h3>
  <div class="actions">${own?.assets.length && active !== "own" ? btn("own", L("Portföyüme dön", "Resume my portfolio"), "primary", "folder") : ""}
  ${btn("new", L("Yeni portföy", "New portfolio"), "", "add")}${upload("restore", L("Kaydı aç", "Open session"), ".json")}</div>
@@ -437,7 +484,7 @@ function options() {
  <div class="deals"><div class="stack"><section class="card"><h2>${L("Ek sabit fiyatlı satış", "Incremental PPA")}</h2>
  <p class="hint">${L("Mevcut sözleşmenin koşulları korunur. Teklif yalnızca yeni hacme uygulanır.", "Existing contract terms stay fixed. The bid applies only to additional volume.")}</p>
  <div class="fields">${input("cover", L("Hedef toplam pay · %", "Total target share · %"), v.cover, fixed ? "disabled" : "")}${input("offer", L("Yeni fiyat / MWh", "New price / MWh"), v.offer, fixed ? "disabled" : "")}</div>
- <div id="ppaResult" aria-live="polite"></div>${fixed ? "" : btn("execute-ppa", L("PPA imzala", "Sign PPA"), "primary", "tick")}</section>
+ <div id="ppaResult" aria-live="polite"></div>${fixed ? "" : btn("execute-ppa", L("Senaryoya uygula", "Apply to scenario"), "primary", "tick")}</section>
  ${
    lev
      ? `<section class="card"><h2>${L("Özkaynakla düzeltme", "Equity cure")}</h2>
@@ -519,7 +566,7 @@ function recalc() {
 function library() {
   desk.innerHTML = `${heading(L("Uluslararası vakalar", "International cases"), btn("demo", L("Üç projeli örnek", "Three-project demo"), "primary"))}
  <p class="intro">${L("Üretim verileri açık kaynaklardan gelir. Fiyatlar, finansman ve şebeke sınırları varsayımsaldır. Şirketlerin mali durumuna ilişkin bir tahmin içermez.", "Public inputs with illustrative prices, financing and grid limits. No company financials are inferred.")}</p>
- <div class="gallery">${sites
+ ${board.shelf()}<div class="gallery">${sites
    .map(({ id, name, country: code, plant: a, currency: cur }, i) => {
      const max = Math.max(...a.profile);
      return `<article class="card case"><div class="section"><span class="kind ${a.kind}">${icon(a.kind, 23)}</span>${band(country(code) + " · " + cur)}</div>
@@ -575,8 +622,8 @@ function method() {
     [
       L("Veri güvenliği", "Data handling"),
       L(
-        "Dosya ve proje hesapları bu sekmede çalışır. Yenilemede veriler silinir. Raporlar ve JSON şifresizdir. Maskeleme, proje adını raporlarda gizler. Oturum kaydı gerçek adları saklar. Ayrı teklif denemeleri oturum dosyasına eklenmez. Tanımlayıcı bilgileri paylaşmadan önce kontrol edin.",
-        "This tab processes your files. Refreshing clears inputs. Reports and session files are unencrypted. Masking affects project labels in reports. JSON retains original names and excludes separate offer experiments. Review identifiers before sharing.",
+        "Dosya ve proje hesapları bu sekmede çalışır. Kasa özel projeleri şifreleyerek kaydeder. Raporlar ve JSON şifresizdir. Maskeleme, proje adını raporlarda gizler. Oturum kaydı gerçek adları saklar. Ayrı teklif denemeleri oturum dosyasına eklenmez. Tanımlayıcı bilgileri paylaşmadan önce kontrol edin.",
+        "This tab processes your files. Vault enables encrypted autosave for private projects. Reports and session files are unencrypted. Masking affects project labels in reports. JSON retains original names and excludes separate offer experiments. Review identifiers before sharing.",
       ),
     ],
   ];
@@ -588,13 +635,15 @@ function method() {
     `<div class="gallery guide">${cards.map(([h, b], i) => `<article class="card">${band("0" + (i + 1))}<h2>${h}</h2><p>${b}</p></article>`).join("")}</div>`;
 }
 let pending = null;
-function switchTo(k) {
+function switchTo(k,shared,period=2019) {
   world.reset();
   if (active === "own") {
     own = state;
     own.masked = mask;
   }
+  year=period;
   if (k === "own") state = own;
+  else if (study(k)) state=buildStudy(study(k),year);
   else if (k === "demo") state = { ...fresh(), assets: initial() };
   else {
     const c = sites.find((x) => x.id === k);
@@ -603,6 +652,7 @@ function switchTo(k) {
     if (k === "losangeles") state.shock.rate = 300;
     if (k === "capetown") state.shock.fx = 30;
   }
+  if (shared && k!=="own") state.shock={...shared};
   index = k === "demo" ? 1 : 0;
   active = k;
   mask = k === "own" && !!state.masked;
@@ -638,6 +688,8 @@ function replaceAssets(assets) {
 }
 function reportInputs() {
   return {
+    study: !mask && study(active),
+    year,
     t: total(),
     s: state.shock,
     holding: state.holding,
@@ -670,9 +722,38 @@ document.addEventListener("click", async (e) => {
     render(true);
   };
   switch (k) {
+    case "year":
+      switchTo(active, state.shock, i);
+      break;
+    case "decision":
+      index=i;
+      if(!dealInputs.has(state.assets[i]) && active==="demo" && i===1){
+        dealInputs.set(state.assets[i], {...termsFor(total().rows[i]),offer:70});
+      }
+      view="options";
+      render(true);
+      break;
+    case "share": {
+      const link=shareLink(location.href,lang(),active,state.shock,year,sites.map(c=>c.id));
+      modal(L("Vakayı paylaş","Share case"),`<p>${active==="own"?L("Yalnızca kurgusal örnek paylaşılır. Özel verileriniz bağlantıda yer almaz.","Only the fictional demo is shared. Private data is excluded."):L("Yalnızca açık vaka ve stres ayarları paylaşılır.","Only the public case and stress settings are shared.")}</p>
+        <input readonly id="publicLink" aria-label="URL" dir="ltr" value="${esc(link)}">
+        <div class="actions">${btn("copy",L("Bağlantıyı kopyala","Copy link"),"primary")}</div>`);
+      break;
+    }
+    case "copy": {
+      const link=$("#publicLink");
+      link.select();
+      try {
+        await navigator.clipboard.writeText(link.value);
+        b.textContent=L("Kopyalandı","Copied");
+      } catch { $("#error").textContent=L("Seçili metni kopyalayın.","Copy the selected text."); }
+      break;
+    }
+    case "install":
+      await installGuide(L,modal);
+      break;
     case "lang":
-      tr = !tr;
-      render();
+      hub.languages();
       break;
     case "close":
       sheet.close();
@@ -800,7 +881,7 @@ document.addEventListener("click", async (e) => {
         if (!replaceAssets(assets)) break;
         state.holding = { ...state.holding, opening: state.holding.opening - fee };
         index = selected;
-        view = "world";
+        view = "portfolio";
         render(true);
       } catch {
         toast(L("Teklif koşullarını kontrol et.", "Check offer terms."));
@@ -928,7 +1009,41 @@ desk.addEventListener("change", (e) => {
     options();
   }
 });
+const hub = createHub({
+  get: () => ({ s: state, private: active === "own" }),
+  accept(next) {
+    if (!takeOver(next)) return false;
+    view = "portfolio";
+    queueMicrotask(() => render(true));
+    return true;
+  },
+  leave() {
+    own = pending = null;
+    active = "demo";
+    state = { ...fresh(), assets: initial() };
+    index = 1;
+    mask = false;
+    view = "portfolio";
+    sheet.replaceChildren();
+    toast("");
+    world.reset();
+    render(true);
+  },
+  L,
+  lang,
+  modal,
+  toast,
+  num,
+  choose(k) {
+    language = locale(k);
+    try {
+      localStorage.setItem("wattlas.language", language);
+    } catch {}
+    render();
+  },
+});
 const world = createWorld({
+  hub,
   get: () => ({ s: state, mask, title: name(), demo: active === "demo" }),
   commit(next, i) {
     if (active !== "own" && !authorizeNew()) return false;
@@ -954,14 +1069,19 @@ const world = createWorld({
   label,
 });
 function route() {
-  const id = location.hash.slice(1);
-  if (sites.some((c) => c.id === id)) switchTo(id);
+  const id=location.hash.slice(1);
+  const q=new URLSearchParams(location.search);
+  const shock=readStress(q.get("stress"));
+  if(types.includes(id)){lab.set(id);view="plants";render(true)}
+  else if(study(id) || sites.some(c=>c.id===id))switchTo(id,shock,q.get("year")==="2018"?2018:2019);
+  else if(id==="bergama")switchTo("demo",shock);
   else {
-    if (modes.includes(id)) world.setMode(id);
-    view = Object.hasOwn(titles(), id) ? id : "world";
+    if(modes.includes(id))world.setMode(id);
+    view=modes.includes(id)||q.has("match")?"world":Object.hasOwn(titles(),id)?id:"portfolio";
     render(true);
   }
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange",route);
 route();
 world.invite(params.get("match"));
+installFinance();

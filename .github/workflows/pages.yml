@@ -1,4 +1,4 @@
-# Oyunu GitHub Pages'te yayınlar. Google Photorealistic 3D Tiles için depo ayarlarında
+# Wattlas Finance ve eğitim içeriklerini GitHub Pages üzerinde yayınlar. Google Photorealistic 3D Tiles için depo ayarlarında
 # GOOGLE_MAPS_API_KEY adlı bir Actions secret tanımla; tanımlı değilse gömülü NASA görüntüsü kullanılır.
 # Arkadaş ligi için FIREBASE_CONFIG secret'ına Firebase web uygulamasının yapılandırmasını koy; yoksa lig gizlenir.
 name: GitHub Pages
@@ -35,6 +35,13 @@ jobs:
           VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.GOOGLE_MAPS_API_KEY }}
           VITE_FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
           VITE_MAPKIT_TOKEN: ${{ secrets.MAPKIT_TOKEN }}
+      - name: Verify the simulator under its production subpath
+        run: |
+          base="/${{ github.event.repository.name }}/"
+          npm run preview -- --host 127.0.0.1 --port 4280 --strictPort --base="$base" &
+          url="http://127.0.0.1:4280$base"
+          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS "$url" -o /dev/null
+          node finance/plant-release.mjs "$url" "$RUNNER_TEMP/plant-qa"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -48,3 +55,19 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify public simulator, full plant images and manifest
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..15}; do
+            if curl --max-time 15 -fsS "${SITE}?check=$GITHUB_SHA" | grep -q "Wattlas Finance by VIRTENS · Renewable energy simulator"; then
+              break
+            fi
+            sleep 5
+          done
+          curl --max-time 15 -fsS "${SITE}?check=$GITHUB_SHA" | grep "Wattlas Finance by VIRTENS · Renewable energy simulator"
+          curl --max-time 15 -fsS "${SITE}finance.webmanifest" | grep "Wattlas Finance by VIRTENS"
+          for name in wind solar hydro geo offshore biomass biogas floating river csp marine wave hybrid; do
+            curl --max-time 20 --retry 3 -fsS "${SITE}plants/$name.webp" -o "$RUNNER_TEMP/$name.webp"
+            file "$RUNNER_TEMP/$name.webp" | grep "Web/P"
+          done

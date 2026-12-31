@@ -44,7 +44,7 @@ async function run(width, lang) {
     return path;
   };
   try {
-    await p.goto(base + "?lang=" + lang);
+    await p.goto(base + "?lang=" + lang + "#professional");
     await p.waitForSelector("#world .sphere");
     await p.evaluate(async () => {
       await document.fonts.ready;
@@ -118,11 +118,11 @@ async function run(width, lang) {
     await p.fill('[name="cover"]', "95");
     await p.fill('[name="offer"]', "80");
     await act("execute-ppa");
-    await p.waitForSelector("#world");
+    await p.waitForSelector("#portfolio");
     await act("options");
     assert.equal(await p.inputValue('[name="cover"]'), "95");
     await act("execute-0");
-    await p.waitForSelector("#world");
+    await p.waitForSelector("#portfolio");
     await act("manage");
     await p.setInputFiles("#restore", session);
     await p.waitForSelector("#portfolio");

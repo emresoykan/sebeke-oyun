@@ -1,0 +1,241 @@
+html {
+  scroll-padding-block: 64px 100px;
+}
+body {
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+#top {
+  padding-top: env(safe-area-inset-top);
+  background-color: var(--top);
+}
+#hub {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  z-index: 8;
+  position: fixed;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96%, 480px);
+  padding: 5px;
+  background: #092e33fa;
+  box-shadow: 0 8px 30px #042d3144;
+  border: 1px solid #ffffff42;
+  border-radius: 22px;
+}
+#hub button {
+  border-radius: 17px;
+  background: none;
+  color: #ebfcf7;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 1px;
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+}
+#hub button:is(:hover, :focus-visible, :active),
+#hub button.unlocked {
+  color: var(--gold);
+  background: #165058;
+}
+#hub svg {
+  color: #a8dfd4;
+}
+#hub button.unlocked svg {
+  color: var(--gold);
+}
+#notice:not(:empty) {
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.hubLang,
+.badges,
+.leaguePanel .duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.vault,
+.leaguePanel {
+  display: grid;
+  gap: 14px;
+}
+.badges span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 11px;
+  line-height: 1.25;
+  padding: 12px 8px;
+  font-size: 13px;
+  background: #edf1ee;
+  color: #566769;
+}
+.badges .lit {
+  background: #fff0c8;
+  color: #754609;
+  font-weight: 700;
+}
+.badges svg {
+  flex-shrink: 0;
+}
+.vault label {
+  display: grid;
+  gap: 7px;
+}
+.vault #key {
+  font: 16px monospace;
+  min-width: 0;
+  width: 100%;
+}
+button,
+[data-cell],
+label.upload,
+summary {
+  touch-action: manipulation;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #dd8d15;
+  outline-offset: 2px;
+}
+#scene,
+#district,
+.sphere,
+.brand,
+.gridSummary svg,
+input[inputmode="decimal"],
+.bars {
+  direction: ltr;
+}
+[dir="rtl"] :is(h1, h2, h3, button, b, .eyebrow, small) {
+  letter-spacing: normal;
+  line-height: 1.42;
+}
+[dir="rtl"] :is(.card, .hint, th, td, label, .pair, .datum, .metric) {
+  text-align: start;
+}
+[dir="rtl"] .pair strong,
+.metric b,
+.datum b {
+  unicode-bidi: isolate;
+}
+.native body.suspended > * {
+  visibility: hidden !important;
+}
+.native body.suspended {
+  background: #092e33;
+}
+@media (max-width: 800px) {
+  #top nav button,
+  .actions button,
+  .hubLang button,
+  .vault button,
+  .tabs button,
+  summary,
+  label.upload,
+  .dialogTitle button {
+    min-height: 44px;
+  }
+  #top nav {
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+  }
+  #top nav button {
+    flex: none;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .tabs button,
+  .dialogTitle h2,
+  .actions button,
+  .badges span,
+  .datum,
+  .metric {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  dialog {
+    max-height: calc(96vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(96dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    overscroll-behavior: contain;
+  }
+  .inside {
+    overflow-wrap: anywhere;
+  }
+  .wrap {
+    padding-inline-start: max(12px, env(safe-area-inset-left));
+    padding-inline-end: max(12px, env(safe-area-inset-right));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+[dir="rtl"] .coast,
+[dir="rtl"] .hero:after {
+  left: 0;
+  right: auto;
+  transform: scaleX(-1);
+}
+[dir="rtl"] .herometrics .metric + .metric {
+  border-right: 1px solid #fff3;
+  border-left: 0;
+  padding-inline: 8px 1px;
+}
+[dir="rtl"] .metric b,
+[dir="rtl"] .datum b,
+[dir="rtl"] #market,
+[dir="rtl"] output,
+[dir="rtl"] input[type="range"] {
+  direction: ltr;
+}
+[dir="rtl"] .datum b,
+[dir="rtl"] .metric b {
+  text-align: right;
+}
+[dir="rtl"] .big {
+  direction: ltr;
+  text-align: right;
+  margin-inline-start: auto;
+}
+#sheet article {
+  font-size: 15px;
+  line-height: 1.55;
+}
+#sheet article h2 {
+  font-size: 18px;
+  margin-top: 1.5em;
+}
+@media (max-width: 370px) {
+  .nav .brand {
+    font-size: 18px;
+  }
+  .nav .lang {
+    padding-inline: 8px;
+  }
+  .badges span {
+    font-size: 12px;
+  }
+  .nav .brand img {
+    width: 30px;
+    height: 30px;
+  }
+}

@@ -36,7 +36,7 @@ function pdf(page) {
   write(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${offset}\n%%EOF\n`);
   return new Blob(parts, { type: "application/pdf" });
 }
-export async function memo({ t, s, holding, currency, title, labels, L, cash, ratio, risk, illustrative }) {
+export async function memo({ study, year, t, s, holding, currency, title, labels, L, cash, ratio, risk, illustrative }) {
   const logo = document.querySelector(".brand img");
   await Promise.all([document.fonts.ready, logo.decode()]);
   const canvas = document.createElement("canvas");
@@ -65,7 +65,7 @@ export async function memo({ t, s, holding, currency, title, labels, L, cash, ra
   box(0, 0, 794, 1123, paper);
   box(0, 0, 794, 150, ink);
   ctx.drawImage(logo, 44, 26, 32, 32);
-  put("Wattlas Finance", 86, 49, 23, 700, paper);
+  put("Wattlas Finance by VIRTENS", 86, 49, 23, 700, paper);
   right(new Date().toISOString().slice(0, 10) + "   /   " + currency, 750, 49, 235, "#b6dbce");
   put(L("Yatırım komitesi özeti", "Investment committee memo"), 44, 102, 34, 680, paper);
   put(
@@ -234,6 +234,7 @@ export async function memo({ t, s, holding, currency, title, labels, L, cash, ra
       "Indicative screening only. No determination of default, dividend approval or investment advice.",
     ),
   ].forEach((v, i) => put(v, 44, 1000 + 22 * i, 14, i ? 460 : 670, i ? muted : green));
+  if(study) right("WRI / EIA · "+study.row+" · "+year+" · CC BY 4.0",750,1100,350,muted,12);
   put("Wattlas Finance   /   " + L("Gizli", "Confidential"), 44, 1100, 13, 600, muted);
   right("01 / 01", 750, 1100, 88, muted, 13);
   return pdf(canvas);

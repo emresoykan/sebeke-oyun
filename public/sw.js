@@ -19,8 +19,19 @@ const TILE=/^https:\/\/(tiles\.openfreemap\.org\/planet\/[^/]+\/\d+\/\d+\/\d+\.p
 const TILEJSON="https://tiles.openfreemap.org/planet";
 const SCOPE=new URL(self.registration.scope).pathname;
 
-self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(["./play.html","./manifest.webmanifest","./icons/icon-192.png"])).catch(()=>{}));self.skipWaiting();});
-self.addEventListener("activate",e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&&k!==TILES)await caches.delete(k);await self.clients.claim();})());});
+// The production build injects only the public Finance entry and its
+// hashed dependencies. Use a separate cache from the legacy map tiles.
+const FINANCE = "wattlas-finance-" + "__BUILD__";
+const FILES = [/*__FINANCE__*/];
+self.addEventListener("install",e=>e.waitUntil((async()=>{
+  const c=await caches.open(FINANCE);
+  if(FILES.length)await c.addAll(FILES.map(path=>new Request(new URL(path,self.registration.scope),{cache:"reload"})));
+  await self.skipWaiting();
+})()));
+self.addEventListener("activate",e=>e.waitUntil((async()=>{
+  for(const k of await caches.keys())if(k.startsWith("wattlas-finance-") && k!==FINANCE)await caches.delete(k);
+  await self.clients.claim();
+})()));
 
 const puts={};
 async function put(req,res,name=CACHE,max=MAX){
@@ -31,7 +42,9 @@ async function put(req,res,name=CACHE,max=MAX){
   }catch(e){} // depolama dolu (QuotaExceededError): karo yine ağdan verilir
 }
 const fresh=req=>fetch(req).then(res=>{put(req,res.clone());return res;});
-const cacheFirst=async req=>(await caches.match(req))||fresh(req);
+// These paths are public same-origin static files. Module preload requests
+// can carry a different Origin header than the worker's install requests.
+const cacheFirst=async req=>(await caches.match(req,{ignoreVary:true}))||fresh(req);
 // harita karosu: önce karo önbelleği; yoksa ağdan, yanıt saklanır
 async function tile(req){
   try{const hit=await (await caches.open(TILES)).match(req);if(hit)return hit;}catch(e){}
@@ -43,6 +56,16 @@ function swr(e){const net=fresh(e.request);e.waitUntil(net.catch(()=>{}));return
 self.addEventListener("fetch",e=>{
   const r=e.request;if(r.method!=="GET"||r.headers.has("range"))return;
   const u=new URL(r.url),own=u.origin===self.location.origin&&u.pathname.startsWith(SCOPE);
+  if(own && r.mode==="navigate" && [SCOPE,SCOPE+"index.html"].includes(u.pathname)){
+    // No URLs with query parameters in storage. Let the new worker swap
+    // the full offline bundle only when every file is available.
+    e.respondWith(fetch(r).then(res=>{if(!res.ok)throw Error("offline");return res;})
+      .catch(async()=>await (await caches.open(FINANCE)).match(SCOPE+"index.html") || Response.error()));
+    return;
+  }
+  if(own && u.pathname.startsWith(SCOPE+"plants/")){
+    e.respondWith(cacheFirst(r).catch(async()=>await caches.match(u.pathname.replace(/\.webp$/,"-sm.webp"),{ignoreVary:true}) || Response.error()));return;
+  }
   if(r.mode==="navigate"&&own){
     e.respondWith(fresh(r).catch(async()=>(await caches.match(r))||(await caches.match(u.pathname.endsWith("/play.html")?"./play.html":SCOPE))||Response.error()));return;}
   if(own){e.respondWith(u.pathname.startsWith(SCOPE+"assets/")?cacheFirst(r):swr(e));return;}

@@ -30,7 +30,22 @@ import { icon } from "./art.js";
 import { atlas } from "./globe.js";
 
 export const modes = ["career", "professional", "ceo"];
-export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, modal, toast, btn, label }) {
+export function createWorld({
+  hub,
+  get,
+  commit,
+  go,
+  L,
+  lang,
+  esc,
+  cash,
+  num,
+  ratio,
+  modal,
+  toast,
+  btn,
+  label,
+}) {
   const $ = (s) => document.querySelector(s),
     sheet = $("#sheet"),
     desk = $("#desk");
@@ -109,6 +124,7 @@ export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, m
         L("Tutarları ve izin verilen aralıkları kontrol et.", "Check the amounts and permitted ranges."),
     );
   const reset = () => {
+    draft = null;
     focus = -2;
     undo = null;
     match = null;
@@ -132,7 +148,7 @@ export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, m
     if (!commit(s, i)) return false;
     undo = keep ? { s: old, after: s } : null;
     close();
-    go("world", false);
+    go(document.body.dataset.page==="portfolio" ? "portfolio" : "world", false);
     return true;
   }
   function selectMap() {
@@ -243,7 +259,7 @@ export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, m
  <div class="toolbox">
  ${action("timeline", L("Geçmiş", "History") + " · " + history.length, "", "doc")}${undo?.after === s ? action("undo", L("Geri al", "Undo")) : ""}
  ${btn("save", L("Dünyayı kaydet", "Save world"), "", "download")}${btn("manage", L("Projelerim", "My projects"), "", "folder")}${action("legacy", L("Play ve şehir kayıtları", "Play & city saves"), "", "globe")}${btn("memo", L("Komite raporu", "Committee memo"), "", "doc")}</div>
- <p class="fine">${icon("shield", 17)}${L("Üç mod aynı şirketi kullanır. Otomatik kayıt yok. Yenilemeden önce JSON dosyanı kaydet. Sonuçlar varsayımsaldır.", "All three modes use this company. Save a JSON file before refreshing. No autosave. Results are illustrative.")}</p>
+ <p class="fine">${icon("shield", 17)}${L("Üç mod aynı şirketi kullanır. Özel projelerde otomatik kayıt için kasayı aç veya JSON indir. Sonuçlar varsayımsaldır.", "All three modes use this company. Use Vault for private autosaves or export JSON. Results are illustrative.")}</p>
  </section>`;
     const node = $("#scene");
     selectMap();
@@ -280,7 +296,7 @@ export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, m
        )
      : `
  <h3>${L("Bağlantını tasarla", "Plan your connection")}</h3>
- <div class="drawTools">${["road", "line", "houses", "clear", "auto"].map((k, i) => action("tool:" + k, L(["Yol", "Hat", "Konut", "Temizle", "Otomatik"][i], ["Road", "Line", "Homes", "Clear", "Auto"][i]), "tiny")).join("")}</div>
+ <div class="drawTools">${["road", "line", "houses", "clear", "auto"].map((k, i) => action("tool:" + k, L(["Yol", "Hat", "Konut", "Temizle", "Otomatik"][i], ["Road", "Line", "Homes", "Reset drawing", "Auto"][i]), "tiny")).join("")}</div>
  <div id="district"></div>
  ${hint(L("Temizle ile başla. Yolu sol alttaki kapıdan, hattı sağ üstteki şebekeden santrale çiz. Bitişik karelere dokun veya sürükle. Konutlar hem yola hem hatta komşu olmalı.", "Clear to design your own. Trace the road from the lower left gate and the line from the top right grid to the plant. Tap or drag across adjacent tiles. Homes must touch both routes."))}`
  }
@@ -470,10 +486,15 @@ export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, m
   }
   function results() {
     const { week, path, against } = match;
+    hub.record(week, path);
     const { s, points } = contest(week, path);
     const rival = against ? contest(week, against).points : null;
     const text = "Wattlas CEO Challenge · " + points + " pts · " + path.length + "/3 · #" + week;
-    const url = new URL(location.origin + location.pathname);
+    const url = new URL(
+      import.meta.env.WATTLAS_NATIVE
+        ? "https://emresoykan.github.io/sebeke-oyun/"
+        : location.origin + location.pathname,
+    );
     url.searchParams.set("match", week + "." + path);
     url.hash = "ceo";
     modal(
@@ -484,7 +505,7 @@ export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, m
  ${hint(L("Bağlantıda yalnızca hafta ve örnek şirketteki seçimler var. Başka bir oyuncu aynı koşullarda skorunu geçmeye çalışabilir.", "The link encodes only the week and sample decisions. Invite someone to beat your score under identical conditions."))}
  <label>${L("Davet", "Invite")}<input id="invite" type="text" readonly value="${esc(text + " " + url.href)}"></label>
  <div class="actions">${action("copy", L("Davet metnini kopyala", "Copy invitation"), "primary")}${action("card", L("Skor kartı · PNG", "Scorecard · PNG"), "", "download")}${action("replay", L("Tekrar oyna", "Play again"))}</div>
- ${hint(L("Eşzamansız, doğrulanmamış arkadaş düellosu. Genel sıralama yok.", "Asynchronous, unverified peer duel. No public ranking."))}`,
+ ${hint(L("Eşzamansız, doğrulanmamış arkadaş düellosu. Sezon puanın ayrı tutulur.", "Asynchronous, unverified peer duel. Season points are separate."))}`,
     );
   }
   const week = () => weekIndex();
@@ -682,7 +703,7 @@ export function createWorld({ get, commit, go, L, lang, esc, cash, num, ratio, m
           crisis(true);
           break;
         case "card":
-          await scorecard(match.week, match.path, lang() === "tr");
+          await scorecard(match.week, match.path, L);
           break;
         case "copy": {
           const field = $("#invite");

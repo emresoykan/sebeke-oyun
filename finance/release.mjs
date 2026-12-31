@@ -52,8 +52,7 @@ async function test(width, language) {
     });
   }
   await p.goto(base + (language === "tr" ? "?lang=tr" : ""));
-  await p.waitForSelector("#world");
-  await act("portfolio");
+  assert.ok(await p.locator("#portfolio").count());
   await p.waitForSelector("#portfolio");
   await p.evaluate(() => document.fonts.ready);
   assert.equal(await p.getAttribute("html", "lang"), language);
@@ -71,7 +70,7 @@ async function test(width, language) {
   assert.equal(await read("#o-output"), "-10%");
   await act("preset-downside");
   await act("detail-1");
-  await p.locator("summary").click();
+  await p.locator("#sheet summary").click();
   assert.equal(await p.locator("tbody tr").count(), 12);
   await layout("project");
   await act("close");
@@ -97,8 +96,10 @@ async function test(width, language) {
   assert.ok((await read("#refiResult")).includes("50"));
   await fill("term0", 9);
   await act("lang");
+  await p.click("[data-hub=lang-"+(language==="tr"?"en":"tr")+"]");
   assert.equal(await p.inputValue("[name=term0]"), "9");
   await act("lang");
+  await p.click("[data-hub=lang-"+language+"]");
   await layout("deals");
   if (width === 1440) {
     const excel = unzipSync(readFileSync(await save("dealsheet", "comparison.xlsx")));

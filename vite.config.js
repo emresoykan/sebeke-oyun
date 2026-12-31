@@ -1,3 +1,5 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { defineConfig } from "vite";
 import { fileURLToPath } from "node:url";
@@ -24,6 +26,26 @@ function labPlugin() {
         if (!ctx.bundle || !ctx.filename.endsWith("/index.html")) return html;
         return html.replace("<head>", `<head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; form-action 'none'; object-src 'none'; base-uri 'none'">`);
       },
+    },
+    writeBundle(options, bundle) {
+      const files = new Set(["index.html", "finance.webmanifest", "icons/logo-64.png", "icons/icon-192.png", "icons/icon-512.png", "textures/atlas-world.webp"]);
+      function visit(chunk) {
+        if (!chunk || files.has(chunk.fileName)) return;
+        files.add(chunk.fileName);
+        if (chunk.type === "chunk") {
+          for (const asset of [...chunk.viteMetadata.importedCss, ...chunk.viteMetadata.importedAssets]) files.add(asset);
+          for (const ref of chunk.imports) visit(bundle[ref]);
+        }
+      }
+      visit(Object.values(bundle).find(entry=>entry.type==="chunk" && entry.facadeModuleId?.endsWith("/index.html")));
+      // Fonts referenced by the root stylesheet and compact offline photos.
+      Object.keys(bundle).filter(k=>k.endsWith(".woff2")).forEach(k=>files.add(k));
+      for(const id of ["wind","solar","offshore","geo","marine","wave","csp","hydro","biogas","biomass","hybrid","floating","river"])
+        files.add("plants/"+id+"-sm.webp");
+      const list=JSON.stringify([...files]);
+      const version=createHash("sha256").update(list+bundle["index.html"].source).digest("hex").slice(0,14);
+      writeFileSync(options.dir+"/sw.js",readFileSync("public/sw.js","utf8")
+        .replace('"__BUILD__"',JSON.stringify(version)).replace("[/*__FINANCE__*/]",list));
     },
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "investment/index.html", source: render() });

@@ -2,13 +2,13 @@ import { xlsx, Formula as F } from "../src/core/workbook.js";
 
 // Each cell has a typed formula and a cached number for mobile workbook readers.
 // References are constructed from column letters and row indexes only.
-export function workbook({ t, s, holding, currency, title, labels, illustrative, deal }) {
+export function workbook({ study, year, t, s, holding, currency, title, labels, illustrative, deal }) {
   const tab = (n, headers) => ({
     n,
     w: headers.map((x, i) => (i ? Math.max(18, x.length + 3) : 32)),
     r: [headers],
   });
-  const summary = tab("Summary", ["Wattlas Finance", currency, "Calculation"]);
+  const summary = tab("Summary", ["Wattlas Finance by VIRTENS", currency, "Calculation"]);
   summary.w = [34, 24, 85];
   const scenario = tab("Scenario", ["Driver", "Value", "Unit"]);
   scenario.w = [33, 22, 60];
@@ -212,6 +212,11 @@ export function workbook({ t, s, holding, currency, title, labels, illustrative,
     ["Cash model", "", "Cash support and reserve draws are excluded from operating CFADS."],
     ["PPA", "", "Fixed share of realized volume. Price shock affects uncontracted volume only."],
     ["Units", "", "Inputs in % use 15 for 15%. Monthly fractions use 0.15 for 15%."],
+  );
+  if(study)summary.r.push(
+    ["Historical generation", study.row, "WRI / US EIA · "+year+" · CC BY 4.0 · GWh × 1,000 = MWh"],
+    ["Source", "WRI", "https://github.com/wri/global-power-plant-database"],
+    ["Illustrative inputs", "USD", "All financing and pricing assumptions are fictional. Uniform monthly profile."],
   );
   const tabs = [summary, scenario, inputs, model, flow, hold];
   if (deal) tabs.push(offerTab(deal, t.rows[deal.index], labels[deal.index], currency));

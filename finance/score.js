@@ -1,8 +1,7 @@
 // Public fixture only. No private project, location, username or company inputs.
 import { contest } from "./world.js";
 import { saveFile } from "../investment/files.js";
-export async function scorecard(week, path, tr) {
-  const L = (a, b) => (tr ? a : b);
+export async function scorecard(week, path, L) {
   const { s, points } = contest(week, path);
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
@@ -60,11 +59,17 @@ export async function scorecard(week, path, tr) {
     const x = 56 + i * 369;
     c.fillStyle = "#0b4946";
     c.beginPath();
-    c.roundRect(x, 409, 350, 125, 17);
+    if (c.roundRect) c.roundRect(x, 409, 350, 125, 17);
+    else c.rect(x, 409, 350, 125);
     c.fill();
     text("0" + (i + 1) + "    " + events[(week + i) % 3], x + 20, 448, 23, mint, 590, 310);
     text(
-      "DSCR   " + r.dscr.toFixed(3).replace(".", tr ? "," : ".") + "×",
+      "DSCR   " +
+        r.dscr.toLocaleString(document.documentElement.lang, {
+          minimumFractionDigits: 3,
+          maximumFractionDigits: 3,
+        }) +
+        "×",
       x + 20,
       503,
       35,
