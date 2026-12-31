@@ -386,6 +386,7 @@ function renderPanelImpl(){
     html+=buildHtml(t);
   }
   if(!o&&!t.sea&&!rv&&allowed(t).some(k=>k==="ges"||k==="res"))html+=`<button class="plan-link" data-plan="pin">${T("＋ Saha karşılaştır","＋ Compare sites")}</button>`;
+  if(!t.sea&&!rv&&allowed(t).some(k=>k==="ges"||k==="res"))html+=`<button class="plan-link" data-studio data-lat="${t.lat}" data-lon="${t.lon}" aria-haspopup="dialog">${T("Bu noktanın gerçek fizibilitesi","Real feasibility of this point")}</button>`;
   if(o&&fullOn()&&siteMW(id))html+=`<button class="plan-link" data-plan="contracts">${T("Satış sözleşmeleri","Power contracts")}</button>`;
   if(o&&fullOn())html+=sellHtml(id,o);
   el.innerHTML=html;

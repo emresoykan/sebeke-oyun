@@ -1,22 +1,22 @@
 /* Şehir maketi: gökyüzü ve maket sahnede, arayüz iki koyu levha arasında. Marka renkleri değişmez. */
-#wattlasCity{--sea:#0b383a;--sea2:#0d4547;--act:#0e5b51;--honey:#ffd360;--paper:#fffdf2;--paper2:#f1f4e6;--ink:#123936;--mut:#496562;--line:#d1dfd4;--ok:#0a8f78;--warn:#b26a00;--bad:#b93824;--c1:#0a8f78;--c2:#c97b00;--c3:#5566cc;--c4:#cc4b37;--ring:#d9713c;
+:is(#wattlasCity,#wattlasStudio){--sea:#0b383a;--sea2:#0d4547;--act:#0e5b51;--honey:#ffd360;--paper:#fffdf2;--paper2:#f1f4e6;--ink:#123936;--mut:#496562;--line:#d1dfd4;--ok:#0a8f78;--warn:#b26a00;--bad:#b93824;--c1:#0a8f78;--c2:#c97b00;--c3:#5566cc;--c4:#cc4b37;--ring:#d9713c;
   position:fixed;inset:0;margin:0;padding:0;border:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:var(--sea);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:light}
-#wattlasCity::backdrop{background:#0b383a}
-:root[data-theme="dark"] #wattlasCity{--paper:#102f30;--paper2:#16393a;--ink:#fffdf2;--mut:#adc7be;--line:#30514e;--ok:#3cc9a8;--warn:#f0b04a;--bad:#ff8f78;--c1:#12a88e;--c2:#cf8d1e;--c3:#7b8bee;--c4:#df5f49;--act:#1a7f70;color-scheme:dark}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #wattlasCity{--paper:#102f30;--paper2:#16393a;--ink:#fffdf2;--mut:#adc7be;--line:#30514e;--ok:#3cc9a8;--warn:#f0b04a;--bad:#ff8f78;--c1:#12a88e;--c2:#cf8d1e;--c3:#7b8bee;--c4:#df5f49;--act:#1a7f70;color-scheme:dark}}
-#wattlasCity *{box-sizing:border-box}
+:is(#wattlasCity,#wattlasStudio)::backdrop{background:#0b383a}
+:root[data-theme="dark"] :is(#wattlasCity,#wattlasStudio){--paper:#102f30;--paper2:#16393a;--ink:#fffdf2;--mut:#adc7be;--line:#30514e;--ok:#3cc9a8;--warn:#f0b04a;--bad:#ff8f78;--c1:#12a88e;--c2:#cf8d1e;--c3:#7b8bee;--c4:#df5f49;--act:#1a7f70;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) :is(#wattlasCity,#wattlasStudio){--paper:#102f30;--paper2:#16393a;--ink:#fffdf2;--mut:#adc7be;--line:#30514e;--ok:#3cc9a8;--warn:#f0b04a;--bad:#ff8f78;--c1:#12a88e;--c2:#cf8d1e;--c3:#7b8bee;--c4:#df5f49;--act:#1a7f70;color-scheme:dark}}
+:is(#wattlasCity,#wattlasStudio) *{box-sizing:border-box}
 /* ana sayfanın etiket düzeyindeki stillerini sıfırla */
-:where(#wattlasCity) :is(header,footer){display:block;margin:0;padding:0;color:inherit;font-size:inherit;background:none}
-:where(#wattlasCity) :is(h1,h2,h3,h4){margin:0;font-size:inherit;letter-spacing:normal}
-#wattlasCity [hidden]{display:none!important}
-#wattlasCity button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#wattlasCity button:disabled{opacity:.45;cursor:default}
-#wattlasCity :focus-visible{outline:3px solid var(--ring);outline-offset:2px}
-#wattlasCity:not(.kb) :is(canvas,.big):focus-visible{outline:none}
-#wattlasCity canvas:focus-visible{outline-offset:-4px}
-#wattlasCity h2:focus{outline:none}
-#wattlasCity svg{display:block;flex:none}
-#wattlasCity .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:where(:is(#wattlasCity,#wattlasStudio)) :is(header,footer){display:block;margin:0;padding:0;color:inherit;font-size:inherit;background:none}
+:where(:is(#wattlasCity,#wattlasStudio)) :is(h1,h2,h3,h4){margin:0;font-size:inherit;letter-spacing:normal}
+:is(#wattlasCity,#wattlasStudio) [hidden]{display:none!important}
+:is(#wattlasCity,#wattlasStudio) button{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:is(#wattlasCity,#wattlasStudio) button:disabled{opacity:.45;cursor:default}
+:is(#wattlasCity,#wattlasStudio) :focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+:is(#wattlasCity,#wattlasStudio):not(.kb) :is(canvas,.big):focus-visible{outline:none}
+:is(#wattlasCity,#wattlasStudio) canvas:focus-visible{outline-offset:-4px}
+:is(#wattlasCity,#wattlasStudio) h2:focus{outline:none}
+:is(#wattlasCity,#wattlasStudio) svg{display:block;flex:none}
+:is(#wattlasCity,#wattlasStudio) .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cg{position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
 
 /* üst levha */
@@ -72,7 +72,7 @@
 .cg-card footer .pri{flex:1.6}
 #wattlasCity .cg-card header button,#wattlasCity .btns button,#wattlasCity .cg-card footer button,#wattlasCity .cg-body section>button,#wattlasCity .acts button,#wattlasCity .adv button,#wattlasCity .slot button,#wattlasCity .ten>button,#wattlasCity .now>button,#wattlasCity .cg-two button{min-height:44px;padding:0 15px;border-radius:10px;border:1.5px solid var(--line);font-weight:680;background:var(--paper)}
 #wattlasCity .cg-card header button{border:0;color:var(--mut);padding:0 6px}
-#wattlasCity button.pri{background:var(--act)!important;color:#fffdf2!important;border-color:var(--act)!important}
+:is(#wattlasCity,#wattlasStudio) button.pri{background:var(--act)!important;color:#fffdf2!important;border-color:var(--act)!important}
 #wattlasCity button.del{color:var(--bad)}
 .fact{display:grid;gap:1px 18px;margin-top:4px}
 .opts{display:grid;gap:4px;margin-top:6px}

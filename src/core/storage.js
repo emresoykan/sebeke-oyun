@@ -19,12 +19,13 @@ export function battStep(b,p,dt=1,age=1){
 export const cycles=b=>b.thr/2/b.c.mwh;
 export function health(b){const c=b.c,f=1-c.eol;return max(.4,1-f*.6*cycles(b)/c.cycleLife-f*.4*sqrt(b.days/365/c.calYears));}
 // Bir günün (24 saat) fiyatları biliniyorken en kârlı plan: dinamik programlama. need[i]: batarya için ayrılan bağlantı payı (MW)
-// solar[i]: şarjda önce kullanılacak artık üretim (fiyatı pSell). Dönüş: saatlik güç (p>0 deşarj)
-export function planDay(b,price,{steps=24,buy=price,surplus=null,cap=null,wear=0}={}){
+// surplus[h]: şarjda önce kullanılacak kendi üretimi (fırsat maliyeti price[h]); free[h]: bunun zaten kısılacak, bedava kısmı.
+// Dönüş: saatlik güç (p>0 deşarj)
+export function planDay(b,price,{steps=24,buy=price,surplus=null,cap=null,wear=0,free=null}={}){
   const c=b.c,E=capacity(b),lo=c.socMin*E,hi=c.socMax*E,n=price.length,dE=(hi-lo)/steps;let v=new Float64Array(steps+1);const act=[];
   if(dE<=0)return new Float64Array(n);
   for(let h=n-1;h>=0;h--){const w=new Float64Array(steps+1).fill(-Infinity),a=new Int8Array(steps+1);const up=Math.floor(c.mw*c.etaC/dE+1e-9),dn=Math.floor(min(c.mw,cap?cap[h]:Infinity)/c.etaD/dE+1e-9);
-    for(let s=0;s<=steps;s++)for(let k=-min(dn,s);k<=min(up,steps-s);k++){let r;if(k>0){const g=k*dE/c.etaC,f=surplus?min(g,surplus[h]):0;r=-f*price[h]-(g-f)*buy[h]-wear*g;}else r=-k*dE*c.etaD*price[h];const q=r+v[s+k];if(q>w[s]+1e-9){w[s]=q;a[s]=k;}}
+    for(let s=0;s<=steps;s++)for(let k=-min(dn,s);k<=min(up,steps-s);k++){let r;if(k>0){const g=k*dE/c.etaC,f=surplus?min(g,surplus[h]):0;r=-max(0,f-(free?free[h]:0))*price[h]-(g-f)*buy[h]-wear*g;}else r=-k*dE*c.etaD*price[h];const q=r+v[s+k];if(q>w[s]+1e-9){w[s]=q;a[s]=k;}}
     v=w;act[h]=a;}
   const out=new Float64Array(n);let s=Math.round(min(steps,max(0,(b.e-lo)/dE)));
   for(let h=0;h<n;h++){const k=act[h][s];out[h]=k>0?-k*dE/c.etaC:-k*dE*c.etaD;s+=k;}

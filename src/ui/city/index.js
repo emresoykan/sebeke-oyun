@@ -52,7 +52,7 @@ export async function openCity({chapter:want}={}){
   const ui={set,smart:{line:true,road:false},opt:{fin:false},advice:[]};
   let S=null,ctx=null,view=null,speed=0,last=1,acc=0,tab="map",sheet="",tool=null,ghost=null,q=null,sel=null,undo=[],alive=true,layer="",env={},title=true,armed=0,runTo=0,litN=0,litT=0,savedAt=0,buildTab="gen",titleH=18.4;
   const storeSet=()=>{try{localStorage.setItem(RATE_SET,JSON.stringify(set));}catch{/* kayıt kapalı */}};
-  const building=()=>tool&&S.lvl===0,running=()=>S&&!title&&speed>0&&!modal.open&&!building()&&!S.over;
+  const building=()=>tool&&S.lvl===0,running=()=>S&&!title&&speed>0&&!modal.open&&!document.getElementById("wattlasStudio")&&!building()&&!S.over;
 
   // --- ses: kısa, yalnızca açıksa ---
   let au=null;const sfx=k=>{if(!set.sound)return;try{au??=new AudioContext();if(au.state==="suspended")au.resume();const t=au.currentTime,P={place:[[196,.09,.12],[131,.12,.1]],lit:[[523,.5,.05],[659,.6,.05],[784,.8,.05]],coin:[[880,.09,.04],[1175,.16,.04]],bad:[[220,.25,.07],[185,.35,.07]],star:[[523,.3,.06],[659,.3,.06],[784,.3,.06],[1047,.8,.06]]}[k]||[];P.forEach(([f,d,v],i)=>{const o=au.createOscillator(),g=au.createGain(),s=t+i*(k==="star"?.13:.07);o.type=k==="place"?"triangle":"sine";o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.012);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g).connect(au.destination);o.start(s);o.stop(s+d+.02);});}catch{/* ses yoksa sessiz */}};
