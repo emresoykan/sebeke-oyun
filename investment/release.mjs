@@ -151,6 +151,8 @@ try {
   await p.screenshot({ path: resolve(out, "launch.png") });
   assert.equal(await a.evaluate((el) => el.href), base + "?lang=tr");
   const [tab] = await Promise.all([p.waitForEvent("popup"), a.click()]);
+  await tab.waitForSelector("#world");
+  await tab.click("nav [data-act=portfolio]");
   await tab.waitForSelector("#portfolio");
   assert.equal(await tab.getAttribute("html", "lang"), "tr");
   await p.close();

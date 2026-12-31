@@ -1,4 +1,5 @@
 import "./style.css";
+import { createWorld, modes } from "./world-ui.js";
 import {
   initial,
   annual,
@@ -96,6 +97,7 @@ const risk = (k) =>
   })[k];
 const pill = (k) => `<span class="pill ${k}"><i></i>${risk(k)}</span>`;
 const titles = () => ({
+  world: L("Dünya", "World"),
   portfolio: L("Portföy", "Portfolio"),
   options: L("Finansman", "Deal analysis"),
   cases: L("Vakalar", "Case library"),
@@ -153,22 +155,32 @@ function err(e) {
   else toast(note);
 }
 const name = () =>
-  active === "demo"
-    ? L("Örnek portföy", "Sample portfolio")
-    : active === "own"
-      ? state.illustrative
-        ? L("Düzenlenmiş örnek", "Edited sample")
-        : L("Portföyüm", "My portfolio")
-      : sites.find((s) => s.id === active)?.name + L(" · Örnek vaka", " · Case study");
+  state.world?.company
+    ? mask
+      ? "Wattlas"
+      : state.world.company
+    : active === "demo"
+      ? L("Örnek portföy", "Sample portfolio")
+      : active === "own"
+        ? state.illustrative
+          ? L("Düzenlenmiş örnek", "Edited sample")
+          : L("Portföyüm", "My portfolio")
+        : sites.find((s) => s.id === active)?.name + L(" · Örnek vaka", " · Case study");
 function render(scroll = false) {
   document.documentElement.lang = lang();
   document.title = "Wattlas Finance · " + titles()[view];
   const url = new URL(location.href);
   url.searchParams.set("lang", lang());
-  url.hash = view === "portfolio" ? (active === "own" ? "" : active === "demo" ? "" : active) : view;
+  url.searchParams.delete("match");
+  url.hash =
+    view === "world"
+      ? world.role()
+      : view === "portfolio" && sites.some((c) => c.id === active)
+        ? active
+        : view;
   history.replaceState(null, "", url);
   $("#top").innerHTML =
-    `<div class="wrap nav"><a href="./?lang=${lang()}" data-act="portfolio" class="brand"><img src="${import.meta.env.BASE_URL}icons/logo-64.png" alt="" width="38" height="38">Wattlas <b>Finance</b></a>
+    `<div class="wrap nav"><a href="./?lang=${lang()}" data-act="world" class="brand"><img src="${import.meta.env.BASE_URL}icons/logo-64.png" alt="" width="38" height="38">Wattlas <b>Finance</b></a>
  <nav>${Object.entries(titles())
    .map(([id, v]) => btn(id, v, id === view ? "on" : ""))
    .join("")}</nav>
@@ -176,7 +188,8 @@ function render(scroll = false) {
   $("#bottom").innerHTML =
     `<div class="wrap footer"><span>Wattlas Finance · Yunus Emre Soykan</span><span><a href="investment/?lang=${lang()}" target="_blank" rel="noopener">${L("Üretim profilleri", "Interval analysis")} ↗</a><a href="investment/?lang=${lang()}#capital" target="_blank" rel="noopener">${L("Yatırım", "Capital")} ↗</a><a href="play.html?studio=1&lang=${lang()}" target="_blank" rel="noopener">Studio ↗</a><a href="play.html?lang=${lang()}" target="_blank" rel="noopener">Wattlas Play ↗</a></span></div>`;
   desk.className = "wrap";
-  if (view === "portfolio") portfolio();
+  if (view === "world") world.render();
+  else if (view === "portfolio") portfolio();
   else if (view === "options") options();
   else if (view === "cases") library();
   else method();
@@ -315,6 +328,7 @@ function detail(i) {
     title,
     `<div class="section">${pill(r.status)}<div class="actions">${btn("edit-" + i, L("Düzenle", "Edit"), "", "edit")}${btn("options", L("Teklifleri test et", "Test offers"), "primary", "arrow")}</div></div>
  <div class="duo">${metric("DSCR", ratio(r.dscr))}${metric(L("Borç sonrası", "After debt"), cash(r.cash))}</div>
+ ${a.plan ? world.siteSummary(a.plan) : ""}
  <h3>${L("Sözleşme testleri", "Covenant tests")}</h3>
  ${pair(L("Kredi eşiği", "Covenant floor"), ratio(a.test))}${pair(L("Dağıtım eşiği", "Distribution floor"), ratio(a.lock))}
  ${pair(L("Kredi eşiğine kalan CFADS açığı", "CFADS gap to covenant"), cash(r.testGap))}
@@ -370,6 +384,10 @@ function form(i) {
  ]
    .map(([k, v]) => input(k, v, a[k]))
    .join("")}
+ <label>${L("Enlem · isteğe bağlı", "Latitude · optional")}<input name="lat" placeholder="37.90" value="${esc(a.lat)}"></label>
+ <label>${L("Boylam · isteğe bağlı", "Longitude · optional")}<input name="lon" placeholder="32.42" value="${esc(a.lon)}"></label>
+ ${input("term", L("Kalan kredi yılı", "Debt years remaining"), a.term || 12)}
+ ${input("contractYears", L("Kalan PPA yılı", "PPA years remaining"), a.contractYears || 10)}
  <label class="full">${L("Aylık ödemeler · isteğe bağlı", "Monthly payments · optional")}<input name="schedule" placeholder="0;0;50000;…" value="${a.schedule?.join(";") || ""}"></label>
  <label class="full">${L("Aylık üretim payları · %", "Monthly production shares · %")}<input name="weights" placeholder="8;8;9;…" value="${a.profile?.map((v) => (v * 100).toFixed(7)).join(";") || ""}"></label>
  </div>
@@ -419,7 +437,7 @@ function options() {
  <div class="deals"><div class="stack"><section class="card"><h2>${L("Ek sabit fiyatlı satış", "Incremental PPA")}</h2>
  <p class="hint">${L("Mevcut sözleşmenin koşulları korunur. Teklif yalnızca yeni hacme uygulanır.", "Existing contract terms stay fixed. The bid applies only to additional volume.")}</p>
  <div class="fields">${input("cover", L("Hedef toplam pay · %", "Total target share · %"), v.cover, fixed ? "disabled" : "")}${input("offer", L("Yeni fiyat / MWh", "New price / MWh"), v.offer, fixed ? "disabled" : "")}</div>
- <div id="ppaResult" aria-live="polite"></div></section>
+ <div id="ppaResult" aria-live="polite"></div>${fixed ? "" : btn("execute-ppa", L("PPA imzala", "Sign PPA"), "primary", "tick")}</section>
  ${
    lev
      ? `<section class="card"><h2>${L("Özkaynakla düzeltme", "Equity cure")}</h2>
@@ -434,10 +452,10 @@ function options() {
      ? `<p class="hint">${L("Başlangıç tutarları örnek. Gerçek bakiyeyi ve kalan vadeyi girin.", "Illustrative inputs. Enter the actual outstanding principal and remaining term.")}</p>
  <div class="fields">${input("balance", L("Kalan anapara", "Balance"), v.balance)}${input("remaining", L("Kalan yıl", "Years left"), v.remaining)}${input("disc", L("İskonto · %", "Discount · %"), v.disc)}</div>
  ${[0, 1].map((i) => `<h4>${L("Teklif", "Offer")} ${"AB"[i]}</h4><div class="fields triple">${input("rate" + i, L("Faiz · %", "Rate · %"), v["rate" + i])}${input("term" + i, L("Yıl", "Years"), v["term" + i])}${input("fee" + i, L("Masraf", "Fee"), v["fee" + i])}</div>`).join("")}
- <div id="refiResult" aria-live="polite"></div>`
+ <div id="refiResult" aria-live="polite"></div><div class="actions">${[0, 1].map((i) => btn("execute-" + i, L("Kabul et · ", "Accept · ") + "AB"[i], "tiny", "tick")).join("")}</div>`
      : `<p class="hint">${L("Bu tesiste borç yok.", "This project is debt-free.")}</p>`
  }</section></div>
- <p class="fine">${L("Alternatif teklifler ayrı değerlendirilir. Portföy girdileri korunur.", "These are independent alternatives. Portfolio inputs stay unchanged.")}</p>`;
+ <p class="fine">${L("Teklifleri ayrı incele. Onayladığın teklif tüm modlarda geçerli olur.", "Compare alternatives separately. A confirmed offer applies across all modes.")}</p>`;
   recalc();
 }
 function getDealInputs() {
@@ -571,6 +589,7 @@ function method() {
 }
 let pending = null;
 function switchTo(k) {
+  world.reset();
   if (active === "own") {
     own = state;
     own.masked = mask;
@@ -603,6 +622,7 @@ function authorizeNew() {
 }
 function takeOver(next) {
   if (!authorizeNew()) return false;
+  world.reset();
   own = state = next;
   active = "own";
   index = 0;
@@ -610,6 +630,7 @@ function takeOver(next) {
   return true;
 }
 function replaceAssets(assets) {
+  world.invalidate();
   if (pending) return takeOver({ ...pending, assets });
   if (active !== "own") return takeOver({ ...state, assets, illustrative: true, masked: mask });
   state.assets = assets;
@@ -637,7 +658,7 @@ document.addEventListener("click", async (e) => {
   e.preventDefault();
   const [k, id] = b.dataset.act.split("-"),
     i = Number(id);
-  if (k in titles()) {
+  if (Object.hasOwn(titles(), k)) {
     sheet.close();
     view = k;
     render(true);
@@ -657,10 +678,12 @@ document.addEventListener("click", async (e) => {
       sheet.close();
       break;
     case "preset":
+      world.invalidate();
       state.shock = { ...presets[id] };
       update();
       break;
     case "tile":
+      world.invalidate();
       state.shock.price = -(i % 5) * 10;
       state.shock.output = -Math.floor(i / 5) * 5;
       update();
@@ -668,6 +691,10 @@ document.addEventListener("click", async (e) => {
       break;
     case "mask":
       mask = !mask;
+      if (view === "world") {
+        render();
+        break;
+      }
       update();
       b.textContent = mask ? L("Adları göster", "Show names") : L("Gizle", "Mask names");
       break;
@@ -737,6 +764,49 @@ document.addEventListener("click", async (e) => {
     case "load":
       switchTo(id);
       break;
+    case "execute": {
+      try {
+        const r = total().rows[index],
+          v = Object.fromEntries(Object.entries(getDealInputs()).map(([k, v]) => [k, number(v)]));
+        if (state.world?.distressed) throw Error("closed");
+        let next,
+          fee = 0;
+        if (id === "ppa") {
+          const q = quote(r, v.cover, v.offer);
+          if (!(q.volume > 0)) throw Error("quote");
+          next = { ...q.result.a, contractYears: r.a.ppa_pct ? r.a.contractYears || 10 : 10 };
+        } else {
+          const loan = refi(r, v.balance, v.remaining, v.disc, [
+            { rate: v["rate" + id], fee: v["fee" + id], years: v["term" + id] },
+          ])[0];
+          next = { ...loan.result.a, term: loan.years };
+          fee = (loan.fee * r.a.ownership) / 100;
+          if (fee > state.holding.opening) {
+            toast(L("Masraf için holding nakdi yetersiz.", "Insufficient parent cash for fees."));
+            break;
+          }
+        }
+        const warning =
+          id === "ppa"
+            ? L(
+                "Yeni fiyat, mevcut satışlarla harmanlanır. Vade (yıl) ",
+                "New price blends with existing offtake. Term in years ",
+              ) + next.contractYears
+            : L("Peşin masraf ", "Upfront fee ") + cash(fee);
+        if (!confirm(warning + " · " + L("Tüm modlara uygula?", "Apply in all modes?"))) break;
+        const selected = index;
+        const assets = state.assets.slice();
+        assets[index] = project(next);
+        if (!replaceAssets(assets)) break;
+        state.holding = { ...state.holding, opening: state.holding.opening - fee };
+        index = selected;
+        view = "world";
+        render(true);
+      } catch {
+        toast(L("Teklif koşullarını kontrol et.", "Check offer terms."));
+      }
+      break;
+    }
     case "dealsheet": {
       try {
         const values = Object.fromEntries(Object.entries(getDealInputs()).map(([k, v]) => [k, number(v)]));
@@ -773,21 +843,36 @@ document.addEventListener("click", async (e) => {
   }
 });
 sheet.addEventListener("close", () => {
+  // A confirmation can synchronously replace the sheet before the close event fires.
+  if (sheet.open) return;
   pending = null;
   sheet.innerHTML = "";
 });
 sheet.addEventListener("submit", (e) => {
   e.preventDefault();
+  if (world.submit(e)) return;
   try {
     const f = Object.fromEntries(new FormData(e.target));
     if (e.target.id === "parent") {
       const opening = number(f.opening),
         costs = number(f.costs);
       if (opening < 0 || costs < 0) throw Error("range");
+      world.invalidate();
       state.holding = { opening, costs };
     } else {
       const i = Number(e.target.dataset.i),
         next = (pending || state).assets.slice();
+      if (f.lat.trim() || f.lon.trim()) {
+        f.lat = number(f.lat);
+        f.lon = number(f.lon);
+      } else {
+        delete f.lat;
+        delete f.lon;
+      }
+      f.term = number(f.term);
+      f.contractYears = number(f.contractYears);
+      if (f.term < 1 || f.contractYears < 1) throw Error("terms");
+      if (i >= 0 && next[i].plan) f.plan = next[i].plan;
       if (f.weights) f.profile = f.weights.split(";").map((x) => number(x) / 100);
       if (i < 0) next.push(f);
       else next[i] = f;
@@ -829,6 +914,7 @@ sheet.addEventListener("change", async (e) => {
 desk.addEventListener("input", (e) => {
   const k = e.target.dataset.shock;
   if (k) {
+    world.invalidate();
     state.shock[k] = +e.target.value;
     update();
   } else if (view === "options" && e.target.name) {
@@ -842,13 +928,40 @@ desk.addEventListener("change", (e) => {
     options();
   }
 });
+const world = createWorld({
+  get: () => ({ s: state, mask, title: name(), demo: active === "demo" }),
+  commit(next, i) {
+    if (active !== "own" && !authorizeNew()) return false;
+    if (active !== "own" && !next.world?.company) next.illustrative = true;
+    active = "own";
+    own = state = next;
+    index = Math.min(i, state.assets.length - 1);
+    return true;
+  },
+  go(v, scroll = true) {
+    view = v;
+    render(scroll);
+  },
+  L,
+  lang,
+  esc,
+  cash,
+  num,
+  ratio,
+  modal,
+  toast,
+  btn,
+  label,
+});
 function route() {
   const id = location.hash.slice(1);
   if (sites.some((c) => c.id === id)) switchTo(id);
   else {
-    view = Object.hasOwn(titles(), id) ? id : "portfolio";
+    if (modes.includes(id)) world.setMode(id);
+    view = Object.hasOwn(titles(), id) ? id : "world";
     render(true);
   }
 }
 window.addEventListener("hashchange", route);
 route();
+world.invite(params.get("match"));

@@ -1,6 +1,7 @@
 // Annual pay-as-produced contracts. Ring-fenced SPVs with monthly debt service,
 // a restricted DSRA, an annual covenant test and a single year-end distribution.
 import { asset, columns, readFleet, csv, number } from "../investment/portfolio.js";
+import { locationTerms, readWorld } from "./world-schema.js";
 import { annuity } from "../src/core/finance.js";
 
 export const presets = {
@@ -31,6 +32,7 @@ const eps = 1e-6;
 export const clip = (v) => (v < eps ? 0 : v);
 export function project(input) {
   const a = asset(input);
+  locationTerms(input, a);
   a.country = String(input.country || "").toUpperCase();
   if (a.country && !/^[A-Z]{2}$/.test(a.country)) throw Error("country");
   a.kind = ["wind", "solar", "hydro", "other"].includes(input.kind) ? input.kind : "other";
@@ -307,6 +309,7 @@ export function saveState(state) {
   const { assets, currency, shock, holding } = state;
   return JSON.stringify({
     version: 2,
+    world: state.world,
     assets,
     currency,
     shock,
@@ -326,6 +329,7 @@ export function restoreState(raw, currencies) {
   const holding = { opening: number(data.holding.opening), costs: number(data.holding.costs) };
   if (holding.opening < 0 || holding.costs < 0) throw Error("snapshot");
   return {
+    ...(data.world ? { world: readWorld(data.world) } : {}),
     assets: validateProjects(data.assets),
     currency: data.currency,
     shock,

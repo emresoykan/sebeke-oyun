@@ -52,6 +52,8 @@ async function test(width, language) {
     });
   }
   await p.goto(base + (language === "tr" ? "?lang=tr" : ""));
+  await p.waitForSelector("#world");
+  await act("portfolio");
   await p.waitForSelector("#portfolio");
   await p.evaluate(() => document.fonts.ready);
   assert.equal(await p.getAttribute("html", "lang"), language);
@@ -172,7 +174,7 @@ async function test(width, language) {
   await p.waitForSelector("#sheet:not([open])", { state: "attached" });
   assert.match(await read("#holding"), /5[.,]000/);
   assert.equal(await p.locator(".identity").count(), 1);
-  assert.equal(new URL(p.url()).hash, "");
+  assert.equal(new URL(p.url()).hash, "#portfolio");
   assert.deepEqual(requestLog, []);
   await p.close();
   console.log("PASS", width, language);
