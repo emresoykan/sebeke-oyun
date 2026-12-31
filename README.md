@@ -1,6 +1,14 @@
-# Wattlas
+# Wattlas Finance by VIRTENS
 
-Ana ürün [Wattlas Finance](https://emresoykan.github.io/sebeke-oyun/), İngilizce ve Türkçe çalışan ortak bir enerji dünyasında [Kariyer](https://emresoykan.github.io/sebeke-oyun/?lang=tr#career), [Profesyonel simülasyon](https://emresoykan.github.io/sebeke-oyun/?lang=tr#professional) ve [CEO mücadelesi](https://emresoykan.github.io/sebeke-oyun/?lang=tr#ceo) sunar. [Model, veriler ve sürüm testleri](finance/README.md).
+[Simülatörü aç](https://virtens.com/wattlas) · [Türkçe portföy](https://emresoykan.github.io/sebeke-oyun/?lang=tr#bergama) · [RES](https://emresoykan.github.io/sebeke-oyun/?lang=tr#wind) · [GES](https://emresoykan.github.io/sebeke-oyun/?lang=tr#solar) · [Model ve kaynaklar](finance/README.md)
+
+Wattlas Finance, yenilenebilir enerji projelerinde üretim, borç servisi ve nakit akışını inceleyen bir web uygulamasıdır. 13 santral teknolojisinin üretim varsayımlarını değiştirin, ilk yıl tutarlarını portföye aktarın ve hesapları Excel’de inceleyin. Kendi ölçümlerinizi kullanmak için **Projelerim** bölümüne girin. İngilizce, Türkçe, Almanca, İspanyolca, Fransızca ve Arapça arayüz seçenekleri bulunur.
+
+Açılıştaki portföy ve finansal koşullar kurgusaldır. ABD vakalarındaki tarihsel üretim verileri WRI ve EIA kaynaklıdır. Santral görselleri temsili olarak üretilmiştir. Model ön değerlendirme içindir.
+
+## Wattlas Academy
+
+Eğitim için aynı portföyü [Kariyer](https://emresoykan.github.io/sebeke-oyun/?lang=tr#career), [Profesyonel simülasyon](https://emresoykan.github.io/sebeke-oyun/?lang=tr#professional) ve [CEO mücadelesi](https://emresoykan.github.io/sebeke-oyun/?lang=tr#ceo) ekranlarında kullanabilirsiniz.
 
 [Wattlas Play](https://emresoykan.github.io/sebeke-oyun/play.html?lang=tr) — dünya haritasında yenilenebilir enerji portföyü kurma oyunu (depo adı: `sebeke-oyun`; eski çalışma adı "Şebeke"). Vite + vanilla JS (ES modülleri), MapLibre GL düz dünya haritası; isteğe bağlı 3D yakın görünüm için CesiumJS ve three.js ile kurulan 3D santraller.
 
