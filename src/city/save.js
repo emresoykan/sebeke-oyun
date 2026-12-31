@@ -23,5 +23,9 @@ const PROG=PREFIX+"progress";
 export function progress(){try{return JSON.parse(store().getItem(PROG))||{};}catch{return {};}}
 export function setStar(ch,n){const p=progress();if((p[ch]||0)<n){p[ch]=n;try{store().setItem(PROG,JSON.stringify(p));}catch{/* dolu depo */}}return p;}
 export function classicStars(){try{const o=JSON.parse(store().getItem("wattlas-city-v1"));return o&&typeof o==="object"?o:null;}catch{return null;}}
+// Dünya haritası şehir motorunu ve büyük kayıtları açmadan bu küçük özeti okur (nüfus, güç, yük, yıldız)
+export const ATLAS=PREFIX+"atlas";
+export function atlas(){try{const o=JSON.parse(store().getItem(ATLAS));return o&&typeof o==="object"?o:{};}catch{return {};}}
+export function setAtlas(ch,x){const o=atlas();o[ch]=x;try{store().setItem(ATLAS,JSON.stringify(o));}catch{/* dolu depo */}}
 export const lastChapter=()=>store().getItem(PREFIX+"last");
 export const setLast=ch=>{try{store().setItem(PREFIX+"last",ch);}catch{/* dolu depo */}};

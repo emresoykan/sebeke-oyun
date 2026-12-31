@@ -1,6 +1,7 @@
 // --- Oyun paneli: sekmeler (Saha, Piyasa, Rapor, Ayarlar), mobilde alttan açılan kart, "Sahalarım" listesi, onay penceresi ---
 // Masaüstünde panel haritanın sağında sabit durur; mobilde ekranın altında küçük bir şerit (sekmeler) olarak bekler,
 // seçim yapılınca yarıya kadar açılır. Tutamağa dokunmak veya sürüklemek kartı büyütür/küçültür.
+import { cities, cityLine } from "./cityMap.js";
 import { S } from "../state.js";
 import { T } from "../i18n.js";
 import { TECH } from "../config.js";
@@ -53,11 +54,12 @@ export function initSheet(opts={}){
 // "Sahalarım": kendi sahaların, dokununca o sahaya gidilir
 export function renderMySites(go){
   const el=document.getElementById("mySites");if(!el)return;
-  const ids=Object.keys(S.sites);el.hidden=!ids.length;if(!ids.length){el.innerHTML="";return;}
+  const ids=Object.keys(S.sites),C=cities();el.hidden=!ids.length&&!C.length;if(el.hidden){el.innerHTML="";return;}
   el.innerHTML=ids.map(id=>{const o=S.sites[id],mw=siteMW(id),top=techMix(id)[0]; // haritadaki işaretle aynı renk
     const st=o.permit==="pending"?T(" • izin bekliyor"," • permit pending"):o.permit==="rejected"?T(" • izin reddedildi"," • permit rejected"):o.permit!=="ok"?T(" • izin yok"," • no permit"):"";
-    return `<button data-id="${id}" aria-current="${S.sel.id===id}" style="--c:${top?cssv(TECH[top.k].c):"transparent"}"><i></i>${cityOf(o)}${mw?` • ${mw} MW`:""}${st}</button>`;}).join("");
-  el.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.id));
+    return `<button data-id="${id}" aria-current="${S.sel.id===id}" style="--c:${top?cssv(TECH[top.k].c):"transparent"}"><i></i>${cityOf(o)}${mw?` • ${mw} MW`:""}${st}</button>`;}).join("")
+    +C.map(c=>`<button data-city="${c.id}" aria-haspopup="dialog" title="${T("Şehrin ayrı bir defteri var; geliri bu şirkete aktarılmaz.","The city keeps its own books; its income is not moved to this company.")}" style="--c:#ffd360"><i></i>${c.n} ${T("şehri","city")}: ${cityLine(c)}</button>`).join("");
+  el.querySelectorAll("button[data-id]").forEach(b=>b.onclick=()=>go(b.dataset.id));
 }
 
 // Onay penceresi: Promise<boolean>

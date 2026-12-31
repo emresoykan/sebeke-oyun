@@ -1,6 +1,7 @@
 import { initExplore } from "./explore.js";
 import { atlasTile } from "../atlas/protocol.js";
 import { addLights, updateLights, initPlantMarker } from "./atlas.js";
+import { initCityMarkers } from "./cityMap.js";
 // --- Harita: düz (Web Mercator) dünya haritası, MapLibre GL ---
 // Oyun bu haritada oynanır: sahalar, rakipler, korunan alanlar, gece-gündüz gölgesi ve hava katmanı. "3D yakından bak"
 // ve "Sinematik tur" istenince Cesium tabanlı 3D görünüm (globe3d.js) harita alanının üstündeki pencerede açılır;
@@ -428,7 +429,7 @@ export function initMapEngine(btn){
     if(!ok)return;try{localStorage.setItem(ENGINE_KEY,next);}catch(e){}save();location.reload();};
 }
 export async function initMap(){
-  initMapButtons();initMapKeys();initPotButton();initRealButton();initSearch(goTo);renderMySites(focusSite);
+  initMapButtons();initMapKeys();initPotButton();initRealButton();initSearch(goTo);renderMySites(focusSite);window.addEventListener("wattlas:city",()=>renderMySites(focusSite));
   const el=document.getElementById("map");
   if(MAPKIT){
     try{
@@ -468,6 +469,7 @@ async function initFlat(){
   addNight();addLights(map);addPotential();addGameLayers();
   initExplore(map,goTo);
   updatePlantMarker=initPlantMarker(map,FAC_Z,selectSite);
+  initCityMarkers(map);
   let illustrated=false;
   map.on("zoomend",()=>{
     const visible=map.getZoom()>=4&&map.getZoom()<FAC_Z;

@@ -148,7 +148,7 @@ async function openCities(o){
     toast(T("Şehirler yüklenemedi","Cities could not load"),T("Bağlantını kontrol et.","Check your connection."),"neg");
   }
 }
-document.addEventListener("click",e=>{if(e.target.closest("[data-city]"))openCities();});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-city]");if(b)openCities(b.dataset.city?{chapter:b.dataset.city}:undefined);});
 async function openStudio(o){
   try{await (await import("./ui/studio/index.js")).openStudio(o);}
   catch(error){console.error(error);toast(T("Stüdyo açılamadı","The studio could not open"),T("Bağlantını kontrol et.","Check your connection."),"neg");}

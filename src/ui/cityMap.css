@@ -1,0 +1,7 @@
+.city-pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#map .city-pin{position:absolute;left:0;top:0;margin:-9px 0 0;display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 12px 5px 10px;border:0;border-radius:11px;background:#0b383a;color:#fffdf2;box-shadow:0 2px 8px #04181a66;cursor:pointer;pointer-events:auto;text-align:left;font:inherit;line-height:1.15;white-space:nowrap}
+#map .city-pin[hidden]{display:none}
+#map .city-pin::after{content:"";position:absolute;left:calc(50% - 6px);bottom:-5px;width:12px;height:12px;background:inherit;transform:rotate(45deg);z-index:-1}
+#map .city-pin svg{color:#8fb0aa;flex:none}#map .city-pin.lit svg{color:#ffd360}
+#map .city-pin b{display:block;font-size:14.5px;font-weight:720}#map .city-pin small{font-size:13px;color:#cfe2d9}
+#map .city-pin.mini small,#map .city-pin.ico span{display:none}#map .city-pin.ico{padding:5px 13px}#map .city-pin:hover{background:#12494a}#map .city-pin:focus-visible{outline:3px solid #ffd360;outline-offset:2px}
