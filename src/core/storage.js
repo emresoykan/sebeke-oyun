@@ -8,11 +8,11 @@ export const capacity=b=>b.c.mwh*b.soh;
 export const soc=b=>b.e/capacity(b);
 export const canCharge=(b,dt=1)=>max(0,min(b.c.mw,(b.c.socMax*capacity(b)-b.e)/b.c.etaC/dt));
 export const canDischarge=(b,dt=1)=>max(0,min(b.c.mw,(b.e-b.c.socMin*capacity(b))*b.c.etaD/dt));
-// p>0 deşarj, p<0 şarj (AC MW). Dönüş: gerçekleşen güç ve kayıp (MWh)
-export function battStep(b,p,dt=1){
+// p>0 deşarj, p<0 şarj (AC MW). age: adımın temsil ettiği süre katı (temsil günü gibi). Dönüş: gerçekleşen güç ve kayıp (MWh)
+export function battStep(b,p,dt=1,age=1){
   const c=b.c,e0=b.e;let ch=0,dis=0;
   if(p<0){ch=min(-p,canCharge(b,dt));b.e+=ch*c.etaC*dt;}else if(p>0){dis=min(p,canDischarge(b,dt));b.e-=dis/c.etaD*dt;}
-  const sd=b.e*c.self*dt;b.e-=sd;b.thr+=(ch*c.etaC+dis/c.etaD)*dt;b.days+=dt/24;
+  const sd=b.e*c.self*dt;b.e-=sd;b.thr+=(ch*c.etaC+dis/c.etaD)*dt*age;b.days+=dt/24*age;
   b.soh=health(b);const over=max(0,b.e-capacity(b));b.e-=over;
   return {ch,dis,loss:(ch-dis)*dt-(b.e-e0),soc:soc(b)};
 }

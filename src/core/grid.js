@@ -71,18 +71,28 @@ function newton(B,pu,s,tol,maxIter){
   const m=local(s),n=s.nodes.length,sl=m.get(s.slack),G=Array.from({length:n},()=>new Float64Array(n)),Bm=Array.from({length:n},()=>new Float64Array(n));
   for(const k of s.edges){const p=pu[k],i=m.get(p.f),j=m.get(p.t),d=p.r*p.r+p.x*p.x,g=p.r/d,b=-p.x/d;G[i][i]+=g+p.g/2;G[j][j]+=g+p.g/2;Bm[i][i]+=b+p.b/2;Bm[j][j]+=b+p.b/2;G[i][j]-=g;G[j][i]-=g;Bm[i][j]-=b;Bm[j][i]-=b;}
   const v=new Float64Array(n).fill(1),th=new Float64Array(n),ps=s.nodes.map(i=>(B[i].p||0)/SB),qs=s.nodes.map(i=>(B[i].q||0)/SB),id=[...Array(n).keys()].filter(i=>i!==sl),N=id.length;v[sl]=B[s.slack].v||1;
+  const pos=new Int32Array(n).fill(-1);id.forEach((i,k)=>pos[i]=k);
   const nb=G.map((r,i)=>[...r.keys()].filter(j=>r[j]||Bm[i][j]));
   for(let it=0;it<=maxIter;it++){
     const P=new Float64Array(n),Q=new Float64Array(n);for(let i=0;i<n;i++)for(const j of nb[i]){const d=th[i]-th[j],c=cos(d),q=sin(d);P[i]+=v[i]*v[j]*(G[i][j]*c+Bm[i][j]*q);Q[i]+=v[i]*v[j]*(G[i][j]*q-Bm[i][j]*c);}
     const f=new Float64Array(2*N);let e=0;id.forEach((i,k)=>{f[k]=ps[i]-P[i];f[N+k]=qs[i]-Q[i];e=max(e,abs(f[k]),abs(f[N+k]));});
     if(!isFinite(e))return {ok:false,iter:it,reason:"Newton-Raphson ıraksadı"};
     if(e<tol)return v.some(x=>x<.3)?{ok:false,iter:it,reason:"düşük gerilim çözümü"}:{ok:true,iter:it,v:[...v],th:[...th]};
-    const J=Array.from({length:2*N},()=>new Float64Array(2*N));
-    id.forEach((i,a)=>id.forEach((j,b)=>{if(i===j){J[a][b]=-Q[i]-Bm[i][i]*v[i]*v[i];J[a][N+b]=P[i]/v[i]+G[i][i]*v[i];J[N+a][b]=P[i]-G[i][i]*v[i]*v[i];J[N+a][N+b]=Q[i]/v[i]-Bm[i][i]*v[i];}
-      else if(G[i][j]||Bm[i][j]){const d=th[i]-th[j],c=cos(d),q=sin(d),h=v[i]*v[j]*(G[i][j]*q-Bm[i][j]*c),k=v[i]*v[j]*(G[i][j]*c+Bm[i][j]*q);J[a][b]=h;J[a][N+b]=k/v[j];J[N+a][b]=-k;J[N+a][N+b]=h/v[j];}}));
-    const dx=lu(J,f);if(!dx)return {ok:false,iter:it,reason:"tekil Jacobian"};id.forEach((i,k)=>{th[i]+=dx[k];v[i]+=dx[N+k];});
+    // 2×2 bloklu seyrek Jacobian: satır i, komşu j → [∂P/∂θ, ∂P/∂V, ∂Q/∂θ, ∂Q/∂V]
+    const J=id.map(i=>{const row=new Map();for(const j of nb[i]){if(pos[j]<0)continue;if(i===j)row.set(pos[j],[-Q[i]-Bm[i][i]*v[i]*v[i],P[i]/v[i]+G[i][i]*v[i],P[i]-G[i][i]*v[i]*v[i],Q[i]/v[i]-Bm[i][i]*v[i]]);
+      else{const d=th[i]-th[j],c=cos(d),q=sin(d),h=v[i]*v[j]*(G[i][j]*q-Bm[i][j]*c),k=v[i]*v[j]*(G[i][j]*c+Bm[i][j]*q);row.set(pos[j],[h,k/v[j],-k,h/v[j]]);}}return row;});
+    const dx=sparseLU(J,f,N);if(!dx)return {ok:false,iter:it,reason:"tekil Jacobian"};id.forEach((i,k)=>{th[i]+=dx[k];v[i]+=dx[N+k];});
   }
   return {ok:false,iter:maxIter,reason:"Newton-Raphson yakınsamadı"};
+}
+// Bloklu seyrek Gauss eleme; sıra en az komşulu düğümden (dağıtım ağında dolgu çok az). Zayıf köşegen blokta null döner.
+function sparseLU(J,f,N){
+  const bp=f.slice(0,N),bq=f.slice(N),act=new Uint8Array(N).fill(1),ord=[],inv=[];
+  for(let s=0;s<N;s++){let k=-1;for(let i=0;i<N;i++)if(act[i]&&(k<0||J[i].size<J[k].size))k=i;const D=J[k].get(k);if(!D)return null;const det=D[0]*D[3]-D[1]*D[2];if(abs(det)<1e-14)return null;const I=[D[3]/det,-D[1]/det,-D[2]/det,D[0]/det];act[k]=0;ord.push(k);inv[k]=I;J[k].delete(k);
+    for(const i of J[k].keys()){const R=J[i],a=R.get(k);R.delete(k);const l0=a[0]*I[0]+a[1]*I[2],l1=a[0]*I[1]+a[1]*I[3],l2=a[2]*I[0]+a[3]*I[2],l3=a[2]*I[1]+a[3]*I[3];
+      for(const[j,u]of J[k]){let t=R.get(j);if(!t)R.set(j,t=[0,0,0,0]);t[0]-=l0*u[0]+l1*u[2];t[1]-=l0*u[1]+l1*u[3];t[2]-=l2*u[0]+l3*u[2];t[3]-=l2*u[1]+l3*u[3];}
+      bp[i]-=l0*bp[k]+l1*bq[k];bq[i]-=l2*bp[k]+l3*bq[k];}}
+  const x=new Float64Array(2*N);for(let s=N-1;s>=0;s--){const k=ord[s],I=inv[k];let a=bp[k],b=bq[k];for(const[j,u]of J[k]){a-=u[0]*x[j]+u[1]*x[N+j];b-=u[2]*x[j]+u[3]*x[N+j];}x[k]=I[0]*a+I[1]*b;x[N+k]=I[2]*a+I[3]*b;}return x;
 }
 function lu(A,b){
   const n=b.length;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(abs(A[r][c])>abs(A[p][c]))p=r;if(abs(A[p][c])<1e-14)return null;if(p!==c){[A[p],A[c]]=[A[c],A[p]];[b[p],b[c]]=[b[c],b[p]];}

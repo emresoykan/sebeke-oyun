@@ -10,7 +10,7 @@ import base64, io, json, math, pathlib, sys, tempfile, urllib.request
 import numpy as np, tifffile
 
 N, CELL = 28, 100
-AREAS = {"konya": (37.915, 32.425), "balikesir": (40.352, 27.875), "helsinki": (60.243, 25.185)}
+AREAS = {"konya": (37.960, 32.456), "balikesir": (40.390, 27.876), "helsinki": (60.243, 25.185), "izmir": (38.310, 26.348), "istanbul": (41.280, 28.828)}
 CACHE = pathlib.Path(tempfile.gettempdir()) / "wattlas-dem"
 tiles = {}
 def tile(la, lo):

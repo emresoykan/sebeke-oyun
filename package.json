@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test scripts/test_finance.mjs scripts/test_city.mjs scripts/test_core.mjs",
+    "test": "node --test scripts/test_finance.mjs scripts/test_city.mjs scripts/test_core.mjs scripts/test_citysim.mjs",
     "test:smoke": "node scripts/test_all.cjs --only strategy,onboarding,i18n,firstproject",
     "test:game": "node scripts/test_all.cjs",
     "build": "vite build",
