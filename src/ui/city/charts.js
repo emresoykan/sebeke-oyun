@@ -1,0 +1,23 @@
+// --- Şehir grafikleri: tek eksen, ince çizgi, dokununca değer, her grafiğin tablosu var ---
+import { T, num } from "../../i18n.js";
+export const COL={use:"var(--c1)",gen:"var(--c2)",bat:"var(--c3)",neg:"var(--c4)"};
+const store=new Map();let uid=0;
+const nice=x=>{if(!(x>0))return 1;const p=10**Math.floor(Math.log10(x)),m=x/p;return (m<=1?1:m<=2?2:m<=2.5?2.5:m<=5?5:10)*p;};
+const ticks=(lo,hi)=>{const s=nice((hi-lo)/3.2),o=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+s*1e-6;v+=s)o.push(Math.abs(v)<s*1e-6?0:v);return o;};
+const fmt=v=>num(v,Math.abs(v)>=100?0:Math.abs(v)>=10?1:2);
+// kind: line | bar. series:[{n,c,v}], x:[etiket], mark: vurgulanan x sırası, ref:{v,n}
+export function chart({kind="line",series,x,unit,h=140,mark=null,ref=null,title,every=6,area=false}){
+  const id="ch"+(++uid),W=400,L=38,Rr=9,Tt=10,Bb=20,n=x.length,all=series.flatMap(s=>s.v).filter(isFinite);let hi=Math.max(0,...all,ref?.v??0),lo=Math.min(0,...all);if(hi===lo)hi=lo+1;const tk=ticks(lo,hi);hi=Math.max(hi,tk.at(-1));lo=Math.min(lo,tk[0]);
+  const Y=v=>Tt+(hi-v)/(hi-lo)*(h-Tt-Bb),bw=(W-L-Rr)/n,X=i=>kind==="bar"?L+bw*(i+.5):L+(n>1?i/(n-1):.5)*(W-L-Rr);let g=tk.map(v=>`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" class="gr${v===0?" z":""}"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end">${fmt(v)}</text>`).join("");
+  for(let i=0;i<n;i+=every)g+=`<text x="${X(i)}" y="${h-6}" text-anchor="${kind==="line"&&i===0?"start":"middle"}">${x[i]}</text>`;
+  if(kind==="bar"){const k=series.length,w=Math.min(24,(bw-3)/k-(k>1?2:0));series.forEach((s,j)=>s.v.forEach((v,i)=>{if(!isFinite(v)||!v)return;const a=X(i)-(k*w+(k-1)*2)/2+j*(w+2),y0=Y(0),y=Y(v),r=Math.min(4,w/2,Math.abs(y0-y)),q=v>0?1:-1;g+=`<path d="M${a} ${y0}V${y+r*q}Q${a} ${y} ${a+r} ${y}H${a+w-r}Q${a+w} ${y} ${a+w} ${y+r*q}V${y0}Z" fill="${typeof s.c==="function"?s.c(v,i):s.c}"${mark!=null&&mark!==i?' opacity=".42"':""}/>`;}));}
+  if(ref)g+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(ref.v)}" y2="${Y(ref.v)}" class="ref"/><text x="${W-Rr}" y="${Y(ref.v)-5}" text-anchor="end" class="rl">${ref.n}</text>`;
+  if(kind==="line")for(const s of series){const p=s.v.map((v,i)=>[X(i),Y(v)]).filter(q=>isFinite(q[1]));if(!p.length)continue;const d="M"+p.map(q=>q.map(a=>a.toFixed(1)).join(" ")).join("L");if(area&&s===series[0])g+=`<path d="${d}L${p.at(-1)[0]} ${Y(0)}L${p[0][0]} ${Y(0)}Z" fill="${s.c}" opacity=".1"/>`;g+=`<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${p.at(-1)[0]}" cy="${p.at(-1)[1]}" r="4" fill="${s.c}" stroke="var(--paper)" stroke-width="2"/>`;}
+  store.set(id,{X,n,series,x,unit,W,h,kind});if(store.size>80)store.delete(store.keys().next().value);
+  const lg=series.length>1?`<div class="lg">${series.map(s=>`<span><i style="background:${typeof s.c==="function"?s.c(1,0):s.c}"></i>${s.n}</span>`).join("")}</div>`:"";
+  return `<figure class="cg-ch" id="${id}"><figcaption>${title} <small>${unit}</small></figcaption>${lg}<div class="pl"><svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${title}, ${unit}">${g}<line class="cr" y1="${Tt}" y2="${h-Bb}" visibility="hidden"/></svg><div class="tp" hidden></div></div><details><summary>${T("Tablo","Table")}</summary><div class="tb"><table><thead><tr><th>${T("Zaman","Time")}</th>${series.map(s=>`<th>${s.n}</th>`).join("")}</tr></thead><tbody>${x.map((t,i)=>`<tr><td>${t}</td>${series.map(s=>`<td>${isFinite(s.v[i])?fmt(s.v[i]):"–"}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details></figure>`;
+}
+export function hover(e){const f=e.target.closest?.(".cg-ch .pl");if(!f)return;const o=store.get(f.parentNode.id);if(!o)return;const svg=f.querySelector("svg"),b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*o.W;let i=0,d=1e9;for(let k=0;k<o.n;k++){const q=Math.abs(o.X(k)-px);if(q<d){d=q;i=k;}}
+  const cr=svg.querySelector(".cr"),tip=f.querySelector(".tp");if(e.type==="pointerleave"||e.type==="pointerout"&&!f.contains(e.relatedTarget)){cr.setAttribute("visibility","hidden");tip.hidden=true;return;}
+  cr.setAttribute("x1",o.X(i));cr.setAttribute("x2",o.X(i));cr.setAttribute("visibility","visible");tip.hidden=false;tip.innerHTML=`<b>${o.x[i]}</b>${o.series.map(s=>`<span>${s.n}<em>${isFinite(s.v[i])?fmt(s.v[i]):"–"} ${o.unit}</em></span>`).join("")}`;const l=o.X(i)/o.W*b.width;tip.style.left=Math.min(b.width-tip.offsetWidth-4,Math.max(4,l+(l>b.width/2?-tip.offsetWidth-10:10)))+"px";}
+export const spark=(v,c,w=120,h=30)=>{const m=Math.max(1e-6,...v);return `<svg class="spk" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><path d="M${v.map((y,i)=>`${(i/(v.length-1)*w).toFixed(1)} ${(h-2-y/m*(h-4)).toFixed(1)}`).join("L")}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/></svg>`;};

@@ -219,21 +219,22 @@ export function step(S,ctx){
   const r=topology(S),pr=price(S,h),Ta=temp(S,ctx,h),c=chapter(S.ch),C=consumers(S),comps=Array.from({length:r.ncomp},()=>({load:0,gen:0,bat:[],bio:[],pv:[]}));
   // 1) talep
   const shed=S.fx.dr&&S.fx.dr.u>S.t?1-S.fx.dr.f:1,summer=c.summer&&[5,6,7].includes(month(S))?c.summer:1,kwOf=e=>{const z=e.k==="b"?e.z:K[e.k].prof,th=z==="i"||z==="f"||z==="p"?0:c.heat*max(0,15-Ta)+c.cool*max(0,Ta-23)*2.2;return baseKw(e)*PROF[z][h]*(1+th)*(z==="r"||z==="c"?summer:1)*shed;};
-  const lvl={};let want=0,custAll=0;const serve={};
-  for(const e of C){const kw=kwOf(e);want+=kw/1000;custAll+=customers(e);const f=r.feed[e.id];if(f!=null)lvl[f]=(lvl[f]||0)+kw/1000;}
-  const fabs=list(S,e=>e.k==="fab"&&isBuilt(S,e)&&e.sup!=="r");for(const e of fabs){const kw=kwOf(e);want+=kw/1000;custAll+=customers(e);const m=r.cOf("e"+e.id);if(m>=0)comps[m].load+=kw/1000;}
+  // kesinti (SAIDI) yalnızca daha önce enerji almış abone için sayılır; hiç bağlanmamış yapı "karşılanmayan talep"tir
+  const lvl={},cu=e=>e.lit?customers(e):0;let want=0,custAll=0;const serve={};
+  for(const e of C){const kw=kwOf(e);want+=kw/1000;custAll+=cu(e);const f=r.feed[e.id];if(f!=null)lvl[f]=(lvl[f]||0)+kw/1000;}
+  const fabs=list(S,e=>e.k==="fab"&&isBuilt(S,e)&&e.sup!=="r");for(const e of fabs){const kw=kwOf(e);want+=kw/1000;custAll+=cu(e);const m=r.cOf("e"+e.id);if(m>=0)comps[m].load+=kw/1000;}
   for(const e of r.trs){const m=r.cOf("e"+e.id);if(e.fail>S.t)continue;comps[m].load+=(lvl[e.id]||0)*(1+LV_LOSS);}
   // 2) kullanılabilir üretim
   let avail=0;const G={};for(const e of Object.values(S.e)){if(!isBuilt(S,e)||!K[e.k]?.mw)continue;if(e.o!=="p"){if(K[e.k].mw&&e.k!=="bess"){const p=plantMw(S,ctx,e,h);G[e.id]=p;const v=S.riv.find(x=>"r"+x.id===e.o);if(v)v.rev+=p*D*(e.ppa?e.ppa:pr);}continue;}
     const m=r.cOf("e"+e.id);if(e.k==="bess"){if(!(e.fail>S.t))comps[m].bat.push(e);}else if(e.k==="bio"){if(!(e.fail>S.t))comps[m].bio.push(e);}else{const p=plantMw(S,ctx,e,h);G[e.id]=p;avail+=p;comps[m].pv.push(e);comps[m].gen+=p;}}
   const rivMw=Object.values(S.e).filter(e=>(e.o||"")[0]==="r"&&isBuilt(S,e)).reduce((a,e)=>a+(G[e.id]||0),0),expMax=max(0,S.tm.conn-rivMw);
   // 3) dengeleme: ana şebeke ve adalar
-  let cur=0,bch=0,bdis=0,bioE=0;const inj={},dark=new Set();let unsv=0;
+  let cur=0,capd=0,bch=0,bdis=0,bioE=0;const inj={},dark=new Set();let unsv=0;
   comps.forEach((m,ci)=>{
     if(!m.load&&!m.gen&&!m.bat.length&&!m.bio.length)return;const isMain=ci===r.main;let bio=0;
     if(isMain){for(const e of m.bio){if(pr>K.bio.fuel||S.fx.self){inj["e"+e.id]=K.bio.mw*.95;bio+=K.bio.mw*.95;}}
       let net=m.gen+bio-m.load;for(const e of m.bat){let p=batteryPower(S,ctx,e,h,net,pr);const s=battStep(e.bat,p,1,D);bch+=s.ch;bdis+=s.dis;net+=s.dis-s.ch;inj["e"+e.id]=s.dis-s.ch;e.p=s.dis-s.ch;}
-      if(net>expMax&&m.gen>0){const x=min(m.gen,net-expMax);cur+=x;const f=1-x/m.gen;for(const e of m.pv){G[e.id]*=f;}}}
+      if(net>expMax&&m.gen>0){const x=min(m.gen,net-expMax);cur+=x;capd+=x;const f=1-x/m.gen;for(const e of m.pv){G[e.id]*=f;}}}
     else{const live=former(S,r,ci);const bat=live.filter(e=>e.k==="bess"),bi=live.filter(e=>e.k==="bio"),dis=bat.reduce((a,e)=>a+canDischarge(e.bat),0)+bi.length*K.bio.mw*.95,chg=bat.reduce((a,e)=>a+canCharge(e.bat),0);let need=m.load*1.02-m.gen;
       if(!live.length||need>dis||(!m.load&&!m.gen)){cur+=m.gen;for(const e of m.pv)G[e.id]=0;if(m.load)dark.add(ci);for(const e of m.bat)e.p=0;return;}
       if(need<-chg){const x=-chg-need;cur+=x;const f=1-x/m.gen;for(const e of m.pv)G[e.id]*=f;need=-chg;}
@@ -255,8 +256,8 @@ export function step(S,ctx){
   if(cutTr.size&&!(S.fx.vc>S.t)){S.fx.vc=S.t+24;say(S,T("Gerilim çöktü: hat yükü taşıyamıyor, bazı trafolar kesildi","Voltage collapse: the line cannot carry the load, some transformers were cut"),"bad");emit(S,"pause");}
   // 5) kim enerjili
   let sv=0,svEv=0,cOut=0,svFab=0,fabRev=0,dies=0;const diesel=S.fx.gen>S.t,liveC=ci=>ci===r.main||(!dark.has(ci)&&former(S,r,ci).length>0);
-  for(const e of C){const f=r.feed[e.id],tr=f!=null?S.e[f]:null,on=!!tr&&!(tr.fail>S.t)&&!cutTr.has(f)&&liveC(r.cOf("e"+f)),kw=kwOf(e)/1000;let ok=on;if(!on){if(diesel&&tr){dies+=kw;ok=true;}else{unsv+=kw;cOut+=customers(e);}}else if(e.k==="ev")svEv+=kw;else sv+=kw;serve[e.id]=ok;const v=on?sol.bus["l"+f]?.v||0:0;e.on=ok?1:0;e.pv=v;e.h1=(e.h1||0)+(ok?1:0);if(ok&&!e.lit){e.lit=1;emit(S,"lit",{id:e.id});}}
-  for(const e of fabs){const m=r.cOf("e"+e.id),on=m>=0&&r.net.buses[r.ix.get("e"+e.id)]&&liveC(m)&&(m===r.main?linked(r,e):true),kw=kwOf(e)/1000;e.on=on?1:0;if(on){svFab+=kw;fabRev+=kw*e.price;}else{unsv+=kw;cOut+=customers(e);}}
+  for(const e of C){const f=r.feed[e.id],tr=f!=null?S.e[f]:null,on=!!tr&&!(tr.fail>S.t)&&!cutTr.has(f)&&liveC(r.cOf("e"+f)),kw=kwOf(e)/1000;let ok=on;if(!on){if(diesel&&tr){dies+=kw;ok=true;}else{unsv+=kw;cOut+=cu(e);}}else if(e.k==="ev")svEv+=kw;else sv+=kw;serve[e.id]=ok;const v=on?sol.bus["l"+f]?.v||0:0;e.on=ok?1:0;e.pv=v;e.h1=(e.h1||0)+(ok?1:0);if(ok&&!e.lit){e.lit=1;emit(S,"lit",{id:e.id});}}
+  for(const e of fabs){const m=r.cOf("e"+e.id),on=m>=0&&r.net.buses[r.ix.get("e"+e.id)]&&liveC(m)&&(m===r.main?linked(r,e):true),kw=kwOf(e)/1000;e.on=on?1:0;if(on){e.lit=1;svFab+=kw;fabRev+=kw*e.price;}else{unsv+=kw;cOut+=cu(e);}}
   // 6) ana trafo, kayıp, dış alışveriş
   const sl=sol.slack[r.TM]||{p:0,q:0},p=sl.p,hv=abs(p)>0?K_TM(S,p,sl.q):0,imp=max(0,p+hv),exp=max(0,-(p+hv));const genE=Object.values(S.e).reduce((a,e)=>a+(mine(e)?G[e.id]||0:0),0);
   // 7) para (tek işlem, tek kimlik)
@@ -264,7 +265,7 @@ export function step(S,ctx){
   const renMw=list(S,e=>mine(e)&&isBuilt(S,e)&&(K[e.k].mwdc||K[e.k].turb)).reduce((a,e)=>a+K[e.k].mw,0);for(const x of S.ppa)if(x.from<=S.t&&renMw>0)ppa+=genE*min(1,x.mw/renMw)*(x.p-pr)*D;
   const inc=rev+ev+fabRev*D;if(inc)L.push(["retail",-inc]);if(ex)L.push(["market",-ex]);if(ppa)L.push(["ppa",-ppa]);if(bi)L.push(["buy",bi]);if(fu)L.push(["fuel",fu]);const net=inc+ex+ppa-bi-fu;if(L.length){L.push(["cash",net]);book(S,"h"+S.t,L);}
   // 8) kayıtlar
-  const loss=(sol.loss||0)+hv+(sv+svEv)*LV_LOSS,A=S.acc;const addA=(k,v)=>A[k]=(A[k]||0)+v;addA("gen",(genE+bioE)*D);addA("ren",(genE+bioE)*D);addA("load",(sv+svEv+svFab)*D);addA("imp",imp*D);addA("exp",exp*D);addA("cur",cur*D);addA("uns",unsv*D);addA("rev",inc+ex+ppa);addA("cost",bi+fu);addA("cust",custAll);addA("out",cOut);addA("loss",loss*D);addA("ch",bch*D);addA("dis",bdis*D);
+  const loss=(sol.loss||0)+hv+(sv+svEv)*LV_LOSS,A=S.acc;const addA=(k,v)=>A[k]=(A[k]||0)+v;addA("gen",(genE+bioE)*D);addA("ren",(genE+bioE)*D);addA("load",(sv+svEv+svFab)*D);addA("imp",imp*D);addA("exp",exp*D);addA("cur",cur*D);addA("cap",capd*D);addA("uns",unsv*D);addA("rev",inc+ex+ppa);addA("cost",bi+fu);addA("cust",custAll);addA("out",cOut);addA("loss",loss*D);addA("ch",bch*D);addA("dis",bdis*D);
   S.stat.gen+=(genE+bioE)*D;S.stat.imp+=imp*D;S.stat.exp+=exp*D;S.stat.load+=(sv+svEv+svFab)*D;S.stat.cur+=cur*D;S.stat.uns+=unsv*D;S.stat.co2+=((genE+bioE)*market(S).co2-dies*.7)*D;S.stat.peak=max(S.stat.peak,sv+svEv+svFab);
   const row={t:S.t,g:genE+bioE,l:sv+svEv+svFab,w:want,i:imp,x:exp,c:cur,u:unsv,b:bdis-bch,p:pr,s:loss,T:Ta,n:net/D};S.h48.push(row);if(S.h48.length>72)S.h48.shift();
   r.last={...row,G,sol,serve,lvl,avail,tmLoad:Math.hypot(p,sl.q)/S.tm.mva,rivMw,expMax,want,custAll,cOut,loss,imp,exp,bch,bdis,fab:svFab,cutTr,dark:unsv,ghi:ctx.wx.ghi[S.wd*24+h],ws:wind50(S,ctx,h),
@@ -305,7 +306,7 @@ function endDay(S,ctx){
   const ebitda=(A.rev||0)-(A.cost||0)-om,ebt=ebitda-it-od-dep;S.fx.ytd=(S.fx.ytd||0)+ebt;
   if(d%12===11){const base=S.fx.ytd-S.lossCarry;if(base>0){const tax=base*market(S).tax;spend(S,"tax","tax",tax,T("Kurumlar vergisi","Corporate tax"));S.lossCarry=0;say(S,T(`Yıl kapandı: ${round(tax/1000)} bin $ vergi`,`Year closed: $${round(tax/1000)}k tax`));}else S.lossCarry=-base;S.fx.ytd=0;emit(S,"year");}
   const P=people(S),av=A.cust?1-(A.out||0)/A.cust:1;
-  S.hist.push({d,m,gen:A.gen||0,load:A.load||0,imp:A.imp||0,exp:A.exp||0,cur:A.cur||0,uns:A.uns||0,rev:A.rev||0,cost:(A.cost||0)+om,ebitda,cash:money(S),pop:P.pop,sat:S.sat,av,worth:worth(S),dis:A.dis||0,loss:A.loss||0,px:S.px.reduce((a,b)=>a+b,0)/24});if(S.hist.length>360)S.hist.shift();
+  S.hist.push({d,m,gen:A.gen||0,load:A.load||0,imp:A.imp||0,exp:A.exp||0,cur:A.cur||0,cap:A.cap||0,uns:A.uns||0,rev:A.rev||0,cost:(A.cost||0)+om,ebitda,cash:money(S),pop:P.pop,sat:S.sat,av,worth:worth(S),dis:A.dis||0,loss:A.loss||0,px:S.px.reduce((a,b)=>a+b,0)/24});if(S.hist.length>360)S.hist.shift();
   S.acc={};grow(S,ctx,av);rivals(S,ctx,d);tenders(S,ctx,d);rollCrisis(S,ctx,d,API);stars(S);emit(S,"day",{d});
 }
 export function pickDay(S,ctx){const R=repDays(ctx)[month(S)];return S.fx.wd&&S.fx.wd.u>S.t?R[S.fx.wd.k]:R.best[floor(next(S.rng.w)*R.best.length)];}
@@ -384,5 +385,5 @@ export const batteries=S=>list(S,e=>mine(e)&&e.k==="bess"&&isBuilt(S,e));
 export {crisisOptions,cycles,capacity};
 // Çizim ve denetim için o anki şebeke görünümü (bir saat işletmeden)
 export function snapshot(S,ctx){const r=topology(S);if(!r.last)peek(S,ctx);return r;}
-export function peek(S,ctx){const c=JSON.parse(JSON.stringify(S)),q=step(c,ctx),r=rt(S);r.last=q;r.edgeLoad=rt(c).edgeLoad;return q;}
+export function peek(S,ctx){const c=JSON.parse(JSON.stringify(S)),q=step(c,ctx),r=topology(S);r.last=q;r.edgeLoad=rt(c).edgeLoad;const n=new Map(rt(c).net.buses.map(b=>[b.id,b]));for(const b of r.net.buses){const x=n.get(b.id);if(x)b.p=x.p,b.q=x.q,b.v=x.v,b.slack=x.slack;}return q;}
 export const API={T,N,K,list,mine,isBuilt,people,money,spend,book,uid,touch,topology,say,emit,rt,next,normal,ends,stepKm,terr,dist,neigh,market,month,batteries,metric,worth,debt,LINES,TR_KINDS,FINC,loopOk,ownMw,temp,price,chapter,cellsOf,capacity};

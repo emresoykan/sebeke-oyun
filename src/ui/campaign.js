@@ -280,6 +280,12 @@ function changeLevel(level,reset=false){
     card.close();dialogKind="";
     render();
   }
+  // çizimin hemen ardından gelen hızlı dokunuşta tarayıcı click üretmeyebiliyor: araç basılır basılmaz seçilir
+  root.addEventListener("pointerdown",e=>{
+    const button=e.target.closest("[data-tool]");
+    if(!button||button.disabled||drag)return;
+    tool=button.dataset.tool;paint();hint();
+  });
   root.onclick=e=>{
     const button=e.target.closest("button");
     if(!button||button.disabled||drag)return;

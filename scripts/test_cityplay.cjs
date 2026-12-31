@@ -25,9 +25,9 @@ const url=process.argv[2]||"http://localhost:5241/sebeke-oyun/";
       await p.waitForFunction(()=>document.querySelector("#cityPreview").childElementCount===0);
     };
     async function enter(){
-      await p.click(".launch [data-city]");await p.waitForSelector("#cityBoard");
+      await p.waitForSelector("#cityBoard");
     }
-    await p.goto(url+"?lang=tr");
+    await p.goto(url+"?lang=tr&city=classic");
     await enter();
     assert.equal((await get()).cash,128);
     await stroke(24,28);

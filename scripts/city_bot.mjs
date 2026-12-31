@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import {decode} from "../src/core/weather.js";
 import * as E from "../src/city/engine.js";
 import {N,terrain,route,neigh,around,dist,idx} from "../src/city/map.js";
-import {K,chapter} from "../src/city/data.js";import {secondFeed} from "../src/city/assist.js";
+import {K,chapter} from "../src/city/data.js";import {secondFeed,boxedIn} from "../src/city/assist.js";
 const root=new URL("../",import.meta.url),ix=JSON.parse(readFileSync(new URL("public/data/wx/index.json",root))).sites,cache={};
 export const ctxOf=id=>cache[id]??=(()=>{const b=readFileSync(new URL(`public/data/wx/${id}.bin`,root));return {wx:decode(b.buffer.slice(b.byteOffset,b.byteOffset+b.length),{...ix[id],id})};})();
 const free=(S,i)=>!E.occ(S)[i]&&!S.road[i]&&!S.zone[i]&&!terrain(S.ch).water[i];
@@ -49,5 +49,5 @@ export function play(ch,{seed=5,days=60,level=1,log=false,stopStar=9,onDay}={}){
   return out;
 }
 function wind(S,ctx){const t=terrain(S.ch),V=idx(...chapter(S.ch).vil);const c=[];for(let i=0;i<N*N;i++)if(t.gain[i]>1&&free(S,i)&&t.slope[i]<=30)c.push(i);c.sort((a,b)=>(t.gain[b]-dist(b,V)*.012)-(t.gain[a]-dist(a,V)*.012));for(const i of c.slice(0,40)){let q=E.quote(S,ctx,{a:"place",k:"wt",i});if(q.need==="road"){const r=roadTo(S,ctx,i);if(!r?.ok)continue;q=E.quote(S,ctx,{a:"place",k:"wt",i});}if(q.ok)return i;}return null;}
-export function closeLoop(S,ctx,kind){for(let n=0;n<20&&E.money(S)>1e5;n++){const w=secondFeed(S,kind);if(!w||!E.act(S,ctx,{a:"line",cells:w.cells,kind}).ok)break;}return E.loopOk(S);}
+export function closeLoop(S,ctx,kind){for(let n=0;n<20&&E.money(S)>1e5;n++){const w=secondFeed(S,kind);if(!w){const x=boxedIn(S,kind);if(!x)break;if(x.b!=null&&!E.act(S,ctx,{a:"remove",id:x.b}).ok)break;E.act(S,ctx,{a:"zone",cells:[x.i],z:0});continue;}if(!E.act(S,ctx,{a:"line",cells:w.cells,kind}).ok)break;}return E.loopOk(S);}
 if(process.argv[1]?.endsWith("city_bot.mjs")){const[,,chs="konya",days="60",seed="5",log="6"]=process.argv;for(const ch of chs.split(",")){const t0=Date.now(),o=play(ch,{days:+days,seed:+seed,log:+log});console.log(ch,"yıldız günleri",o.stars,"denge farkı",o.bal.toExponential(1),"çözülemeyen",o.fails,"süre",Date.now()-t0,"ms","kriz",(o.S.crisisLog||[]).map(c=>c.k).join());if(o.l1&&!o.l1.ok)console.log("hat1",o.l1);if(o.l2&&!o.l2.ok)console.log("hat2",o.l2);console.log(o.S.log.slice(0,6).map(l=>l.t+" "+l.m).join("\n"));}}
