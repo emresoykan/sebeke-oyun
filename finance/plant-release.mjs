@@ -36,7 +36,8 @@ try{
       await p.locator(".panorama").evaluate(img=>img.decode());
       assert.ok(await p.locator(".panorama").evaluate(img=>img.naturalWidth>=1600),k+" source resolution");
       assert.match(await p.innerText("#generation"),/MWh/);
-      assert.equal(await p.locator("#returns .metric").count(),6);
+      assert.equal(await p.locator("#returns .metric").count(),8);
+      assert.equal(await p.locator("#realityRows .realRow").count(),3);
       assert.equal(new URL(p.url()).hash,"#"+k);
       await shot(k);
     }

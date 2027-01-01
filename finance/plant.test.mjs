@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {types, defaultsFor, plantOutput, production, windCF} from "./plant-model.js";
+import {compare} from "./reality.js";
+import {project} from "../src/core/finance.js";
 import {initial,consolidate,presets,quote,validateProjects} from "./model.js";
 import {studies,buildStudy,compareYears,parentPath,shareLink,readStress} from "./studies.js";
 import {unlock,newCode} from "./vault.js";
@@ -27,12 +29,36 @@ test("Generation stays within AC capacity, losses apply once and projects can be
   }
 });
 test("1 MW PV analytic benchmark including zero-rate debt, discount and clipping",()=>{
-  const p={...defaultsFor("solar"),mw:1,ratio:1,pr:80,sun:2000,availability:100,curtail:0,capex:1000,opex:10,price:100,term:10,debt:50,interest:0,discount:0};
+  const p={...defaultsFor("solar"),mw:1,ratio:1,pr:80,sun:2000,availability:100,curtail:0,capex:1000,opex:10,price:100,term:10,debt:50,interest:0,discount:0,tax:0,decay:0,inflation:0,growth:0};
   const r=plantOutput("solar",p);
   close(r.net,1600);close(r.levelized,31.25);close(r.service,50000);close(r.dscr,3);
   close(r.projectNPV,2750000);
   close(150000*(1-(1+r.projectIRR)**-25)/r.projectIRR,1000000);
   close(plantOutput("hydro",{...defaultsFor("hydro"),mw:1,flow:10000}).gross,8760);
+});
+test("After-tax schedule matches the separate Studio finance engine",()=>{
+  for(const k of types)for(const change of [{},{price:140},{tax:0,writeoff:25},{price:20},{interest:0,debt:80}]){
+    const p={...defaultsFor(k),...change},r=plantOutput(k,p);
+    const c=project({capex:r.cost,opex:r.operating,rev:r.net*p.price,energy:r.net},{years:25,infl:p.inflation/100,priceG:p.growth/100,
+      disc:p.discount/100,tax:p.tax/100,dep:p.writeoff,debt:p.debt/100,rd:p.interest/100,tenor:p.term,dscr:0,degr:p.decay/100,decom:0});
+    assert.ok(Math.abs(c.npv-r.projectNPV)<1e-3);
+    close(c.dscrMin,r.minCover);close(c.lcoe,r.levelized);
+    if(r.projectIRR!==null)close(c.irr,r.projectIRR);
+    if(r.equityIRR!==null)close(c.eirr,r.equityIRR);
+    assert.ok(Math.abs(r.rows.reduce((n,x)=>n+x.principal,0)-r.cost*p.debt/100)<1e-3);
+  }
+  assert.throws(()=>plantOutput("wind",{...defaultsFor("wind"),writeoff:2.5}));
+  const poor=plantOutput("wind",{...defaultsFor("wind"),price:5});
+  assert.equal(poor.projectIRR,null);assert.equal(poor.equityIRR,null);
+});
+test("Defaults stay inside the published ranges and outliers are flagged",()=>{
+  for(const k of types){
+    const p=defaultsFor(k);
+    for(const row of compare(k,p,plantOutput(k,p).cf))assert.ok(["ok","none"].includes(row.status),k+" "+row.key);
+  }
+  const p=defaultsFor("marine");
+  assert.equal(compare("marine",p,80)[0].status,"high");
+  assert.equal(compare("wind",{...defaultsFor("wind"),capex:300},34)[1].status,"low");
 });
 test("Resource equations keep energy, heat and power units distinct",()=>{
   close(production("hydro",{flow:1,eff:100,head:100}),9.80665*876);
@@ -86,10 +112,12 @@ test("Every technology exports linked inputs, a 25-year schedule and numeric cac
     const tabs=plantSheets(kind,p,Object.fromEntries(Object.keys(p).map(key=>[key,key])));
     assert.equal(tabs.Flows.length,27);
     close(tabs.Results[2][1].value,r.net);
-    close(tabs.Results[10][1].value,r.projectIRR*100);
+    assert.equal(tabs.Results[10][1].value,r.projectIRR===null?null:r.projectIRR*100);
     if("speed" in p)assert.equal(tabs.Wind.length,89);
     const file=unzipSync(xlsx(Object.entries(tabs).map(([n,r])=>({n,r,w:[32,22,20,35]}))));
     const xml=strFromU8(file["xl/worksheets/sheet2.xml"]);
+    assert.equal(tabs.Flows.every(row=>row.length===20),true);
+    assert.equal(tabs.Results[13][1].value,r.equityIRR===null?null:100*r.equityIRR);
     assert.match(xml,/NPV\(Inputs!B/);
     assert.doesNotMatch(xml,/undefined|NaN|#REF!/);
     const zero=plantSheets(kind,{...p,curtail:100,debt:0},{});

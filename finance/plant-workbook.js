@@ -40,24 +40,36 @@ export function plantSheets(kind,p,labels){
   };
   const cf=r.net*p.price-r.operating;
   const results=[
-    ["Power plant · "+kind,"Model result","Unit","Flat 25-year project · pre-tax, unlevered"],
+    ["Power plant · "+kind,"Model result","Unit","25-year nominal project · after tax"],
     ["Gross generation",new F(`MIN(${mw}*8760,${energy[kind]})`,r.gross),"MWh/y"],
     ["Net generation",new F(`B2*${availability}/100*(1-${curtail}/100)`,r.net),"MWh/y"],
     ["Capacity factor",new F(`100*B3/(${mw}*8760)`,r.cf),"%"],
     ["CAPEX",new F(`${mw}*1000*${capex}`,r.cost),"USD"],
     ["OPEX",new F(`${mw}*1000*${opex}`,r.operating),"USD/y"],
     ["Debt service",new F(`-PMT(${interest}/100,${term},B5*${debt}/100)`,r.service),"USD/y","Level annual payment"],
-    ["Operating cash",new F(`B3*${price}-B6`,cf),"USD/y"],
-    ["DSCR",new F('IF(B7=0,"",B8/B7)',r.dscr),"x"],
-    ["Project NPV",new F(`NPV(${discount}/100,Flows!B3:B27)+Flows!B2`,r.projectNPV),"USD"],
-    ["Project IRR",new F('IFERROR(100*IRR(Flows!B2:B27,IF(B8*25<B5,-0.1,0.1)),"")',r.projectIRR==null?null:r.projectIRR*100),"%"],
-    ["LCOE",new F('IF(B3=0,"",SUM(Flows!C2:C27)/SUM(Flows!D2:D27))',r.levelized),"USD/MWh"],
+    ["Operating cash",new F(`B3*${price}-B6`,cf),"USD/y","Year one, before tax"],
+    ["DSCR",new F('IF(B7=0,"",B8/B7)',r.dscr),"x","Year one, before tax"],
+    ["Project NPV",new F(`NPV(${discount}/100,Flows!B3:B27)+Flows!B2`,r.projectNPV),"USD","After tax, before financing"],
+    ["Project IRR",new F('IF(MIN(Flows!B3:B27)<=0,"",IFERROR(100*IRR(Flows!B2:B27,IF(SUM(Flows!B2:B27)<0,-0.05,0.1)),""))',r.projectIRR==null?null:r.projectIRR*100),"%","After tax, before financing"],
+    ["LCOE",new F('IF(B3=0,"",SUM(Flows!C2:C27)/SUM(Flows!D2:D27))',r.levelized),"USD/MWh","Before tax"],
+    ["Lowest DSCR",new F('IF(B7=0,"",MIN(Flows!S3:S27))',r.minCover),"x","After tax, over the loan term"],
+    ["Equity IRR",new F('IF(OR(Flows!T2>=0,MIN(Flows!T3:T27)<=0),"",IFERROR(100*IRR(Flows!T2:T27,IF(SUM(Flows!T2:T27)<0,-0.05,0.1)),""))',r.equityIRR==null?null:r.equityIRR*100),"%","After tax and debt service"],
   ];
-  const flows=[["Year","Project cash USD","PV costs USD","PV output MWh"],[0,new F("-Results!B5",-r.cost),new F("Results!B5",r.cost),0]];
-  for(let y=1;y<=25;y++){
-    const factor=(1+p.discount/100)**y;
-    const denom=`(1+${discount}/100)^A${y+2}`;
-    flows.push([y,new F("Results!B8",cf),new F("Results!B6/"+denom,r.operating/factor),new F("Results!B3/"+denom,r.net/factor)]);
+  const at=(rate,i)=>`(1+${refs[rate]}/100)^(A${i}-1)`;
+  const flows=[["Year","Project cash after tax USD","PV costs USD","PV output MWh","Output MWh","Price USD/MWh","Revenue USD","Operating cost USD","EBITDA USD",
+    "Depreciation USD","Opening debt USD","Interest USD","Principal USD","Tax loss · project","Tax · project USD","Tax loss · with debt","Tax · with debt USD","Cash for debt service USD","DSCR after tax","Equity cash USD"],
+    [0,new F("-Results!B5",r.flows[0]),new F("Results!B5",r.cost),0,...Array(9).fill(null),0,null,0,null,null,null,new F(`-Results!B5*(1-${debt}/100)`,r.equity[0])]];
+  for(const x of r.rows){
+    const i=x.year+2, q=i-1, factor=(1+p.discount/100)**x.year, denom=`(1+${discount}/100)^A${i}`;
+    flows.push([x.year,new F(`I${i}-O${i}`,x.flow),new F(`H${i}/${denom}`,x.expense/factor),new F(`E${i}/${denom}`,x.output/factor),
+      new F(`Results!B3*(1-${refs.decay}/100)^(A${i}-1)`,x.output),new F(`${price}*${at("growth",i)}`,x.price),new F(`E${i}*F${i}`,x.revenue),
+      new F(`Results!B6*${at("inflation",i)}`,x.expense),new F(`G${i}-H${i}`,x.ebitda),
+      new F(`IF(A${i}<=${refs.writeoff},Results!B5/${refs.writeoff},0)`,x.depreciation),
+      new F(x.year===1?`Results!B5*${debt}/100`:`IF(A${i}<=${term},K${q}-M${q},0)`,x.opening),new F(`K${i}*${interest}/100`,x.interest),
+      new F(`IF(A${i}<=${term},Results!B7-L${i},0)`,x.principal),
+      new F(`MAX(0,N${q}-I${i}+J${i})`,x.loss),new F(`MAX(0,I${i}-J${i}-N${q})*${refs.tax}/100`,x.tax),
+      new F(`MAX(0,P${q}-I${i}+J${i}+L${i})`,x.lossDebt),new F(`MAX(0,I${i}-J${i}-L${i}-P${q})*${refs.tax}/100`,x.taxDebt),
+      new F(`I${i}-Q${i}`,x.cash),new F(`IF(OR(A${i}>${term},Results!B7=0),"",R${i}/Results!B7)`,x.cover),new F(`R${i}-L${i}-M${i}`,x.equity)]);
   }
   return {Inputs:inputs,Results:results,Flows:flows,...(speed?{Wind:curve}:{})};
 }

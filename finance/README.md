@@ -15,8 +15,21 @@ The 13 technology views use editable assumptions. Images are original AI-generat
 - Onshore and offshore wind integrate a generic cubic turbine curve against Rayleigh wind speeds in 0.25 m/s bins from 3 to 25 m/s. Enter the mean at hub height. PV and floating PV use in-plane irradiation, DC to AC ratio and performance ratio. Hybrid capacity is split between those technologies.
 - Reservoir and run-of-river hydro use net head, mean flow, efficiency and 9.80665 m/s². Geothermal uses a liquid water heat capacity of 4.186 kJ/kg/K. Tidal generation assumes seawater density of 1,025 kg/m³. Wave energy uses incident power per metre, front width and conversion efficiency.
 - Biomass and biogas convert annual fuel and lower heating value to electricity. Include annual fuel expenses in operating costs. Concentrated solar uses direct normal irradiation, mirror area and net efficiency.
-- Each annual calculation caps production at 8,760 equivalent full-load hours before downtime and curtailment. It omits hourly clipping, storage dispatch, reservoir dynamics and future weather. Net sales, operating costs and level debt service transfer as year-one USD amounts. Check contract details before relying on coverage or liquidity. A 25-year flat unlevered cash flow supports project NPV, IRR and LCOE. The separate portfolio projection has its own escalation settings.
+- Each annual calculation caps production at 8,760 equivalent full-load hours before downtime and curtailment. It omits hourly clipping, storage dispatch, reservoir dynamics and future weather. Net sales, operating costs and level debt service transfer as year-one USD amounts. Check contract details before relying on coverage or liquidity. The separate portfolio projection has its own escalation settings.
+- The 25-year nominal cash flow applies output loss, price growth, cost growth, straight-line depreciation and corporate tax. Project NPV and IRR are after tax and before financing. Equity IRR and the lowest DSCR include interest deductions. Tax losses carry forward without expiry, which is more generous than many tax codes. An IRR is hidden if any operating year loses cash. Terminal value and decommissioning are excluded.
 - Excel contains linked inputs, formulas and annual flows. Wind calculations include the full speed distribution. Keep inputs within the simulator's displayed bounds when editing a workbook. The Excel files are for review. Use the template in **My projects** to import your own measured data.
+
+### Sources of the default values
+
+[reality.js](reality.js) holds the published reference points and drives the **Compare with real plants** card. They are global or US figures, not quotes for a site.
+
+- Global average CAPEX and capacity factor: [IRENA, Renewable Power Generation Costs in 2024](https://www.irena.org/Publications/2025/Jun/Renewable-Power-Generation-Costs-in-2024), read through search extracts because the site was unreachable from the build environment. PV cost is per kW DC and converted to AC with the DC/AC ratio.
+- US ranges and fixed O&M: [NREL ATB 2025 v2.0.0](https://oedi-data-lake.s3.amazonaws.com/ATB/electricity/csv/2025/v2.0.0/ATBe.csv), 2024 cost year, Moderate scenario, across resource classes.
+- PV output loss of 0.75% a year: [NREL PV Fleet](https://nrel.gov/docs/fy22osti/81314.pdf). Wind 0.4%: [Berkeley Lab](https://emp.lbl.gov/publications/how-does-wind-project-performance).
+- Tidal output: [MeyGen](https://en.wikipedia.org/wiki/MeyGen), 10.2 GWh from 6 MW in 2023.
+- The default price of 55 USD/MWh is an estimate near the 2025–2026 Turkish spot average. [TSKB](https://tskb.com.tr/uploads/file/enerji-bulteni-eylul-20261009.pdf) reports 56.4 for September 2026. Monthly averages moved between 13 and 67 during 2026.
+- Corporate tax of 25% is the general Turkish rate. Check reduced rates and incentives with an adviser.
+- Assumptions without a verified source: floating PV, tidal and wave CAPEX and O&M, biomass fuel at about 30 USD/t, biogas O&M, output loss of other technologies, 10-year depreciation, loan terms, 2% cost growth and 1.5% price growth.
 
 ### Public plant cases
 

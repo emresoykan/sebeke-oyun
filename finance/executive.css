@@ -72,6 +72,13 @@ dialog.viewer{width:min(96vw,1680px);max-width:none}
 .plantView .expandPhoto{inset:12px 12px auto auto}
 #returns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:15px auto;padding:20px}
 #basis{margin:-3px 4px 12px}
+#reality{margin-top:22px}
+#reality .hint{margin-top:12px}
+.realRow{display:grid;grid-template-columns:1.5fr .7fr 1.1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #1e4b4a22;font-size:14px}
+.realRow small{color:var(--muted)}
+.realRow em{font-style:normal;font-weight:640;font-size:12px;padding:3px 9px;border-radius:9px;background:#e8eceb;color:#35504f}
+.realRow em[data-status="ok"]{background:#dcf1e6;color:#0c5a42}
+.realRow em:is([data-status="low"],[data-status="high"]){background:#fbe7d3;color:#7d3c06}
 .plantFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .plantFields label{font-size:13px;display:flex;flex-direction:column;justify-content:end;gap:4px;font-weight:600}
 .plantFields input{width:100%;font-size:16px;direction:ltr}
