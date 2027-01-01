@@ -23,7 +23,7 @@ const shapes = {
   bank: "M2 9l10-6 10 6H2z M5 12v6m5-6v6m4-6v6m5-6v6M3 21h18",
 };
 export function icon(id, size = 18) {
-  return `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[id] || shapes.other}"/></svg>`;
+  return `<svg aria-hidden="true"${id === "arrow" || id === "right" ? ' class="ahead"' : ""} width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${shapes[id] || shapes.other}"/></svg>`;
 }
 // A layered coast, with stepped rows of panels and an offshore ridge.
 export function coast() {

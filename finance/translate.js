@@ -1,5 +1,5 @@
 import copy from "./locales.json";
-const langs = ["de", "es", "fr", "ar"];
+export const langs = ["de", "es", "fr", "ar", "it"];
 export function locale(input) {
   let stored;
   try {

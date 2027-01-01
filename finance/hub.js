@@ -39,6 +39,7 @@ export function createHub({ get, accept, leave, L, lang, choose, modal, toast, n
     de: "Deutsch",
     es: "Español",
     fr: "Français",
+    it: "Italiano",
     ar: "العربية",
   };
   function languages() {

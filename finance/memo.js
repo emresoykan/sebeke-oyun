@@ -50,21 +50,26 @@ export async function memo({ study, year, t, s, holding, currency, title, labels
     coral = "#a83520",
     paper = "#ffffff",
     mint = "#e8f5f0";
+  // Arabic mirrors the sheet; isolation keeps figures and their units together.
+  const rtl = document.documentElement.dir === "rtl",
+    keep = (v) => (rtl ? "\u2066" + v + "\u2069" : v);
   function box(x, y, w, h, color) {
     ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(rtl ? 794 - x - w : x, y, w, h);
   }
   function put(text, x, y, sz = 15, weight = 500, color = ink, w = 700, align = "left") {
     ctx.font = weight + " " + sz + "px Board, Arial, sans-serif";
-    ctx.textAlign = align;
+    text = String(text);
+    ctx.textAlign = rtl ? (align === "left" ? "right" : "left") : align;
+    ctx.direction = rtl && /[\u0600-\u06ff]/.test(text) ? "rtl" : "ltr";
     ctx.fillStyle = color;
-    ctx.fillText(String(text), x, y, w);
+    ctx.fillText(text, rtl ? 794 - x : x, y, w);
   }
   const right = (v, x, y, w = 155, color = ink, sz = 15) => put(v, x, y, sz, 650, color, w, "right");
   const short = (str) => (str.length > 25 ? str.slice(0, 24) + "…" : str);
   box(0, 0, 794, 1123, paper);
   box(0, 0, 794, 150, ink);
-  ctx.drawImage(logo, 44, 26, 32, 32);
+  ctx.drawImage(logo, rtl ? 718 : 44, 26, 32, 32);
   put("VIRTENS Energy Finance", 86, 49, 23, 700, paper);
   right(new Date().toISOString().slice(0, 10) + "   /   " + currency, 750, 49, 235, "#b6dbce");
   put(L("Yatırım komitesi özeti", "Investment committee memo"), 44, 102, 34, 680, paper);
@@ -89,7 +94,7 @@ export async function memo({ study, year, t, s, holding, currency, title, labels
   ];
   put(
     ["price", "output", "cost", "rate", "fx"]
-      .map((k, i) => labs[i] + "  " + (s[k] > 0 ? "+" : "") + s[k] + (k === "rate" ? " bp" : "%"))
+      .map((k, i) => labs[i] + "  " + keep((s[k] > 0 ? "+" : "") + s[k] + (k === "rate" ? "" : "%")) + (k === "rate" ? " " + L("bp", "bp") : ""))
       .join("       •       "),
     44,
     185,
@@ -120,7 +125,7 @@ export async function memo({ study, year, t, s, holding, currency, title, labels
         b.breach - a.breach || b.support - a.support || b.blocked - a.blocked || b.testGap - a.testGap,
     );
   right(
-    L("Gösterilen ", "Showing ") + Math.min(5, t.rows.length) + " / " + t.rows.length,
+    L("Gösterilen ", "Showing ") + keep(Math.min(5, t.rows.length) + " / " + t.rows.length),
     750,
     338,
     190,
@@ -171,7 +176,7 @@ export async function memo({ study, year, t, s, holding, currency, title, labels
   put(
     L("Dağıtım öncesi holding ihtiyacı", "Parent funding gap before distributions") +
       "   " +
-      cash(t.bridge),
+      keep(cash(t.bridge)),
     59,
     y + 206,
     18,
@@ -180,11 +185,11 @@ export async function memo({ study, year, t, s, holding, currency, title, labels
     670,
   );
   put(
-    short(first.id) +
+    keep(short(first.id)) +
       "   /   " +
       L("Kredi eşiğine kalan CFADS", "Covenant CFADS gap") +
       "  " +
-      cash(first.testGap) +
+      keep(cash(first.testGap)) +
       "   /   " +
       L("İlk destek ayı", "First support month") +
       "  " +

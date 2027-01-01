@@ -96,7 +96,7 @@ export function createWorld({
   const driver = (s) =>
     ["price", "output", "cost", "rate", "fx"]
       .map((k, i) =>
-        s[k] ? locLabels()[i] + " " + (s[k] > 0 ? "+" : "") + s[k] + (i === 3 ? " bp" : "%") : "",
+        s[k] ? locLabels()[i] + " " + (s[k] > 0 ? "+" : "") + s[k] + (i === 3 ? " " + L("bp", "bp") : "%") : "",
       )
       .filter(Boolean)
       .join("  ·  ") || L("Baz senaryo", "Base case");

@@ -11,7 +11,7 @@ mkdirSync(folder,{recursive:true});
 const browser=await chromium.launch();
 const errors=[];
 try{
-  for(const [width,lang] of [[390,"tr"],[1440,"en"],[320,"ar"],[360,"fr"],[412,"es"],[1024,"de"]]){
+  for(const [width,lang] of [[390,"tr"],[1440,"en"],[320,"ar"],[360,"fr"],[412,"es"],[1024,"de"],[375,"it"]]){
     const p=await browser.newPage({viewport:{width,height:900},isMobile:width<=440,hasTouch:width<=440,reducedMotion:"reduce"});
     p.setDefaultTimeout(30000);
     p.on("pageerror",e=>errors.push(e.message));

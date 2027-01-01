@@ -27,6 +27,7 @@ import { sites, question } from "./cases.js";
 import { icon } from "./art.js";
 import { types } from "./plant-model.js";
 import { plants, plantName, picture } from "./plants.js";
+import { bidi } from "./bidi.js";
 import { workbook } from "./workbook.js";
 import { memo } from "./memo.js";
 import { buildStudy, study, readStress, shareLink } from "./studies.js";
@@ -188,7 +189,9 @@ const name = () => study(active) ? (mask ? "SPV 01" : study(active).name)+" · "
         : sites.find((s) => s.id === active)?.name + L(" · Örnek vaka", " · Case study");
 function render(scroll = false) {
   document.documentElement.lang = lang();
-  document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  const rtl = language === "ar";
+  if (rtl !== (document.documentElement.dir === "rtl") || !document.documentElement.dir) bidi(rtl);
+  document.documentElement.dir = rtl ? "rtl" : "ltr";
   document.title = "VIRTENS Energy Finance · " + titles()[view];
   const url = new URL(location.href);
   url.search = "";

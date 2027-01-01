@@ -10,6 +10,7 @@ const nameList={
   de:["Wind an Land","Photovoltaik","Speicherwasser","Geothermie","Offshore-Wind","Biomasse","Biogas","Schwimmende PV","Laufwasser","Solarthermie","Gezeiten","Wellen","Wind + Solar","Sonstige"],
   es:["Eólica terrestre","Solar FV","Hidráulica","Geotérmica","Eólica marina","Biomasa","Biogás","Solar flotante","Hidráulica fluvial","Termosolar","Mareomotriz","Undimotriz","Eólica + solar","Otra"],
   fr:["Éolien terrestre","Solaire PV","Barrage","Géothermie","Éolien en mer","Biomasse","Biogaz","PV flottant","Au fil de l’eau","Solaire thermique","Hydrolien","Houlomoteur","Éolien + solaire","Autre"],
+  it:["Eolico onshore","Fotovoltaico","Idroelettrico a bacino","Geotermico","Eolico offshore","Biomassa","Biogas","FV galleggiante","Idroelettrico ad acqua fluente","Solare termodinamico","Correnti di marea","Moto ondoso","Eolico + solare","Altro"],
   ar:["رياح برية","طاقة شمسية","سد مائي","طاقة حرارية أرضية","رياح بحرية","كتلة حيوية","غاز حيوي","شمسية عائمة","جريان النهر","طاقة شمسية مركزة","المد والجزر","الأمواج","الرياح والشمس","أخرى"]
 };
 export const plantName=(k,l)=>nameList[l][[...types,"other"].indexOf(k)];
@@ -30,22 +31,23 @@ export function plants({L,num,ratio,lang,desk,modal,add,excel,choose}){
   const title=k=>plantName(k,lang());
   const label=()=>L("Temsili görsel","Illustrative image");
   const money=n=>n==null?"—":new Intl.NumberFormat(lang(),{style:"currency",currency:"USD",currencyDisplay:"narrowSymbol",maximumFractionDigits:0}).format(n);
+  const year=()=>"/"+L("yıl","y");
   const labels=()=>({
     mw:L("Kurulu güç","Capacity")+" · MW AC",
-    sun:L("Panel düzlemi ışınımı","Plane irradiance")+" · kWh/m²/y",
+    sun:L("Panel düzlemi ışınımı","Plane irradiance")+" · kWh/m²"+year(),
     ratio:"DC / AC",pr:"PR · %",speed:L("Ortalama rüzgâr","Mean wind")+" · m/s",
     rated:L("Anma hızı","Rated speed")+" · m/s",head:L("Net düşü","Net head")+" · m",
     flow:L("Ortalama debi","Mean flow")+" · m³/s",eff:L("Verim","Efficiency")+" · %",
     mass:L("Kütle debisi","Mass flow")+" · kg/s",delta:"ΔT · °C",
-    fuel:L("Yakıt","Fuel")+" · t/y",lhv:"LHV · MWh/t",gas:L("Gaz hacmi","Gas volume")+" · Nm³/y",heat:"LHV · kWh/Nm³",
-    dni:"DNI · kWh/m²/y",area:(kind==="marine"?L("Rotor alanı","Swept area"):L("Ayna alanı","Mirror area"))+" · m²",
+    fuel:L("Yakıt","Fuel")+" · t"+year(),lhv:"LHV · MWh/t",gas:L("Gaz hacmi","Gas volume")+" · Nm³"+year(),heat:"LHV · kWh/Nm³",
+    dni:"DNI · kWh/m²"+year(),area:(kind==="marine"?L("Rotor alanı","Swept area"):L("Ayna alanı","Mirror area"))+" · m²",
     current:L("Kübik ort. hız","Cubic mean speed")+" · m/s",width:L("Dalga cephesi","Wavefront")+" · m",
     flux:L("Dalga gücü","Wave power")+" · kW/m",mix:L("Rüzgâr payı","Wind share")+" · %",
     availability:L("Kullanılabilirlik","Availability")+" · %",curtail:L("Kısıntı","Curtailment")+" · %",
-    price:L("Satış fiyatı","Sales price")+" · USD/MWh",capex:"CAPEX · USD/kW",opex:"OPEX · USD/kW/y",
+    price:L("Satış fiyatı","Sales price")+" · USD/MWh",capex:"CAPEX · USD/kW",opex:"OPEX · USD/kW"+year(),
     debt:L("Kredi oranı","Debt share")+" · %",interest:L("Faiz","Interest")+" · %",term:L("Vade (yıl)","Term (years)"),discount:L("İskonto","Discount rate")+" · %",
     tax:L("Kurumlar vergisi","Corporate tax")+" · %",writeoff:L("Amortisman (yıl)","Depreciation (years)"),
-    decay:L("Üretim kaybı","Output loss")+" · %/y",inflation:L("Gider artışı","Cost growth")+" · %/y",growth:L("Fiyat artışı","Price growth")+" · %/y"
+    decay:L("Üretim kaybı","Output loss")+" · %"+year(),inflation:L("Gider artışı","Cost growth")+" · %"+year(),growth:L("Fiyat artışı","Price growth")+" · %"+year()
   });
   function strip(selected){
     return `<div class="plantStrip" aria-label="${L("Santraller","Power plants")}">${types.map(k=>`<button data-plant="${k}" aria-pressed="${k===selected}"><img src="${picture(k,true)}" alt="" width="102" height="62" loading="lazy"><span>${title(k)}</span></button>`).join("")}</div>`;
@@ -67,7 +69,7 @@ export function plants({L,num,ratio,lang,desk,modal,add,excel,choose}){
          <div class="plantResults">
          <div class="plantView">${photo(kind)}<div class="plantTitle"><small>${L("Yıllık üretim","Annual generation")}</small><h2>${title(kind)}</h2><strong id="generation"></strong></div></div>
          <div class="card" id="returns" aria-live="polite"></div>
-         <p class="hint" id="basis">${L("NPV ve IRR vergi sonrası · 25 yıl, üretim kaybı ve fiyat artışı dahil","NPV and IRR after tax · 25 years with output loss and price growth")}</p>
+         <p class="hint" id="basis">${L("NBD ve İVO vergi sonrası · 25 yıl, üretim kaybı ve fiyat artışı dahil","NPV and IRR after tax · 25 years with output loss and price growth")}</p>
          <div class="actions"><button type="button" class="primary" id="toProject">${icon("add")}${L("Finansal modele aktar","Open in Finance")}</button><button type="button" id="plantExcel">${icon("download")}Excel</button></div>
          </div>
          <form id="generator" class="card" novalidate>
@@ -126,11 +128,11 @@ export function plants({L,num,ratio,lang,desk,modal,add,excel,choose}){
         [L("Kapasite faktörü","Capacity factor"),num(r.cf,1)+"%"],[L("DSCR · ilk yıl","DSCR · year one"),ratio(r.dscr)],
         [L("DSCR · en düşük","DSCR · lowest"),ratio(r.minCover)],
         ["CAPEX",money(r.cost)],["LCOE · USD/MWh",r.levelized===null?"—":num(r.levelized,2)],
-        ["NPV · 25Y",money(r.projectNPV)],["IRR · 25Y",r.projectIRR==null?"—":num(100*r.projectIRR,2)+"%"],
-        [L("Özkaynak IRR","Equity IRR"),r.equityIRR==null?"—":num(100*r.equityIRR,2)+"%"]
+        [L("NBD · 25 yıl","NPV · 25 years"),money(r.projectNPV)],[L("İVO · 25 yıl","IRR · 25 years"),r.projectIRR==null?"—":num(100*r.projectIRR,2)+"%"],
+        [L("Özkaynak İVO","Equity IRR"),r.equityIRR==null?"—":num(100*r.equityIRR,2)+"%"]
       ];
       out.innerHTML=items.map(([k,v])=>`<div class="metric"><small>${k}</small><b>${v}</b></div>`).join("");
-      const names={cf:[L("Kapasite faktörü","Capacity factor"),"%"],capex:["CAPEX","USD/kW"],opex:["OPEX","USD/kW/y"]};
+      const names={cf:[L("Kapasite faktörü","Capacity factor"),"%"],capex:["CAPEX","USD/kW"],opex:["OPEX","USD/kW"+year()]};
       const verdict={ok:L("Aralıkta","In range"),low:L("Düşük","Low"),high:L("Yüksek","High"),none:L("Kaynak yok","No source")};
       desk.querySelector("#realityRows").innerHTML=compare(kind,p,r.cf).map(({key,value,range,status})=>`<div class="realRow"><span>${names[key][0]} <small>${names[key][1]}</small></span><b>${num(value,key==="cf"?1:0)}</b><span dir="ltr">${range?num(range[0],0)+(Math.round(range[0])===Math.round(range[1])?"":" – "+num(range[1],0)):"—"}</span><em data-status="${status}">${verdict[status]}</em></div>`).join("");
       controls.forEach(b=>b.disabled=false);
