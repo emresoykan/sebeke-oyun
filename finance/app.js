@@ -220,7 +220,7 @@ function render(scroll = false) {
  <a href="${home}/research#wattlas" target="_blank" rel="noreferrer">VIRTENS Research ↗</a>
  <a href="mailto:contact@virtens.com?subject=VIRTENS%20Energy%20Finance%20pilot">${L("Pilot talebi","Request a pilot")}</a>
  ${btn("install",L("Ana ekrana ekle","Add to Home Screen"),"plain")}
- <button class="plain" data-hub="policy">${L("Gizlilik","Privacy")} · EN</button>
+ <button class="plain" data-hub="policy">${L("Gizlilik","Privacy")}</button>
  ${!inWorld ? btn("world","Wattlas Academy","plain","globe") : ""}</span></div>
  <div class="wrap footer secondary"><span>${L("Ek araçlar","More tools")}</span><span><a href="investment/?lang=${lang()}" target="_blank" rel="noopener">${L("Üretim profilleri", "Interval analysis")} ↗</a><a href="investment/?lang=${lang()}#capital" target="_blank" rel="noopener">${L("Yatırım", "Capital")} ↗</a><a href="play.html?studio=1&lang=${lang()}" target="_blank" rel="noopener">Studio ↗</a><a href="play.html?lang=${lang()}" target="_blank" rel="noopener">Wattlas Play ↗</a></span></div>`;
   desk.className = "wrap";
@@ -1082,6 +1082,7 @@ function route() {
     if(modes.includes(id))world.setMode(id);
     view=modes.includes(id)||q.has("match")?"world":Object.hasOwn(titles(),id)?id:"portfolio";
     render(true);
+    if(id==="privacy")hub.privacy();
   }
 }
 window.addEventListener("hashchange",route);

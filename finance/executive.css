@@ -182,3 +182,5 @@ dialog.viewer{width:min(96vw,1680px);max-width:none}
 [dir="rtl"] .ahead{transform:scaleX(-1)}
 [dir="rtl"] output{float:left}
 [dir="rtl"] .row,[dir="rtl"] .crisis button,[dir="rtl"] .identity{text-align:start}
+.policy p+p{margin-top:.8em}
+#sheet .policy h2{margin-bottom:.35em}

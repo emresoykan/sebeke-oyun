@@ -1,7 +1,7 @@
 // Each text must exist in every language and keep the figures of the English source.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const copy = JSON.parse(readFileSync(new URL("./locales.json", import.meta.url)));
 const langs = JSON.parse(
@@ -41,4 +41,15 @@ test("Arabic text keeps figures with their sign and unit", async () => {
   assert.equal(on("1 / 3"), "[1 / 3]");
   assert.equal(on("12 شهرًا"), "[12] شهرًا");
   assert.equal(isolate(isolate("5%")), isolate("5%"));
+});
+test("no screen falls back to English", () => {
+  const dir = new URL("./", import.meta.url);
+  const pair = /\bL\(\s*"(?:[^"\\]|\\.)*",\s*("(?:[^"\\]|\\.)*"),?\s*\)/g;
+  let n = 0;
+  for (const file of readdirSync(dir).filter((f) => /^[a-z-]+\.js$/.test(f)))
+    for (const [, text] of readFileSync(new URL(file, dir), "utf8").matchAll(pair)) {
+      n++;
+      assert.ok(copy[JSON.parse(text)], file + ": " + text);
+    }
+  assert.ok(n > 400);
 });

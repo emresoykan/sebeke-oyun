@@ -1,4 +1,4 @@
-import policy from "./privacy.html?raw";
+import { privacy } from "./privacy.js";
 import { newCode, unlock, remote, onlineAvailable } from "./vault.js";
 import { restoreState, saveState } from "./model.js";
 import { currencies } from "../investment/files.js";
@@ -217,7 +217,7 @@ export function createHub({ get, accept, leave, L, lang, choose, modal, toast, n
  ${note(L("Varsayılan işlem cihazdadır. Kasa isteğe bağlıdır. JSON, Excel ve PDF dosyaları şifresizdir. Paylaşmadan önce gözden geçir.", "Local processing by default. Vault is optional. JSON, Excel and PDF files are unencrypted. Review before sharing."))}
  ${note(L("Kasa anahtarını paylaşma. Verilerini silmek için kasa ve sezon kontrollerini kullan.", "Keep your key private. Use vault and season controls to delete your data."))}
  ${note(L("Örnekler eğitim amaçlıdır. Yatırım tavsiyesi değildir.", "Educational simulations. No investment advice."))}
- ${!onlineAvailable && import.meta.env.WATTLAS_NATIVE ? b("policy", L("Gizlilik", "Privacy") + " · EN") : ""}
+ ${!onlineAvailable ? b("policy", L("Gizlilik ve destek", "Privacy and support")) : ""}
  <p class="hint">VIRTENS Energy Finance · 1.0 · Natural Earth · NASA POWER · ENGIE</p>`,
     );
   async function run(k) {
@@ -241,12 +241,7 @@ export function createHub({ get, accept, leave, L, lang, choose, modal, toast, n
         settings();
         return;
       case "policy":
-        modal(
-          L("Gizlilik", "Privacy"),
-          '<article lang="en" dir="ltr">' +
-            policy.split("<article>")[1].split("</article>")[0] +
-            "</article>",
-        );
+        modal(L("Gizlilik", "Privacy"), privacy(L, lang()));
         return;
       case "ranks":
         log();
@@ -373,6 +368,7 @@ export function createHub({ get, accept, leave, L, lang, choose, modal, toast, n
   });
   return {
     draw,
+    privacy: () => run("policy"),
     persist,
     languages,
     record,
