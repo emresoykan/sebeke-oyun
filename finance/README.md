@@ -1,8 +1,8 @@
-# Wattlas Finance by VIRTENS
+# VIRTENS Energy Finance
 
 [Portfolio](https://emresoykan.github.io/sebeke-oyun/#portfolio) · [Türkçe](https://emresoykan.github.io/sebeke-oyun/?lang=tr) · [International cases](https://emresoykan.github.io/sebeke-oyun/?lang=en#cases) · [Model guide](https://emresoykan.github.io/sebeke-oyun/?lang=en#method)
 
-Wattlas Finance screens renewable energy projects for debt coverage and liquidity risk. It opens in English with a three-project illustration. Select English, Turkish, German, Spanish, French or Arabic without resetting your inputs. The model notes in exported workbooks use English. Open **My projects → New portfolio** to start with unstressed values. Enter an asset, or download the input template, replace the sample rows and import the single, values-only worksheet or CSV. The template accepts up to 100 rows and 3 MB. Set reserves, loan terms, monthly profiles and ownership inside each project.
+VIRTENS Energy Finance screens renewable energy projects for debt coverage and liquidity risk. It opens in English with a three-project illustration. Select English, Turkish, German, Spanish, French or Arabic without resetting your inputs. The model notes in exported workbooks use English. Open **My projects → New portfolio** to start with unstressed values. Enter an asset, or download the input template, replace the sample rows and import the single, values-only worksheet or CSV. The template accepts up to 100 rows and 3 MB. Set reserves, loan terms, monthly profiles and ownership inside each project.
 
 All SPVs share one 12-month period and one of 14 reporting currencies. Convert inputs to that currency beforehand. The FX slider shocks the exposed share of debt service. It does not fetch exchange rates. Enter decimal points or commas without thousands separators. Annual numbers use MW AC, MWh, currency per MWh and whole currency units. Use `15` for 15%, `1.15` for a DSCR of 1.15× and 100 basis points for one percentage point.
 

@@ -36,7 +36,7 @@ export async function scorecard(week, path, L) {
     c.fillText(t, x, y, max);
   }
   c.drawImage(logo, 55, 40, 52, 52);
-  text("Wattlas Finance", 122, 77, 34);
+  text("VIRTENS Energy Finance", 122, 77, 34);
   text(L("HAFTA", "WEEK") + "  /  " + week, 927, 77, 22, gold);
   text("CEO Challenge", 55, 198, 72);
   text(points + " " + L("puan", "pts"), 54, 304, 94, gold);
@@ -89,5 +89,5 @@ export async function scorecard(week, path, L) {
   text("emresoykan.github.io/sebeke-oyun", 756, 591, 21, gold, 590, 389);
   const png = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!png) throw Error("png");
-  saveFile("Wattlas-CEO-" + week + ".png", png, "image/png");
+  saveFile("VIRTENS-CEO-" + week + ".png", png, "image/png");
 }

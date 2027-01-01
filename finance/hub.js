@@ -217,7 +217,7 @@ export function createHub({ get, accept, leave, L, lang, choose, modal, toast, n
  ${note(L("Kasa anahtarını paylaşma. Verilerini silmek için kasa ve sezon kontrollerini kullan.", "Keep your key private. Use vault and season controls to delete your data."))}
  ${note(L("Örnekler eğitim amaçlıdır. Yatırım tavsiyesi değildir.", "Educational simulations. No investment advice."))}
  ${!onlineAvailable && import.meta.env.WATTLAS_NATIVE ? b("policy", L("Gizlilik", "Privacy") + " · EN") : ""}
- <p class="hint">Wattlas Finance · 1.0 · Natural Earth · NASA POWER · ENGIE</p>`,
+ <p class="hint">VIRTENS Energy Finance · 1.0 · Natural Earth · NASA POWER · ENGIE</p>`,
     );
   async function run(k) {
     if (k.startsWith("lang-")) {

@@ -64,7 +64,7 @@ function shade() {
       .join("")}</nav>
     <div class="util"><button data-go="info" class="why">${L("Yöntem", "Method")}</button><button data-go="lang" class="lang" aria-label="${L("Switch to English", "Türkçeye geç")}">${L("EN", "TR")}</button></div>`;
   $("#foot").innerHTML =
-    `<span>Wattlas · Yunus Emre Soykan</span>${external ? `<a href="../?lang=${ctx.language()}" target="_blank" rel="noopener">Wattlas Finance ↗</a> <a href="${game}" target="_blank" rel="noopener">${L("Dünya haritası ve oyun", "Atlas & game")} ↗</a> <a href="${game}&studio=1" target="_blank" rel="noopener">${L("Fizibilite stüdyosu", "Feasibility studio")} ↗</a>` : ""}<button data-go="info">${L("Kaynaklar ve varsayımlar", "Data & assumptions")} ↗</button>`;
+    `<span>Wattlas · Yunus Emre Soykan</span>${external ? `<a href="../?lang=${ctx.language()}" target="_blank" rel="noopener">VIRTENS Energy Finance ↗</a> <a href="${game}" target="_blank" rel="noopener">${L("Dünya haritası ve oyun", "Atlas & game")} ↗</a> <a href="${game}&studio=1" target="_blank" rel="noopener">${L("Fizibilite stüdyosu", "Feasibility studio")} ↗</a>` : ""}<button data-go="info">${L("Kaynaklar ve varsayımlar", "Data & assumptions")} ↗</button>`;
 }
 function choose() {
   const reset = round === 1,

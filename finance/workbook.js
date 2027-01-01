@@ -8,7 +8,7 @@ export function workbook({ study, year, t, s, holding, currency, title, labels, 
     w: headers.map((x, i) => (i ? Math.max(18, x.length + 3) : 32)),
     r: [headers],
   });
-  const summary = tab("Summary", ["Wattlas Finance by VIRTENS", currency, "Calculation"]);
+  const summary = tab("Summary", ["VIRTENS Energy Finance", currency, "Calculation"]);
   summary.w = [34, 24, 85];
   const scenario = tab("Scenario", ["Driver", "Value", "Unit"]);
   scenario.w = [33, 22, 60];

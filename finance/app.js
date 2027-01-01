@@ -152,7 +152,7 @@ function err(e) {
     xlsx: L("Şablona tek sayfa, yalnızca değerler yapıştırın.", "Use a single sheet with values only."),
     header: L("Sütunları şablonla karşılaştırın.", "Check columns against the template."),
     weights: L("Aylık paylar toplamı %100 olmalı.", "Monthly shares must total 100%."),
-    snapshot: L("Wattlas Finance oturum dosyasını kontrol edin.", "Check the Finance session file."),
+    snapshot: L("Energy Finance oturum dosyasını kontrol edin.", "Check the Finance session file."),
   };
   const note =
     (e.line ? L("Satır ", "Row ") + e.line + " · " : "") +
@@ -177,7 +177,7 @@ const board = insights({L,lang,num,cash,ratio,btn,esc,label,price,ceil});
 const name = () => study(active) ? (mask ? "SPV 01" : study(active).name)+" · "+year+" · "+L("Örnek","Illustrative") :
   state.world?.company
     ? mask
-      ? "Wattlas"
+      ? "VIRTENS"
       : state.world.company
     : active === "demo"
       ? L("Örnek portföy", "Sample portfolio")
@@ -189,7 +189,7 @@ const name = () => study(active) ? (mask ? "SPV 01" : study(active).name)+" · "
 function render(scroll = false) {
   document.documentElement.lang = lang();
   document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  document.title = "Wattlas Finance by VIRTENS · " + titles()[view];
+  document.title = "VIRTENS Energy Finance · " + titles()[view];
   const url = new URL(location.href);
   url.search = "";
   url.searchParams.set("lang", lang());
@@ -207,15 +207,15 @@ function render(scroll = false) {
   const home="https://virtens.com/"+tr;
   const inWorld=view==="world";
   $("#top").innerHTML =
-    `<div class="wrap nav"><a href="./?lang=${lang()}" data-act="portfolio" class="brand"><img src="${import.meta.env.BASE_URL}icons/logo-64.png" alt="" width="38" height="38"><span>Wattlas <b>Finance</b><small>by VIRTENS</small></span></a>
+    `<div class="wrap nav"><a href="./?lang=${lang()}" data-act="portfolio" class="brand"><img src="${import.meta.env.BASE_URL}icons/logo-64.png" alt="" width="38" height="38"><span>VIRTENS <b>Energy Finance</b><small>${L("Enerji projeleri için finansman stres testi","Renewable project finance stress testing")}</small></span></a>
  <nav>${Object.entries(titles()).filter(([id])=>inWorld||id!=="world")
    .map(([id, v]) => btn(id, v, id === view ? "on" : ""))
    .join("")}</nav>
  <div class="tools"><span class="secure">${icon("shield", 16)}${L("Cihazda işlenir", "Local processing")}</span>${btn("lang", lang().toUpperCase(), "lang", "globe")}</div></div>`;
   $("#bottom").innerHTML =
-    `<div class="wrap footer"><span><a href="${home}" target="_blank" rel="noreferrer">Wattlas Finance by VIRTENS</a> · Yunus Emre Soykan</span><span>
+    `<div class="wrap footer"><span><a href="${home}" target="_blank" rel="noreferrer">VIRTENS Energy Finance</a> · Yunus Emre Soykan</span><span>
  <a href="${home}/research#wattlas" target="_blank" rel="noreferrer">VIRTENS Research ↗</a>
- <a href="mailto:contact@virtens.com?subject=Wattlas%20Finance%20pilot">${L("Pilot talebi","Request a pilot")}</a>
+ <a href="mailto:contact@virtens.com?subject=VIRTENS%20Energy%20Finance%20pilot">${L("Pilot talebi","Request a pilot")}</a>
  ${btn("install",L("Ana ekrana ekle","Add to Home Screen"),"plain")}
  <button class="plain" data-hub="policy">${L("Gizlilik","Privacy")} · EN</button>
  ${!inWorld ? btn("world","Wattlas Academy","plain","globe") : ""}</span></div>
@@ -694,7 +694,7 @@ function reportInputs() {
     s: state.shock,
     holding: state.holding,
     currency: state.currency,
-    title: mask ? "Wattlas" : name(),
+    title: mask ? "VIRTENS" : name(),
     labels: state.assets.map(label),
     L,
     num,
@@ -822,7 +822,7 @@ document.addEventListener("click", async (e) => {
       }
       break;
     case "template":
-      excel("Wattlas-annual-" + (pending || state).currency, { Assets: [columns, ...demo] });
+      excel("VIRTENS-annual-" + (pending || state).currency, { Assets: [columns, ...demo] });
       break;
     case "save":
       if (
@@ -835,7 +835,7 @@ document.addEventListener("click", async (e) => {
         )
       )
         break;
-      saveFile("Wattlas-private.json", saveState(state), "application/json");
+      saveFile("VIRTENS-private.json", saveState(state), "application/json");
       break;
     case "demo":
     case "own":
@@ -895,7 +895,7 @@ document.addEventListener("click", async (e) => {
           r = report.t.rows[index];
         report.deal = { index, values, ...compareOffers(r, values) };
         saveFile(
-          "Wattlas-Offers-" + state.currency + ".xlsx",
+          "VIRTENS-Offers-" + state.currency + ".xlsx",
           workbook(report),
           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         );
@@ -906,7 +906,7 @@ document.addEventListener("click", async (e) => {
     }
     case "xlsx":
       saveFile(
-        "Wattlas-Finance-" + state.currency + ".xlsx",
+        "VIRTENS-Energy-Finance-" + state.currency + ".xlsx",
         workbook(reportInputs()),
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       );
@@ -914,7 +914,7 @@ document.addEventListener("click", async (e) => {
     case "memo":
       b.disabled = true;
       try {
-        saveFile("Wattlas-IC-" + state.currency + ".pdf", await memo(reportInputs()), "application/pdf");
+        saveFile("VIRTENS-IC-" + state.currency + ".pdf", await memo(reportInputs()), "application/pdf");
       } catch {
         toast(L("PDF oluşturulamadı.", "Could not create PDF."));
       } finally {

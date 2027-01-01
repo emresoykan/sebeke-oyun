@@ -1,8 +1,8 @@
-# Wattlas Finance by VIRTENS
+# VIRTENS Energy Finance
 
 [Simülatörü aç](https://virtens.com/wattlas) · [Türkçe portföy](https://emresoykan.github.io/sebeke-oyun/?lang=tr#bergama) · [RES](https://emresoykan.github.io/sebeke-oyun/?lang=tr#wind) · [GES](https://emresoykan.github.io/sebeke-oyun/?lang=tr#solar) · [Model ve kaynaklar](finance/README.md)
 
-Wattlas Finance, yenilenebilir enerji projelerinde üretim, borç servisi ve nakit akışını inceleyen bir web uygulamasıdır. 13 santral teknolojisinin üretim varsayımlarını değiştirin, ilk yıl tutarlarını portföye aktarın ve hesapları Excel’de inceleyin. Kendi ölçümlerinizi kullanmak için **Projelerim** bölümüne girin. İngilizce, Türkçe, Almanca, İspanyolca, Fransızca ve Arapça arayüz seçenekleri bulunur.
+VIRTENS Energy Finance, yenilenebilir enerji projelerinde üretim, borç servisi ve nakit akışını inceleyen bir web uygulamasıdır. 13 santral teknolojisinin üretim varsayımlarını değiştirin, ilk yıl tutarlarını portföye aktarın ve hesapları Excel’de inceleyin. Kendi ölçümlerinizi kullanmak için **Projelerim** bölümüne girin. İngilizce, Türkçe, Almanca, İspanyolca, Fransızca ve Arapça arayüz seçenekleri bulunur.
 
 Açılıştaki portföy ve finansal koşullar kurgusaldır. ABD vakalarındaki tarihsel üretim verileri WRI ve EIA kaynaklıdır. Santral görselleri temsili olarak üretilmiştir. Model ön değerlendirme içindir.
 

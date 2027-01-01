@@ -6,7 +6,7 @@ import { types, plantOutput } from "./plant-model.js";
 export function plantSheets(kind,p,labels){
   if(!types.includes(kind)) throw Error("kind");
   const r=plantOutput(kind,p);
-  const inputs=[["Wattlas Finance by VIRTENS","Assumptions","Illustrative · USD",kind]];
+  const inputs=[["VIRTENS Energy Finance","Assumptions","Illustrative · USD",kind]];
   const refs={};
   for(const [key,v] of Object.entries(p)){
     inputs.push([labels[key],v,key]);

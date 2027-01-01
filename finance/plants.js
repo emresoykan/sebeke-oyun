@@ -59,7 +59,7 @@ export function plants({L,num,ratio,lang,desk,modal,add,excel,choose}){
     const fields=Object.entries(fieldsFor(kind));
     const field=([key,[,min,max]])=>`<label>${labels()[key]}<input required inputmode="decimal" name="${key}" value="${v[key]}" autocomplete="off"><span>${min} – ${max}</span></label>`;
     const cut=fields.findIndex(([k])=>k==="price"), yearly=fields.findIndex(([k])=>k==="tax");
-    desk.innerHTML=`<div class="heading"><div><div class="eyebrow">Wattlas Finance · USD</div><h1>${L("Santral simülatörü","Power plant simulator")}</h1></div>
+    desk.innerHTML=`<div class="heading"><div><div class="eyebrow">VIRTENS Energy Finance · USD</div><h1>${L("Santral simülatörü","Power plant simulator")}</h1></div>
        <select id="plantPicker" aria-label="${L("Teknoloji","Technology")}">${types.map((k,i)=>
          `<option value="${k}" ${k===kind?"selected":""}>${i+1} / ${types.length} · ${title(k)}</option>`).join("")}</select></div>
        ${strip(kind)}
@@ -103,7 +103,7 @@ export function plants({L,num,ratio,lang,desk,modal,add,excel,choose}){
     };
     desk.querySelector("#plantExcel").onclick=()=>{
       const {p}=update();
-      excel("Wattlas-"+kind,plantSheets(kind,p,labels()));
+      excel("VIRTENS-"+kind,plantSheets(kind,p,labels()));
     };
     update();
   }

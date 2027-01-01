@@ -1,7 +1,9 @@
 body:not(.withHub) {padding-bottom:env(safe-area-inset-bottom)}
 #hub[hidden]{display:none}
 #top{background:#082d32}
-.brand small{font-size:10px;display:block;color:#c0dbd5;letter-spacing:.15em;margin-top:3px;font-weight:600}
+.brand small{font-size:11px;display:block;color:#c0dbd5;letter-spacing:.01em;margin-top:3px;font-weight:560}
+@media(max-width:440px){.nav .brand{font-size:19px}.nav .brand small{display:none}}
+@media(max-width:370px){.nav .brand{font-size:16px}}
 .wrap.nav{gap:20px}
 .nav .tools{gap:12px}
 .nav .brand img{border-radius:10px}

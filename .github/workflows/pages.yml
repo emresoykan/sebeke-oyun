@@ -1,4 +1,4 @@
-# Wattlas Finance ve eğitim içeriklerini GitHub Pages üzerinde yayınlar. Google Photorealistic 3D Tiles için depo ayarlarında
+# VIRTENS Energy Finance ve eğitim içeriklerini GitHub Pages üzerinde yayınlar. Google Photorealistic 3D Tiles için depo ayarlarında
 # GOOGLE_MAPS_API_KEY adlı bir Actions secret tanımla; tanımlı değilse gömülü NASA görüntüsü kullanılır.
 # Arkadaş ligi için FIREBASE_CONFIG secret'ına Firebase web uygulamasının yapılandırmasını koy; yoksa lig gizlenir.
 name: GitHub Pages
@@ -60,13 +60,13 @@ jobs:
           SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
           for attempt in {1..15}; do
-            if curl --max-time 15 -fsS "${SITE}?check=$GITHUB_SHA" | grep -q "Wattlas Finance by VIRTENS · Renewable energy simulator"; then
+            if curl --max-time 15 -fsS "${SITE}?check=$GITHUB_SHA" | grep -q "VIRTENS Energy Finance · Renewable energy simulator"; then
               break
             fi
             sleep 5
           done
-          curl --max-time 15 -fsS "${SITE}?check=$GITHUB_SHA" | grep "Wattlas Finance by VIRTENS · Renewable energy simulator"
-          curl --max-time 15 -fsS "${SITE}finance.webmanifest" | grep "Wattlas Finance by VIRTENS"
+          curl --max-time 15 -fsS "${SITE}?check=$GITHUB_SHA" | grep "VIRTENS Energy Finance · Renewable energy simulator"
+          curl --max-time 15 -fsS "${SITE}finance.webmanifest" | grep "VIRTENS Energy Finance"
           for name in wind solar hydro geo offshore biomass biogas floating river csp marine wave hybrid; do
             curl --max-time 20 --retry 3 -fsS "${SITE}plants/$name.webp" -o "$RUNNER_TEMP/$name.webp"
             file "$RUNNER_TEMP/$name.webp" | grep "Web/P"

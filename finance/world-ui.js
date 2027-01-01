@@ -620,7 +620,7 @@ export function createWorld({
         case "export": {
           const scenario = inputs(),
             rows = forecast(scenario);
-          excel("Wattlas-25Y-" + code(), {
+          excel("VIRTENS-25Y-" + code(), {
             Projection: [Object.keys(rows[0]), ...rows.map(Object.values)],
             Scenario: [
               ["Currency", code()],
