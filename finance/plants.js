@@ -64,6 +64,7 @@ export function plants({L,num,ratio,lang,desk,modal,add,excel,choose}){
          <div class="plantResults">
          <div class="plantView">${photo(kind)}<div class="plantTitle"><small>${L("Yıllık üretim","Annual generation")}</small><h2>${title(kind)}</h2><strong id="generation"></strong></div></div>
          <div class="card" id="returns" aria-live="polite"></div>
+         <p class="hint" id="basis">${L("Vergi öncesi · 25 yıl sabit fiyat ve üretim","Pre-tax · flat price and output for 25 years")}</p>
          <div class="actions"><button type="button" class="primary" id="toProject">${icon("add")}${L("Finansal modele aktar","Open in Finance")}</button><button type="button" id="plantExcel">${icon("download")}Excel</button></div>
          </div>
          <form id="generator" class="card" novalidate>

@@ -42,7 +42,7 @@ The three roles use a single in-memory company. Switching tabs never closes a ye
 
 ## Read the demonstration
 
-The downside combines a 20% merchant price decline, 10% less energy and 5% higher cash costs. Cash after debt is positive at $233,957.40. The aggregate DSCR of 1.057× hides a $239,138 funding need at Bergama and $62,628 of restricted cash at Konya. Çorum may distribute $410,467.40 at year-end. A sponsor with no opening cash needs funding before those receipts arrive.
+The downside combines a 20% merchant price decline, 10% less energy and 5% higher cash costs. Cash after debt is positive at $233,957.40. The aggregate DSCR of 1.057× hides a $239,138 funding need at Bergama and $62,628 of restricted cash at Konya. The fictional Demo Solar may distribute $410,467.40 at year-end. A sponsor with no opening cash needs funding before those receipts arrive.
 
 - **Portfolio** applies annual coverage and distribution tests to each project separately. CFADS excludes reserve movements and equity. A missing DSCR indicates no debt. The heatmap counts negative after-debt cash flows at each price and generation combination with other shocks held constant.
 - **Project details** show monthly payment timing. Free balances roll forward, the DSRA can only fund debt service, then assumed sponsor cash meets the deficit. Surpluses restore the reserve to the specified number of average months of stressed service. Any remaining reserve gap or failure of the annual distribution test blocks year-end transfers. The parent receives and funds its stated equity share.

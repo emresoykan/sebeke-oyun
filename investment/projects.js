@@ -20,7 +20,7 @@ import { currencies, annualSheet, excel, saveFile, snapshot, restore } from "./f
 const demo = [
   ["Konya • PV", 10, 16500, 65, 80, 66, 280000, 690000],
   ["Bergama • Wind", 22, 62000, 15, 85, 73, 1210000, 2450000],
-  ["Çorum • PV", 15, 22900, 90, 89, 78, 380000, 970000],
+  ["Demo • PV", 15, 22900, 90, 89, 78, 380000, 970000],
 ];
 const fresh = () => ({
   project: "",

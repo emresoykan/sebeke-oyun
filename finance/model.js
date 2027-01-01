@@ -13,7 +13,7 @@ export const presets = {
 export const demo = [
   ["Konya Solar", 10, 16500, 65, 80, 66, 280000, 690000],
   ["Bergama Wind", 22, 62000, 15, 85, 73, 1210000, 2450000],
-  ["Çorum Solar", 15, 22900, 90, 89, 78, 380000, 970000],
+  ["Demo Solar", 15, 22900, 90, 89, 78, 380000, 970000],
 ];
 export const initial = () =>
   readFleet(csv([columns, ...demo])).map((a, i) =>

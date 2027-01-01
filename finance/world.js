@@ -10,7 +10,7 @@ export const point = (a) => {
   const n = {
     "Konya Solar": [37.9, 32.42],
     "Bergama Wind": [39.12, 27.18],
-    "Çorum Solar": [40.55, 34.95],
+    "Demo Solar": [39.15, 34.16],
     "La Haute Borne Wind": [48.43, 5.6],
   }[a.project];
   if (n) return { lat: n[0], lon: n[1] };

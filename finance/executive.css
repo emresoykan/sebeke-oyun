@@ -71,6 +71,7 @@ dialog.viewer{width:min(96vw,1680px);max-width:none}
 .plantTitle small{font-size:13px;font-weight:640}
 .plantView .expandPhoto{inset:12px 12px auto auto}
 #returns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:15px auto;padding:20px}
+#basis{margin:-3px 4px 12px}
 .plantFields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .plantFields label{font-size:13px;display:flex;flex-direction:column;justify-content:end;gap:4px;font-weight:600}
 .plantFields input{width:100%;font-size:16px;direction:ltr}
